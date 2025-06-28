@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import int2hex from '../utils/int2hex';
 
 
 /**
@@ -30,8 +31,6 @@ import React, { useEffect, useState } from 'react';
  *
  * @hook {useEffect} - Handles side effects such as DOM manipulation and event listeners.
  *
- * @function int2hex
- * Converts an integer to a hexadecimal string, padded to 2 characters.
  * @param {number} i - The integer to convert.
  * @returns {string} The hexadecimal representation of the integer.
  */
@@ -147,17 +146,6 @@ function View() {
     const processFileContent = (content) => {
         // Your existing code to process the file content and update the UI
     };
-
-    /**
-     * Converts an integer to a 2-character hexadecimal string.
-     * Used for displaying byte values in hexadecimal format throughout the UI.
-     * 
-     * @param {number} i - The integer value to convert
-     * @returns {string} A 2-character hexadecimal string (e.g., "0A", "FF")
-     */
-    function int2hex(i) {
-        return i.toString(16).padStart(2, '0');
-    }
 
     return (
         // Main container with dynamic padding-bottom based on the HotBar height.

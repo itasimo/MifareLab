@@ -10,7 +10,7 @@ const fs = require("fs");
 // Determine if app is running in development mode
 const isDev = process.env.IS_DEV == "true" ? true : false;
 // const isDev = false; 
-const enableDevTools = true; // TODO: replace with a setting
+let enableDevTools = false; // Default to false, can be set to true in development mode
 
 // Store the last loaded file to restore after reload
 let lastLoadedFile = {
@@ -37,7 +37,7 @@ function createWindow() {
             contextIsolation: true, // Prevents direct access to Node.js APIs from renderer
             preload: path.join(__dirname, "preload.js"), // Script that runs before renderer process
             nodeIntegration: false, // Disables Node.js integration in the renderer process to prevent potential security risks like remote code execution. Use a preload script to securely expose specific APIs.
-            devTools: enableDevTools, // Enable DevTools for development
+            devTools: enableDevTools || isDev, // Enable DevTools for development
         },
     });
 
@@ -97,7 +97,7 @@ ipcMain.on("set-title-bar-overlay", (event, options) => {
  * Allows user to select .mfd (MIFARE Dump) files
  * Sends selected file paths back to renderer via 'file-selected' event
  */
-ipcMain.on("open-file-dialog", async (event) => {
+ipcMain.on("open-file-dialog", async (event, type) => {
     const result = await dialog.showOpenDialog({
         properties: ["openFile"],
         filters: [
@@ -105,10 +105,12 @@ ipcMain.on("open-file-dialog", async (event) => {
         ],
     });
 
+    const filePath = result.filePaths[0]; // Get the first selected file path
+
     if (!result.canceled) {
-        console.log("Selected file paths:", result.filePaths);
+        console.log("Selected file paths:", filePath, type);
         // Send selected file paths to the renderer process
-        event.sender.send("file-selected", result.filePaths);
+        event.sender.send("file-selected", [filePath, type]);
     }
 });
 

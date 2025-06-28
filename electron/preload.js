@@ -2,11 +2,11 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("electronAPI", {
     setTitleBarOverlay: (options) => ipcRenderer.send("set-title-bar-overlay", options),
-    openFileDialog: () => ipcRenderer.send("open-file-dialog"), // Expose the openFileDialog function
+    openFileDialog: (type) => ipcRenderer.send("open-file-dialog", type), // Expose the openFileDialog function
     readFile: (filePath) => ipcRenderer.invoke("read-file", filePath), // Expose the readFile function
     onFileSelected: (callback) => {
-        ipcRenderer.on("file-selected", (event, filePaths) => {
-            callback(filePaths);
+        ipcRenderer.on("file-selected", (event, options) => {
+            callback(options);
         });
     },
     // Add handler to receive file restoration data after reload

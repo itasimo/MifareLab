@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import CryptoJS from 'crypto-js';
+import int2hex from '../utils/int2hex';
 
 /**
  * Renders an array of bytes in hexadecimal format
@@ -8,15 +9,6 @@ import CryptoJS from 'crypto-js';
  * @returns {JSX.Element} React component
  */
 function Bytes({ byteArray }) {
-    /**
-     * Converts an integer to a hexadecimal string, padded to 2 characters
-     * @param {number} i - Integer to convert
-     * @returns {string} Hex string padded to 2 characters
-     */
-    function int2hex(i) {
-        return i.toString(16).padStart(2, '0');
-    }
-
     return (
         <>
             {
@@ -90,10 +82,11 @@ function TextBytes({ byteArray }) {
  * Generates hover behavior functions based on block type and access conditions
  * @param {Object} props - Function props
  * @param {string} props.type - Block type ('V' for value, 'M' for manufacturer, 'T' for trailer)
- * @param {Array<string>} props.options - Access conditions for determining hover behavior
+ * @param {Array<string>} props.accessConditions - Access conditions for determining hover behavior
  * @returns {Object} Object containing hover start and end function arrays
  */
-function GetHoverFunction({ type, options }) {
+function GetHoverFunction( type, ACsJSON ) {
+   
     const onHoverStart = []; // Array of functions to execute on hover start
     const onHoverEnd = []; // Array of functions to execute on hover end
 
@@ -126,7 +119,7 @@ function GetHoverFunction({ type, options }) {
 
     /**
      * Analyzes access conditions for a given key and determines block permissions
-     * @param {Array<string>} accessConditions - Array of access condition strings
+     * @param {Array<string>} accessConditions - Array of access condition strings (e.g. '000', '111')
      * @param {string} key - Key type ('A' or 'B')
      * @returns {Object} Object containing arrays of block indices with different permissions
      */
@@ -241,7 +234,7 @@ function GetHoverFunction({ type, options }) {
         // Find all blocks in the current sector
         const sector = elem.closest('.HEXblock').parentElement.parentElement;
         const elementsToHighlight = sector.querySelectorAll(`.HEXblock[data-block]`);
-        const accessConditions = analyzeAccessConditions(options, key);
+        const accessConditions = analyzeAccessConditions(ACsJSON, key);
 
         elementsToHighlight.forEach((element, index) => {
             const finalACs = [];
@@ -311,8 +304,8 @@ function GetHoverFunction({ type, options }) {
 
         // Process each block in the sector
         elementsToHighlight.forEach((element, index) => {
-            const keyAAccess = analyzeAccessConditions(options, 'A');
-            const keyBAccess = analyzeAccessConditions(options, 'B');
+            const keyAAccess = analyzeAccessConditions(ACsJSON, 'A');
+            const keyBAccess = analyzeAccessConditions(ACsJSON, 'B');
 
             // Store which keys have which permissions
             const attributes = {
@@ -409,37 +402,73 @@ function GetHoverFunction({ type, options }) {
     };
 }
 
-/**
- * Renders a block of MIFARE card data with appropriate formatting based on block type
- * @param {Object} props - Component props
- * @param {Array|Object} props.block - Block data to render
- * @param {string} props.type - Block type ('V' for value, 'M' for manufacturer, 'T' for trailer)
- * @param {number} props.blockIndex - Index of the block within its sector
- * @returns {JSX.Element} React component
- */
-function Block({ block, type, blockIndex }) {
-    let ParsedBlock;
-    const { onHoverStart, onHoverEnd } = GetHoverFunction({ type, options: block.accessConditions?.parsed });
 
-    // Parse the block data based on its type for proper display
-    switch (type) {
-        case 'V': // Value block
-            // Value blocks are split into data segments according to MIFARE spec
-            ParsedBlock = [block.slice(0, 4), block.slice(4, 8), block.slice(8, 12), [block[12]], [block[13]], [block[14]], [block[15]]];
-            break;
-        case 'M': // Manufacturer block
-            // Extract UID components not included in NUID
-            const filteredUid = block.uid.filter(byte => !block.nuid.includes(byte));
-            ParsedBlock = [block.nuid, ...(filteredUid.length > 0 ? [filteredUid] : []), block.bcc, block.sak, block.ataq, block.data];
-            break;
-        case 'T': // Trailer block
-            // Sector trailer contains keys and access bits
-            ParsedBlock = [block.keyA, block.accessConditions.unParsed, block.userdata, block.keyB];
-            break;
-        default: // Standard data block
-            ParsedBlock = [block];
-            break;
-    }
+/**
+ * Renders a MIFARE block with its hexadecimal and optional text representation.
+ * 
+ * @component
+ * @param {Object} props - The component props
+ * @param {Array|Object} props.block - The block data to be rendered
+ * @param {string} props.type - The type of block:
+ *   - 'V': Value block (split into MIFARE value format)
+ *   - 'M': Manufacturer block (contains UID, NUID, BCC, SAK, ATAQ)
+ *   - 'T': Trailer block (contains keys and access conditions)
+ *   - default: Standard data block
+ * @param {number} props.blockIndex - The index of the block
+ * @param {Object} props.hoverFunctionsArray - Object containing hover event handlers
+ * @param {Array} props.hoverFunctionsArray.onHoverStart - Array of functions called when hovering starts
+ * @param {Array} props.hoverFunctionsArray.onHoverEnd - Array of functions called when hovering ends
+ * @param {Array} [props.dataLinkHashes] - Optional array of precomputed data link hashes for each byte array
+ * @param {Array} [props.parsedBlockOverrides] - Optional overrides for parsed block data
+ * @param {boolean} [props.text=true] - Whether to display the text/ASCII representation
+ * @param {Function} [props.callback] - Optional callback function to be called with the block data
+ * @param {Object} props.props - Additional props to be passed to the component
+ * 
+ * @returns {JSX.Element} A div containing the hex representation and optional text representation
+ */
+function Block({ block, type, blockIndex, hoverFunctionsArray, dataLinkHashes, parsedBlockOverrides, text = true, callback, ...props }) {
+    let ParsedBlock;
+    const { onHoverStart, onHoverEnd } = hoverFunctionsArray;
+
+    const elementRef = useRef(null);
+
+    useEffect(() => {
+        if (!elementRef.current || !callback) return;
+        
+        // Pass the raw DOM element to the callback
+        const cleanupFunction = callback(elementRef.current);
+        
+        // Return cleanup handler
+        return () => {
+            cleanupFunction?.();
+        };
+    }, [callback]);
+
+    // If parsedBlockOverrides is provided, use it to override the block data
+    if (!parsedBlockOverrides) {
+        // Parse the block data based on its type for proper display
+        switch (type) {
+            case 'V': // Value block
+                // Value blocks are split into data segments according to MIFARE spec
+                ParsedBlock = [block.slice(0, 4), block.slice(4, 8), block.slice(8, 12), [block[12]], [block[13]], [block[14]], [block[15]]];
+                break;
+            case 'M': // Manufacturer block
+                // Extract UID components not included in NUID
+                const filteredUid = block.uid.filter(byte => !block.nuid.includes(byte));
+                ParsedBlock = [block.nuid, ...(filteredUid.length > 0 ? [filteredUid] : []), block.bcc, block.sak, block.ataq, block.data];
+                break;
+            case 'T': // Trailer block
+                // Sector trailer contains keys and access bits
+                ParsedBlock = [block.keyA, block.accessConditions.unParsed, block.userdata, block.keyB];
+                break;
+            default: // Standard data block
+                ParsedBlock = [block];
+                break;
+        }
+    } else {
+        // Use the provided parsedBlockOverrides to set ParsedBlock
+        ParsedBlock = parsedBlockOverrides;
+    }    
 
     return (
         <div className='flex gap-10 w-fit flex-row'>
@@ -449,16 +478,22 @@ function Block({ block, type, blockIndex }) {
                 data-type={type}
                 data-block={blockIndex}
                 data-link={CryptoJS.SHA256(ParsedBlock.join('') + Date.now() + Math.random()).toString()}
+                ref={elementRef}
+                {...props} // Spread any additional props passed to the component
             > 
                 {
                     // Render each parsed byte array as a hoverable span
                     ParsedBlock.map((byteArray, index) => (
                         <span
                             key={index}
-                            data-link={CryptoJS.SHA256(byteArray.join('') + blockIndex).toString()}
+                            data-link={
+                                dataLinkHashes ? 
+                                dataLinkHashes[index] : CryptoJS.SHA256(byteArray.join('') + blockIndex).toString()
+                            }
                             {... type === 'T' && [0, 3].includes(index) ? { 'data-key': index === 0 ? 'A' : 'B' } : {}}
                             onMouseEnter={(e) => {onHoverStart[index] && onHoverStart[index](e.currentTarget)}}
                             onMouseLeave={(e) => {onHoverEnd[index] && onHoverEnd[index](e.currentTarget)}}
+
                         >
                             <Bytes byteArray={byteArray} />
                         </span>
@@ -467,7 +502,8 @@ function Block({ block, type, blockIndex }) {
             </span>
             
             {/* ASCII/text representation of the block */}
-            <span
+            {
+            text ? <span
                 className='TEXTblock'
                 data-type={type}
                 data-block={blockIndex}
@@ -485,7 +521,7 @@ function Block({ block, type, blockIndex }) {
                         </span>
                     ))
                 }
-            </span>
+            </span>: ''}
         </div>
     );
 }
@@ -562,27 +598,28 @@ function Analyze() {
                     fileData ? (
                         <>
                             {/* Iterate over the sectors in the fileData and render their contents */}
-                            {fileData.sectors.map((sector, index) => (
-                                <div key={index} className='flex flex-col gap-2 w-fit'>
+                            {fileData.sectors.map((sector, sectorIndex) => (
+                                <div key={sectorIndex} className='flex flex-col gap-2 w-fit'>
                                     <h1 className='text-2xl dark:text-dark-text text-light-text w-fit font-bold'>
-                                        {language.Sector} {index}
+                                        {language.Sector} {sectorIndex}
                                     </h1>
                                     <div className='flex flex-col gap-2 w-fit'>
                                         {/* Iterate over the blocks in the sector and render their contents */}
                                         {
                                             Array(4).fill(0).map((_, blockIndex) => {
 
-                                                const isManifacturerBlock = blockIndex === 0 && index === 0; // Check if the block is the manufacturer block
+                                                const isManifacturerBlock = blockIndex === 0 && sectorIndex === 0; // Check if the block is the manufacturer block
                                                 const isSectorTrailerBlock = blockIndex === 3; // Check if the block is the sector trailer block
                                                 const type = isManifacturerBlock ? 'M' : isSectorTrailerBlock ? 'T' : sector.dataTypes[blockIndex]; // Determine the block type based on its index
-                                                const block = isManifacturerBlock ? fileData.manifacturer : isSectorTrailerBlock ? sector.sectorTrailer : index === 0 ? sector.dataValues[blockIndex -1] : sector.dataValues[blockIndex]; // Get the block data based on its type
-                                                
+                                                const block = isManifacturerBlock ? fileData.manifacturer : isSectorTrailerBlock ? sector.sectorTrailer : sectorIndex === 0 ? sector.dataValues[blockIndex -1] : sector.dataValues[blockIndex]; // Get the block data based on its type
+
                                                 return (
                                                     <Block
                                                         key={blockIndex}
                                                         block={block}
                                                         type={type}
                                                         blockIndex={blockIndex}
+                                                        hoverFunctionsArray={GetHoverFunction(type, sector.sectorTrailer.accessConditions.parsed)}
                                                     />
                                                 );
                                             }
@@ -605,4 +642,5 @@ function Analyze() {
     );
 }
 
+export { Block };
 export default Analyze;

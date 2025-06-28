@@ -9,14 +9,6 @@ import './css/index.css'
 import Loader from './components/Loader.jsx'
 import HotBar from './components/HotBar.jsx'
 
-/**
- * Theme initialization
- * ------------------------------
- */
-// Get theme from localStorage or use dark theme as default
-const theme = localStorage.getItem('theme') || 'dark'
-// Add the theme class to html element
-document.documentElement.classList.add(theme)
 
 // Create React root element
 const root = createRoot(document.getElementById('root'))
@@ -62,6 +54,9 @@ if (settings) {
 
     // Load the language based on the settings
     setLanguage();
+
+    // Set the theme based on the settings
+    setTheme();
 } else {
     // If no settings are found, load the default settings file (settings.json)
     import('../src/settings/DefalutSettings.json')
@@ -79,7 +74,11 @@ if (settings) {
         })
         .then(() => {
             setLanguage();
-        });
+        })
+        .then(() => {
+            // Set the theme based on the settings
+            setTheme();
+        })
 }
 
 /**
@@ -107,6 +106,17 @@ function setLanguage() {
         .catch((error) => {
             console.error('Error loading language file:', error)
         })
+}
+
+/**
+ * Theme initialization
+ * ------------------------------
+ */
+function setTheme() {
+    // Get theme from localStorage or use dark theme as default
+    const theme = JSON.parse(localStorage.getItem('settings')).theme === 0 ? 'light' : 'dark'
+    // Add the theme class to html element
+    document.documentElement.classList.add(theme)
 }
 
 /**

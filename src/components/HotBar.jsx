@@ -58,22 +58,22 @@ function HotBar({ selectedPage }) {
         });
     }, []);
 
-    // Set up file selection handler
+    // Set up file selection handler to process NFC dumps, store as JSON, and notify components
     useEffect(() => {
-        window.electronAPI?.onFileSelected((filePaths) => {
-            console.log("Selected file paths:", filePaths);
-            if (filePaths.length > 0) {
+        window.electronAPI?.onFileSelected((options) => {
+            console.log("Selected file paths:", options);
+            if (options.length === 2 && options[1].split('_')[0] === 'main') {
                 // Read selected file and process its contents
-                window.electronAPI?.readFile(filePaths[0]).then((hexContents) => {
+                window.electronAPI?.readFile(options[0]).then((hexContents) => {
                     // Convert hex dump to JSON format
-                    const json = convertUint8ToArray(DumpToJson(hexContents));
+                    const json = convertUint8ToArray(DumpToJson(hexContents, 'Classic'));
 
                     // Store processed file in session storage
                     sessionStorage.setItem('fileJSON', JSON.stringify(json));
 
                     // Notify application that a file has been loaded
                     window.postMessage({
-                        type: 'fileLoaded',
+                        type: 'fileLoaded',  
                         data: json
                     });
                 });
@@ -81,9 +81,10 @@ function HotBar({ selectedPage }) {
         });
     }, []);
 
+    // Set up event listener to close settings when clicking on the back arrow in the settings component
     useEffect(() => {
 
-        // Event listener to close settings when clicking outside of it
+        // Event listener to close settings when the message is received
         const handleCloseSettings = (event) => {
             const { type, data } = event.data;
             if (type === 'closeSettings') {
@@ -105,7 +106,7 @@ function HotBar({ selectedPage }) {
      * This function is exposed on the window object to be called from menu items
      */
     window.Import_File = async () => {
-        window.electronAPI?.openFileDialog();
+        window.electronAPI?.openFileDialog('main_1k4k');
     };
 
     /**
@@ -156,7 +157,7 @@ function HotBar({ selectedPage }) {
                                 key={index}
                                 className="block w-full text-left px-4 py-2 hover:bg-neutral-600/40 rounded-lg dark:text-dark-text text-light-text"
                                 onClick={() => {
-                                    // Call the corresponding function based on menu item
+                                    // Call the corresponding function based on menu item name
                                     if (typeof window[menuItemsRed[index].replace(' ', '_')] === 'function') {
                                         window[menuItemsRed[index].replace(' ', '_')]();
                                     } else {

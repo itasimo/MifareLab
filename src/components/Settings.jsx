@@ -8,7 +8,7 @@ import React, { useState, useEffect } from 'react';
  * @param {boolean} needsRestart - Whether the app needs restart for changes to take effect
  * @returns {JSX.Element} - Toggle switch setting component
  */
-function SettingToggle({ settingInfo, settingName, needsRestart }) {
+function SettingToggle({ settingInfo, settingName, needsRestart, callback }) {
     // Initialize state from localStorage, default to false if not found
     const [isChecked, setIsChecked] = useState(localStorage.getItem("settings") ? JSON.parse(localStorage.getItem("settings"))[settingName] : false);    
 
@@ -23,7 +23,18 @@ function SettingToggle({ settingInfo, settingName, needsRestart }) {
         const oldSetting = JSON.parse(localStorage.getItem('settings')) || null;
         // Create new settings object with updated value
         const newSetting = { ...oldSetting, [settingName]: !isChecked };
+
+        if (!needsRestart) {
+            // If no restart is needed, update sessionStorage as well
+            sessionStorage.setItem('settings', JSON.stringify(newSetting));
+        }
+
         localStorage.setItem('settings', JSON.stringify(newSetting));
+
+        // Call the callback function if provided
+        if (callback) {
+            callback(!isChecked);
+        }
     }
 
     // Get current active setting from sessionStorage for comparison
@@ -80,8 +91,7 @@ function SettingToggle({ settingInfo, settingName, needsRestart }) {
  * @param {boolean} needsRestart - Whether the app needs restart for changes to take effect
  * @returns {JSX.Element} - Radio button setting component
  */
-function SettingRadio({ settingInfo, settingName, needsRestart }){
-    console.log(settingInfo, settingName, needsRestart);
+function SettingRadio({ settingInfo, settingName, needsRestart, callback }) {
     
     // Initialize state from localStorage, default to first option (0) if not found
     const [selectedOption, setSelectedOption] = useState(
@@ -102,7 +112,18 @@ function SettingRadio({ settingInfo, settingName, needsRestart }){
         // Save to localStorage
         const oldSetting = JSON.parse(localStorage.getItem('settings')) || {};
         const newSetting = { ...oldSetting, [settingName]: value };
+
+        if (!needsRestart) {
+            // If no restart is needed, update sessionStorage as well
+            sessionStorage.setItem('settings', JSON.stringify(newSetting));
+        }
+
         localStorage.setItem('settings', JSON.stringify(newSetting));
+
+        // Call the callback function if provided
+        if (callback) {
+            callback(value);
+        }
     }
 
     // Get current active setting from sessionStorage for comparison
@@ -222,7 +243,14 @@ function Settings() {
             {/* Settings controls container */}
             <div className="flex flex-col items-start justify-start w-full p-5">
                 <SettingToggle settingInfo={language.Settings[0]} settingName="devTools" needsRestart={true} />
-                <SettingRadio settingInfo={language.Settings[1]} settingName="theme" needsRestart={true} />
+                <SettingRadio 
+                    settingInfo={language.Settings[1]} 
+                    settingName="theme" 
+                    needsRestart={false} 
+                    callback={(value) => {
+                        document.documentElement.className = value === 0 ? 'light' : 'dark';
+                    }}
+                />
                 <SettingRadio settingInfo={language.Settings[2]} settingName="lang" needsRestart={true} />
             </div>
         </div>
