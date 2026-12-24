@@ -1,0 +1,225 @@
+{
+  "nfc": {
+    "title": "How NFC works",
+    "what": "An NFC card is a small chip with memory and an antenna, and no battery. The reader creates a 13.56 MHz magnetic field that powers the chip and carries the data, over a few centimeters.",
+    "detail": "The conversation always follows the same steps: the reader calls for cards, the card answers with ATQA, sends its UID, the reader selects it and the card answers with SAK. Only then can memory be read, usually after proving that the reader knows a key."
+  },
+  "dump": {
+    "title": "What a dump is",
+    "what": "A dump is a copy of a card's memory, byte by byte, saved to a file. MifareLab opens those files, so you do not need the card at hand.",
+    "detail": "Dumps are made with a reader, such as a Proxmark3, a Flipper Zero or a phone with MIFARE Classic Tool. Bytes the reader could not read appear as --.",
+    "note": "Some formats cannot mark unread bytes and store zeros instead."
+  },
+  "hex": {
+    "title": "Reading hexadecimal",
+    "what": "Memory is made of bytes, numbers from 0 to 255. They are written with two hexadecimal digits, from 00 to FF, where the letters A to F stand for 10 to 15.",
+    "detail": "To convert, multiply the first digit by 16 and add the second: 2F = 2 × 16 + 15 = 47. The column on the right shows the same bytes as text, with a dot where there is no printable character.",
+    "note": "Bigger numbers take several bytes, and the order can differ: 1250 is 04 E2 with the most significant byte first, E2 04 with the least significant byte first."
+  },
+  "security": {
+    "title": "How secure these cards are",
+    "what": "It depends on the type. MIFARE Classic uses CRYPTO1, an algorithm publicly broken in 2008, so its keys can be recovered. Ultralight and NTAG have a short password at most. Ultralight C and AES use real cryptography.",
+    "detail": "That is why a serious system does not trust the card's contents alone: it also checks them on a server.",
+    "note": "Only study and change cards that are yours or that you have permission for."
+  },
+  "cards": {
+    "title": "Comparing the cards",
+    "what": "The supported cards come in two families. MIFARE Classic splits memory into sectors protected by keys. Ultralight and NTAG have pages of 4 bytes, usually readable by anyone.",
+    "note": "For Classic cards, ATQA is given for a 4-byte ID. With a 7-byte UID, 00 04 becomes 00 44 and 00 02 becomes 00 42."
+  },
+  "classic": {
+    "title": "MIFARE Classic",
+    "what": "The most common family for transport, badges and prepaid cards. Memory is split into sectors, and each sector has two keys of its own, so different applications can share a card without reading each other's data.",
+    "detail": "Mini: 5 sectors, 320 bytes. 1K: 16 sectors, 1024 bytes. 2K: 32 sectors, 2048 bytes. 4K: 40 sectors, 4096 bytes. A block has 16 bytes. Sectors 0 to 31 have 4 blocks; sectors 32 to 39, only on the 4K, have 16.",
+    "note": "Without block 0 and the trailers, the space for data is 224 bytes on the Mini, 752 on the 1K, 1520 on the 2K and 3440 on the 4K."
+  },
+  "plus": {
+    "title": "MIFARE Plus",
+    "what": "The successor of the Classic, with AES keys. It has the same sectors and blocks, so a system can move to the new security without replacing every card at once.",
+    "defines": "The security level decides how it behaves: at level 1 it works like a Classic, at level 3 it only accepts AES. The level can go up, never down.",
+    "note": "At level 3, byte 5 of the trailer is no longer part of key A: it holds plain-text access bits. MifareLab reads dumps as level 1."
+  },
+  "sector": {
+    "title": "Sector",
+    "what": "A sector is a group of blocks that open with the same keys, like a locker with its own lock. To read or write it, you first log in with key A or B of that sector.",
+    "defines": "The last block, the trailer, holds the keys and sets what each of them can do with every block of the sector.",
+    "detail": "Sectors 0 to 31 have 3 data blocks and the trailer. Sectors 32 to 39 of the 4K have 15 data blocks and the trailer: there, the rules apply to groups of 5 blocks.",
+    "note": "If the access bits are inconsistent, the card blocks the whole sector forever."
+  },
+  "manufacturer": {
+    "title": "Manufacturer block",
+    "what": "The first block of the card, block 0. The manufacturer writes the identifier and chip data there, then protects it: on a genuine card it cannot be changed.",
+    "defines": "It holds the card's identity: the ID the reader recognizes it by.",
+    "detail": "With a 4-byte ID: bytes 0–3 ID, byte 4 check byte (BCC), the rest manufacturer data. With a 7-byte UID: bytes 0–6 UID, no BCC, the rest manufacturer data.",
+    "note": "There are compatible \"magic\" cards whose block 0 can be rewritten. NXP does not make them."
+  },
+  "dataBlock": {
+    "title": "Data block",
+    "what": "16 free bytes where the application writes what it needs: a name, a date, a code, a balance. The card does not know what they mean.",
+    "defines": "Whoever built the system decides the meaning, and it is usually not public. To work it out, compare two dumps made before and after an operation.",
+    "detail": "A block is always read and written whole. The access bits in the sector trailer say who can do it."
+  },
+  "valueBlock": {
+    "title": "Value block",
+    "what": "A block in a special format that holds a number, such as a balance. The card can increase and decrease it by itself, without the reader rewriting it.",
+    "defines": "The value, and an address byte that usually says where the backup copy is.",
+    "detail": "The value has 4 signed bytes, least significant first, and is written three times: normal, inverted, normal. The address is written four times: normal, inverted, normal, inverted. If the copies do not match, it is not a value block.",
+    "note": "Access bits can let a key decrease the value but not increase it: a turnstile can take rides off while only the ticket office tops up."
+  },
+  "trailer": {
+    "title": "Sector trailer",
+    "what": "The last block of every sector. It does not hold application data but the lock: the two keys and the access rules.",
+    "defines": "Who can read, write, increase or decrease each block of the sector, and who can change the keys themselves.",
+    "detail": "Bytes 0–5 key A, 6–8 access bits, 9 free byte, 10–15 key B. From the factory, the keys are FFFFFFFFFFFF and bytes 6–9 are FF 07 80 69.",
+    "note": "Writing a wrong trailer can make the sector unusable forever. Always check the access bits first."
+  },
+  "keys": {
+    "title": "Key A and key B",
+    "what": "Two 6-byte passwords, one pair per sector. The reader must prove it knows one before touching the data.",
+    "defines": "They give different powers: often key A reads, while key B can also write or top up.",
+    "detail": "Key A can never be read: the card returns zeros instead. Key B can be read only under some conditions, and then it counts as data and no longer gives access to memory.",
+    "note": "If a dump shows the real keys, the reader already knew them and filled them in place of the zeros."
+  },
+  "access": {
+    "title": "Access bits",
+    "what": "Three bytes that hold the rules of the sector: for each block, they say which key can read, write, increase or decrease.",
+    "defines": "Four conditions, one for each of the three data blocks and one for the trailer. Each condition has 3 bits, C1 C2 C3, so there are 8 combinations.",
+    "detail": "Each bit is stored twice, normal and inverted, to catch errors. The 8 combinations mean different things for data blocks and for the trailer: the Access bits page shows them all.",
+    "note": "Some trailer conditions are permanent: once written, no key can change the rules again."
+  },
+  "userByte": {
+    "title": "Trailer byte 9",
+    "what": "A free byte between the access bits and key B. The card does not use it: from the factory it is 69.",
+    "defines": "Two standards give it a meaning, and then it is called GPB. In sector 0 it says whether the card has a MAD directory; in NDEF sectors, the version and whether the data can be rewritten.",
+    "detail": "In sector 0: bit 7 directory present, bit 6 several applications, bits 1–0 version. In NDEF sectors: bits 7–6 and 5–4 version, bits 3–2 reading, bits 1–0 writing."
+  },
+  "uid": {
+    "title": "UID and NUID",
+    "what": "The number the card introduces itself with, like a license plate. It can always be read, without keys.",
+    "defines": "It tells cards apart when several are near the reader. It does not prove that a card is genuine.",
+    "detail": "With 7 bytes it is unique worldwide, and the first byte is the manufacturer: 04 is NXP. With 4 bytes it is called NUID, because there are no longer enough numbers for everyone and they are reused.",
+    "note": "Some cards can show a random ID, different at every reading, so they cannot be tracked."
+  },
+  "bcc": {
+    "title": "Check byte (BCC)",
+    "what": "A byte calculated from the others, which shows whether the ID was read wrong.",
+    "detail": "It is the XOR of the 4 bytes before it. Ultralight and NTAG have two: the first is 88 XOR the first 3 UID bytes, the second is the XOR of the last 4. Classic cards with a 7-byte UID do not store it in memory.",
+    "note": "On a card with a rewritable block 0, a wrong BCC can stop readers from recognizing it."
+  },
+  "sak": {
+    "title": "SAK",
+    "what": "A byte the card sends when it is selected, telling the reader what type of card it is.",
+    "defines": "08 = Classic 1K, 09 = Mini, 18 = Classic 4K, 19 = Classic 2K, 00 = Ultralight and NTAG.",
+    "detail": "It is not always enough: a MIFARE Plus at level 1 also answers 08 or 18. On Ultralight cards, the GET_VERSION command gives the exact type, if the card supports it."
+  },
+  "atqa": {
+    "title": "ATQA",
+    "what": "The two bytes a card answers with first, when the reader asks whether anyone is there.",
+    "defines": "Mainly the length of the ID: 00 04 and 00 02 for 4 bytes, 00 44 and 00 42 for 7 bytes.",
+    "note": "With several cards present, the answers overlap. NXP therefore says never to use ATQA to recognize the type of card or the length of its ID."
+  },
+  "loadMod": {
+    "title": "Load modulation",
+    "what": "The card answers by \"disturbing\" the reader's field. This byte, found on Classic EV1, says how strongly.",
+    "defines": "20 = strong, the factory choice. 00 = normal."
+  },
+  "ultralight": {
+    "title": "MIFARE Ultralight",
+    "what": "A simple, cheap family made for disposable tickets. Memory is split into pages of 4 bytes, and usually anyone can read it.",
+    "defines": "Protection does not come from keys but from bits that work only once: they block writing, count rides, mark a ticket as used.",
+    "detail": "Ultralight: 48 user bytes. EV1: 48 or 128, with a password and three counters. Ultralight C: 144, with a 3DES login. Ultralight AES: 144, with an AES login."
+  },
+  "ntag": {
+    "title": "NTAG",
+    "what": "The most common NFC tags: stickers, key fobs, posters. They work with any phone and almost always hold an NDEF message, such as a link.",
+    "detail": "User space: NTAG203 and NTAG213 144 bytes, NTAG215 504, NTAG216 888. The structure is that of Ultralight. NTAG213, 215 and 216 also have a password and a read counter."
+  },
+  "userPage": {
+    "title": "Data page",
+    "what": "4 bytes for the application. Longer data continues in the next pages.",
+    "defines": "Whoever wrote the card decides the meaning. If page 3 starts with E1, this is an NDEF message, decoded in the Content page.",
+    "detail": "Pages are written one at a time, but each read returns four."
+  },
+  "lock": {
+    "title": "Lock bits",
+    "what": "Switches that make a page read-only. They work in one direction only: once on, there is no way back.",
+    "defines": "Which pages can no longer be changed. Other bits, called block-locking bits, stop the switches themselves from changing.",
+    "detail": "Bytes 2 and 3 of page 2 protect pages 3 to 15. Bigger cards have more lock bits after the data, where each bit covers several pages.",
+    "note": "New lock bits only take effect after the card leaves the reader and comes back."
+  },
+  "otp": {
+    "title": "OTP",
+    "what": "\"One-time programmable\": 32 bits that can go from 0 to 1 but never back to 0.",
+    "defines": "Often the number of rides used: each validation turns on a bit, and nobody can turn it off.",
+    "detail": "It takes up page 3. The card combines new bits and existing ones with OR. If the card is used for NDEF, the capability container is here instead."
+  },
+  "cc": {
+    "title": "Capability container",
+    "what": "The page that tells phones: \"this tag holds NDEF data, and this is how much space there is\".",
+    "detail": "Byte 0: E1, the NDEF magic number. Byte 1: version, 10 = 1.0. Byte 2: space divided by 8. Byte 3: 00 = rewritable, 0F = read-only.",
+    "note": "It uses the same page as OTP, so its bits can never go back to 0."
+  },
+  "config": {
+    "title": "Configuration pages",
+    "what": "The card's settings.",
+    "defines": "From which page a password is needed, whether it also protects reading, how many attempts are allowed and, on NTAG, whether to insert the UID and counter into the text being read.",
+    "detail": "AUTH0 is the first protected page: a value beyond the last page turns protection off.",
+    "note": "If the limit of failed attempts is reached, the protected area stays closed forever."
+  },
+  "counter": {
+    "title": "Counter",
+    "what": "A number that can only go up. It counts rides or reads with no way to turn it back.",
+    "detail": "Ultralight C and NTAG203: 16 bits, in a memory page. Ultralight EV1 and AES: three of 24 bits, outside normal memory. NTAG213, 215 and 216: one of 24 bits, which counts reads if it is turned on.",
+    "note": "If a counter is outside memory, you only see it when the dump file includes it."
+  },
+  "password": {
+    "title": "Password and PACK",
+    "what": "A 4-byte password protects part of the memory. PACK is the 2 bytes the card answers with when the password is right, so the reader knows it is talking to the right card.",
+    "detail": "The card never gives them back: in a dump they appear as zeros. From the factory, the password is FFFFFFFF and PACK is 0000.",
+    "note": "The password travels in plain text: anyone listening to the radio exchange can read it."
+  },
+  "cardKey": {
+    "title": "3DES and AES keys",
+    "what": "The secret keys of Ultralight C (3DES) and Ultralight AES, 16 bytes each. They never travel over the air: card and reader prove they know them without saying them.",
+    "detail": "They can be written but never read. In memory the bytes are backwards: all 16 on AES, in groups of 8 on Ultralight C."
+  },
+  "reserved": {
+    "title": "Reserved bytes",
+    "what": "Bytes the manufacturer keeps for itself or for future use.",
+    "defines": "Nothing useful to the application. The NXP documents do not explain internal data, and ask you not to change reserved bytes."
+  },
+  "mad": {
+    "title": "Application directory (MAD)",
+    "what": "The index of a MIFARE Classic: it says which application uses each sector. A reader finds its own data at once, without trying every sector.",
+    "defines": "A 2-byte code for each sector, the AID: the first is the category, such as transport or hotels, the second the application.",
+    "detail": "It is in blocks 1 and 2 of sector 0. On 2K and 4K cards it continues in sector 16. A checksum protects each part. It is read with the public key A0A1A2A3A4A5.",
+    "note": "It is optional: many systems do not use it."
+  },
+  "ndef": {
+    "title": "NDEF",
+    "what": "The common format for writing something on a tag that every phone understands: a link, a text, a Wi-Fi network, a contact.",
+    "defines": "A message made of one or more records. Each record gives the type and length of its content.",
+    "detail": "In memory, the message comes after 03 and its length, and is followed by FE. In links, the first byte shortens the beginning: 04 stands for https://.",
+    "note": "On Ultralight and NTAG it starts at page 4. On MIFARE Classic it uses the sectors with AID 03E1, read with the public key D3F7D3F7D3F7."
+  },
+  "editing": {
+    "title": "Editing a dump",
+    "what": "In View, click a byte and type two hexadecimal digits. You can also paste a sequence. Ctrl+Z undoes.",
+    "detail": "With \"Fix check bytes\" on, the bytes that depend on the one you change update themselves: BCC, value block copies, inverted access bits and the directory checksum.",
+    "note": "The original file does not change: use Export to save."
+  },
+  "comparing": {
+    "title": "Comparing dumps",
+    "what": "Diff shows up to 4 dumps of the same card type side by side. Bytes with the same color have the same value.",
+    "detail": "To find where something is stored, make a dump, use the card, then make another. \"Find values\" looks through the differences for counters, dates and checksums, or for a number you know, such as the balance.",
+    "note": "Unread bytes (--) are not counted as differences."
+  },
+  "colors": {
+    "title": "Field colors",
+    "what": "In Analyze, every field has a color. Point at it to see what it means, or press ? next to the block for the full explanation."
+  },
+  "formats": {
+    "title": "Supported files",
+    "what": "The format is recognized from the content, so the file extension does not matter. You can open one format and export to another."
+  }
+}

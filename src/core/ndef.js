@@ -1,0 +1,184 @@
+import { isKnown } from './bytes';
+import { blocksIn, firstBlockOf } from './classic';
+import { NDEF_AID, decodeMad, joinSectors } from './mad';
+
+/** URI record prefixes (NFC Forum RTD-URI 1.0, table 3). Codes above the table count as 0: no prefix. */
+const URI_PREFIXES = ['', 'http://www.', 'https://www.', 'http://', 'https://', 'tel:', 'mailto:', 'ftp://anonymous:anonymous@', 'ftp://ftp.',
+    'ftps://', 'sftp://', 'smb://', 'nfs://', 'ftp://', 'dav://', 'news:', 'telnet://', 'imap:', 'rtsp://', 'urn:', 'pop:', 'sip:', 'sips:', 'tftp:',
+    'btspp://', 'btl2cap://', 'btgoep://', 'tcpobex://', 'irdaobex://', 'file://', 'urn:epc:id:', 'urn:epc:tag:', 'urn:epc:pat:', 'urn:epc:raw:', 'urn:epc:', 'urn:nfc:'];
+/** Wi-Fi Simple Configuration attributes and values. */
+const WSC = { credential: 0x100e, ssid: 0x1045, authentication: 0x1003, encryption: 0x100f, key: 0x1027 };
+const WIFI_AUTH = { 1: 'Open', 2: 'WPA-Personal', 4: 'Shared', 8: 'WPA-Enterprise', 16: 'WPA2-Enterprise', 32: 'WPA2-Personal', 34: 'WPA/WPA2-Personal' };
+const WIFI_ENCRYPTION = { 1: '–', 2: 'WEP', 4: 'TKIP', 8: 'AES', 12: 'AES/TKIP' };
+
+const utf8 = (bytes) => new TextDecoder().decode(bytes);
+
+/**
+ * Finds the NDEF data of a card and decodes it.
+ * @returns {{state: 'initialised'|'readWrite'|'readOnly', problem: string|null, records: Object[]}|null} Null when
+ *   the card is not set up for NDEF. `problem` tells why the content is missing or incomplete.
+ */
+export function decodeNdef(dump) {
+    const area = dump.family === 'classic' ? classicArea(dump) : type2Area(dump);
+    if (!area) return null;
+    if (area.problem) return { state: null, problem: area.problem, records: [] };
+    const { message, problem } = findMessage(area);
+    if (!message) return { state: null, problem, records: [] };
+    const state = area.readOnly ? 'readOnly' : message.length ? 'readWrite' : 'initialised';
+    try {
+        return { state, problem, records: message.length ? parseMessage(message) : [] };
+    } catch {
+        return { state, problem: problem ?? 'damaged', records: [] };
+    }
+}
+
+/** Type 2 tags: the capability container in page 3 gives the size of the data area, which starts at page 4. */
+function type2Area({ bytes, known }) {
+    if (!isKnown(known, 12, 16) || bytes[12] !== 0xe1) return null;
+    if (bytes[13] >> 4 !== 1) return { problem: 'version' };
+    const end = Math.min(16 + bytes[14] * 8, bytes.length);
+    return { bytes: bytes.subarray(16, end), known: known.subarray(16, end), readOnly: (bytes[15] & 0x0f) === 0x0f };
+}
+
+/** MIFARE Classic: sectors with the NDEF application ID, in one run that may step over sector 16 (AN1304, 6.1). */
+function classicArea(dump) {
+    const sectors = decodeMad(dump)?.sectors.filter(({ aid }) => aid === NDEF_AID).map(({ sector }) => sector) ?? [];
+    if (!sectors.length) return null;
+    if (sectors.some((sector, i) => i && sector !== sectors[i - 1] + (sectors[i - 1] === 15 ? 2 : 1))) return { problem: 'notContiguous' };
+    const gpbAt = (firstBlockOf(sectors[0]) + blocksIn(sectors[0]) - 1) * 16 + 9;
+    const gpb = dump.known[gpbAt] ? dump.bytes[gpbAt] : 0x40;
+    if (gpb >> 6 !== 1) return { problem: 'version' };
+    if (gpb & 0x0c || ![0, 3].includes(gpb & 3)) return { problem: 'noAccess' };
+    return { ...joinSectors(dump, sectors), readOnly: (gpb & 3) === 3 };
+}
+
+/** Walks the TLV blocks up to the first NDEF message (type 03h). 00h is padding, FEh ends the list. */
+function findMessage({ bytes, known }) {
+    for (let at = 0; at < bytes.length;) {
+        if (!known[at]) return { message: null, problem: 'unread' };
+        const type = bytes[at++];
+        if (type === 0x00) continue;
+        if (type === 0xfe) break;
+        // The length has one byte, or three when the first is FFh.
+        const long = bytes[at] === 0xff;
+        const header = long ? 3 : 1;
+        if (at + header > bytes.length) return { message: null, problem: 'damaged' };
+        if (!isKnown(known, at, at + header)) return { message: null, problem: 'unread' };
+        const length = long ? (bytes[at + 1] << 8) | bytes[at + 2] : bytes[at];
+        at += header;
+        if (type === 0x03) {
+            if (at + length > bytes.length) return { message: null, problem: 'damaged' };
+            return { message: bytes.slice(at, at + length), problem: isKnown(known, at, at + length) ? null : 'unread' };
+        }
+        at += length;
+    }
+    return { message: null, problem: 'noMessage' };
+}
+
+/**
+ * Splits an NDEF message into records, joining chunked ones (NFC Forum NDEF 1.0, 2.3.3 and 3.2).
+ * @param {(record: Object) => Object} [describe] Decoder for each record
+ */
+function parseMessage(bytes, describe = describeRecord) {
+    const records = [];
+    let chunk = null;
+    for (let at = 0; at < bytes.length;) {
+        const flags = bytes[at++];
+        const typeLength = bytes[at++];
+        let length = bytes[at++];
+        if (!(flags & 0x10)) {
+            length = length * 0x1000000 + (bytes[at] << 16) + (bytes[at + 1] << 8) + bytes[at + 2];
+            at += 3;
+        }
+        const idLength = flags & 0x08 ? bytes[at++] : 0;
+        const typeAt = at;
+        const payloadAt = typeAt + typeLength + idLength;
+        at = payloadAt + length;
+        if (!(at <= bytes.length)) throw new RangeError('record outside the message');
+        const payload = bytes.slice(payloadAt, at);
+        // Chunks after the first have type "unchanged", and no type name or ID of their own.
+        const continues = (flags & 7) === 6;
+        if (continues !== Boolean(chunk) || (continues && (typeLength || flags & 0x08))) throw new RangeError('invalid chunk');
+        if (chunk) chunk.payload = Uint8Array.from([...chunk.payload, ...payload]);
+        else chunk = { tnf: flags & 7, type: utf8(bytes.subarray(typeAt, typeAt + typeLength)), payload };
+        if (!(flags & 0x20)) {
+            records.push(describe(chunk));
+            chunk = null;
+        }
+        if (flags & 0x40) break;
+    }
+    if (chunk) throw new RangeError('unfinished chunk');
+    return records;
+}
+
+/** @returns {{kind: string}} `kind` is empty, uri, text, wifi, poster, app, mime, external, other or invalid, plus its details */
+function describeRecord({ tnf, type, payload }) {
+    if (tnf === 0) return { kind: 'empty' };
+    if (tnf === 1 && type === 'U') return describeUri(payload);
+    if (tnf === 1 && type === 'T') {
+        const languageLength = payload[0] & 0x3f;
+        const body = payload.subarray(1 + languageLength);
+        const text = payload[0] & 0x80 ? decodeUtf16(body) : utf8(body);
+        return { kind: 'text', language: utf8(payload.subarray(1, 1 + languageLength)), text: withoutControls(text) };
+    }
+    if (tnf === 1 && type === 'Sp') return describePoster(payload);
+    if (tnf === 3) return { kind: 'uri', text: type };
+    if (tnf === 2 && type === 'application/vnd.wfa.wsc') return { kind: 'wifi', networks: parseWifi(payload) };
+    if (tnf === 2) return { kind: 'mime', type, ...content(payload, /^text\/|json$|xml$/.test(type)) };
+    if (tnf === 4 && type === 'android.com:pkg') return { kind: 'app', text: utf8(payload) };
+    return { kind: tnf === 4 ? 'external' : 'other', type, ...content(payload, false) };
+}
+
+/** Links with control characters or broken UTF-8 must be discarded (RTD-URI 1.0, 3.2.3). */
+function describeUri(payload) {
+    try {
+        const text = (URI_PREFIXES[payload[0]] ?? '') + new TextDecoder('utf-8', { fatal: true }).decode(payload.subarray(1));
+        // eslint-disable-next-line no-control-regex
+        if (payload.length && !/[\x00-\x1f]/.test(text)) return { kind: 'uri', text };
+    } catch { /* Not UTF-8 */ }
+    return { kind: 'invalid', type: 'U', payload };
+}
+
+/** Text is shown without control characters, except tabs and line breaks (RTD-Text 1.0, 3.2.1). */
+// eslint-disable-next-line no-control-regex
+const withoutControls = (text) => text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+
+const POSTER_ACTIONS = ['do', 'save', 'edit'];
+
+/** A smart poster holds exactly one link; everything else describes it (Smart Poster RTD 1.1, 3.2.1). */
+function describePoster(payload) {
+    const records = parseMessage(payload, (record) => {
+        const { tnf, type, payload: content } = record;
+        // These short type names only have a meaning inside a smart poster.
+        if (tnf === 1 && type === 'act' && content.length === 1) return { kind: 'action', action: POSTER_ACTIONS[content[0]] ?? 'do' };
+        if (tnf === 1 && type === 's' && content.length === 4) return { kind: 'size', size: new DataView(content.buffer, content.byteOffset).getUint32(0) };
+        if (tnf === 1 && type === 't') return { kind: 'linkType', text: utf8(content) };
+        return describeRecord(record);
+    });
+    return records.filter(({ kind }) => kind === 'uri').length === 1 ? { kind: 'poster', records } : { kind: 'invalid', type: 'Sp', payload };
+}
+
+/** UTF-16 without a byte order mark is big-endian (NFC Forum RTD-Text, 3.4). */
+const decodeUtf16 = (bytes) => new TextDecoder(bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : 'utf-16be').decode(bytes);
+
+const content = (payload, isText) => (isText ? { text: utf8(payload) } : { payload });
+
+function parseWifi(payload) {
+    const attributes = function* (bytes) {
+        for (let at = 0; at + 4 <= bytes.length;) {
+            const length = (bytes[at + 2] << 8) | bytes[at + 3];
+            yield [(bytes[at] << 8) | bytes[at + 1], bytes.subarray(at + 4, at + 4 + length)];
+            at += 4 + length;
+        }
+    };
+    const number = (bytes) => (bytes ? (bytes[0] << 8) | bytes[1] : 0);
+    return [...attributes(payload)].filter(([id]) => id === WSC.credential).map(([, credential]) => {
+        const fields = new Map(attributes(credential));
+        return {
+            ssid: utf8(fields.get(WSC.ssid) ?? new Uint8Array()),
+            key: utf8(fields.get(WSC.key) ?? new Uint8Array()),
+            authentication: WIFI_AUTH[number(fields.get(WSC.authentication))] ?? '?',
+            encryption: WIFI_ENCRYPTION[number(fields.get(WSC.encryption))] ?? '?',
+        };
+    });
+}

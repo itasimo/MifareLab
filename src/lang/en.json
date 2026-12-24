@@ -1,0 +1,478 @@
+{
+  "nav": {
+    "view": "View",
+    "analyze": "Analyze",
+    "diff": "Diff",
+    "content": "Content",
+    "access": "Access bits",
+    "guide": "Guide",
+    "settings": "Settings",
+    "demos": "Examples",
+    "tutorial": "Tutorial"
+  },
+  "menu": {
+    "import": "Open",
+    "export": "Export"
+  },
+  "window": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "close": "Close"
+  },
+  "empty": {
+    "title": "No file open",
+    "text": "Drop a dump here, or choose a file.",
+    "open": "Choose file",
+    "learn": "New to NFC? Start with the guide",
+    "demo": "No dump? Try an example file"
+  },
+  "sector": "Sector",
+  "pages": "Pages",
+  "summary": {
+    "card": "Card",
+    "format": "Format",
+    "bccBad": "wrong BCC",
+    "unknown": "{count} unread bytes"
+  },
+  "field": {
+    "uid": "UID",
+    "bcc": "Check byte (BCC)",
+    "sak": "SAK",
+    "atqa": "ATQA",
+    "manufacturer": "Manufacturer data",
+    "keyA": "Key A",
+    "keyB": "Key B",
+    "access": "Access bits",
+    "userByte": "User byte",
+    "data": "Data",
+    "value": "Value",
+    "valueInverted": "Inverted value",
+    "address": "Address",
+    "addressInverted": "Inverted address",
+    "internal": "Internal",
+    "lock": "Lock bits",
+    "otp": "OTP",
+    "config": "Configuration",
+    "counter": "Counter",
+    "pwd": "Password",
+    "pack": "Password acknowledge",
+    "key": "Card key",
+    "reserved": "Reserved",
+    "nuid": "NUID",
+    "cc": "Capability container",
+    "loadMod": "Load modulation (EV1)"
+  },
+  "access": {
+    "invalid": "Invalid access bits: writing them to a card would lock this sector",
+    "keyBReadable": "Key B is readable, so it only counts as data: even if a login with it succeeds, the card refuses all memory access.",
+    "block": "Block",
+    "read": "read",
+    "write": "write",
+    "increment": "increment",
+    "decrement": "decrement, transfer, restore",
+    "manufacturer": "Block 0 is write-protected in the factory, whatever the access bits say.",
+    "permanent": "Permanent: with this condition the access bits can never be changed again.",
+    "bytes": "Trailer bytes 6–8",
+    "bytesInvalid": "Enter 3 valid hexadecimal bytes, where every bit is repeated inverted.",
+    "data": "Data blocks",
+    "trailer": "Sector trailer",
+    "condition": "Condition C1 C2 C3",
+    "large": "In 16-block sectors: 0–4, 5–9, 10–14",
+    "load": "Read from sector",
+    "apply": "Write to sector",
+    "applied": "Access bits written to sector {sector}. Remember to export the file.",
+    "readField": "{field}: read",
+    "writeField": "{field}: write",
+    "short": {
+      "read": "read",
+      "write": "write",
+      "increment": "inc.",
+      "decrement": "dec."
+    }
+  },
+  "marker": {
+    "title": "Markers",
+    "hint": "Drag over bytes to select them, then name the selection to save a marker for this card.",
+    "name": "Marker name",
+    "save": "Save marker",
+    "remove": "Remove marker",
+    "offset": "Offset {start}–{end}"
+  },
+  "diff": {
+    "add": "Add file",
+    "remove": "Remove file",
+    "only": "Only show differences",
+    "count": "{count} different bytes",
+    "same": "The files are identical.",
+    "hint": "Add up to 3 files to compare with this one."
+  },
+  "settings": {
+    "devTools": "Developer tools",
+    "theme": "Theme",
+    "lang": "Language",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark"
+    }
+  },
+  "saved": "File saved.",
+  "savedLossy": "File saved. This format cannot mark unread bytes, so they were written as 00.",
+  "dismiss": "Dismiss",
+  "error": {
+    "unsupportedSize": "This is not a supported card size.",
+    "unsupportedDevice": "This type of card is not supported.",
+    "unsupportedExport": "This card cannot be saved in that format.",
+    "missingUid": "The UID was not read, and this format needs it.",
+    "invalidHex": "The file contains invalid hexadecimal data.",
+    "invalidBlock": "The file contains an invalid block.",
+    "invalidJson": "The JSON file is damaged.",
+    "noData": "The file contains no card data.",
+    "emptyFile": "The file is empty.",
+    "fileTooLarge": "The file is too large to be a dump.",
+    "typeMismatch": "Only dumps of the same card type can be compared.",
+    "tooMany": "You can compare up to 4 files.",
+    "unexpected": "Something went wrong."
+  },
+  "edit": {
+    "hint": "Click a byte and type to change it. You can also paste.",
+    "fix": "Fix check bytes",
+    "fixHint": "Updates the BCC, value block copies, inverted access bits and the directory checksum",
+    "undo": "Undo",
+    "count": "{count} changed bytes"
+  },
+  "unsaved": "Your changes have not been exported and will be lost.",
+  "discard": "Continue without saving",
+  "content": {
+    "card": "Card",
+    "keys": "Keys",
+    "page": "page {page}",
+    "counter": "Counter {index}",
+    "noNdef": "No NDEF data on this card.",
+    "noMad": "No application directory on this card, or it was not read.",
+    "saveKeys": "Save key list ({count})",
+    "keysHint": "A card returns zeros instead of keys that cannot be read: they appear here as --. The list covers all open files and works with Proxmark3 and MIFARE Classic Tool.",
+    "keyData": "data only"
+  },
+  "mad": {
+    "title": "Application directory (MAD)",
+    "version": "Version {version}",
+    "crcOk": "checksum correct",
+    "crcBad": "wrong checksum",
+    "publisher": "Card publisher sector: {sector}",
+    "publisherBad": "The card publisher pointer ({sector}) is not allowed.",
+    "application": "Application",
+    "group": "Category",
+    "status": {
+      "free": "free",
+      "defective": "defective",
+      "reserved": "reserved",
+      "directory": "more directory data",
+      "cardHolder": "card holder",
+      "notApplicable": "above the card memory",
+      "unknown": "unassigned code"
+    },
+    "holder": {
+      "surname": "Surname",
+      "givenName": "Given name",
+      "sex": "Sex",
+      "other": "Other"
+    },
+    "cluster": {
+      "c01": "miscellaneous applications",
+      "c08": "airlines",
+      "c09": "ferry traffic",
+      "c10": "railway services",
+      "c12": "transport",
+      "c14": "security solutions",
+      "c18": "city traffic",
+      "c19": "Czech Railways",
+      "c20": "bus services",
+      "c21": "multi modal transit",
+      "c28": "taxi",
+      "c30": "road toll",
+      "c31": "generic transport",
+      "c38": "company services",
+      "c40": "city card services",
+      "c47": "access control & security",
+      "c49": "VIGIK",
+      "c4A": "Ministry of Defence, Netherlands",
+      "c4B": "Bosch Telecom, Germany",
+      "c4C": "European Union institutions",
+      "c50": "ski ticketing",
+      "c55": "SOAA standard for offline access",
+      "c58": "academic services",
+      "c60": "food",
+      "c68": "non-food trade",
+      "c70": "hotel",
+      "c71": "loyalty",
+      "c75": "airport services",
+      "c78": "car rental",
+      "c79": "Dutch government",
+      "c80": "administration services",
+      "c88": "electronic purse",
+      "c90": "television",
+      "c91": "cruise ship",
+      "c95": "IOPTA",
+      "c97": "metering",
+      "c98": "telephone",
+      "cA0": "health services",
+      "cA8": "warehouse",
+      "cB0": "electronic trade",
+      "cB8": "banking",
+      "cC0": "entertainment & sports",
+      "cC8": "car parking",
+      "cC9": "fleet management",
+      "cD0": "fuel, gasoline",
+      "cD8": "info services",
+      "cE0": "press",
+      "cE1": "NFC Forum",
+      "cE8": "computer",
+      "cF0": "mail",
+      "creserved": "reserved code"
+    }
+  },
+  "ndef": {
+    "state": {
+      "initialised": "Ready for NDEF data, but empty.",
+      "readWrite": "Can be read and written.",
+      "readOnly": "Read-only."
+    },
+    "problem": {
+      "version": "Unsupported NDEF mapping version.",
+      "notContiguous": "The NDEF sectors are not contiguous, so they must be ignored.",
+      "noAccess": "The NDEF access conditions are not valid.",
+      "noMessage": "There is no NDEF message.",
+      "unread": "Part of the NDEF data was not read.",
+      "damaged": "The NDEF data is damaged."
+    },
+    "kind": {
+      "empty": "Empty",
+      "uri": "Link",
+      "text": "Text",
+      "poster": "Smart poster",
+      "wifi": "Wi-Fi",
+      "app": "Android app",
+      "mime": "Data",
+      "external": "App data",
+      "other": "Other",
+      "invalid": "Invalid record",
+      "action": "Action",
+      "size": "Size",
+      "linkType": "Content type"
+    },
+    "password": "Password",
+    "security": "Security",
+    "invalidHint": "The NFC Forum standard requires discarding it.",
+    "bytes": "{size} bytes",
+    "action": {
+      "do": "open right away",
+      "save": "save for later",
+      "edit": "open for editing"
+    }
+  },
+  "finder": {
+    "open": "Find values",
+    "text": "Differences are explained by comparing the files with each other. These are guesses: check them with more dumps.",
+    "known": "Do you know a number stored on the card, such as the balance? Enter it for each file (12.50 becomes 1250).",
+    "noChanges": "Add a dump of the same card taken at another time to see what changed.",
+    "nothing": "No explanation found for the differences.",
+    "notFound": "Number not found.",
+    "more": "and {count} more",
+    "at": "{place}, bytes {start}–{end}",
+    "atOne": "{place}, byte {start}",
+    "block": "Block {unit}",
+    "page": "Page {unit}",
+    "type": {
+      "value": "Value block",
+      "counter": "Possible counter",
+      "date": "Possible date",
+      "checksum": "Possible checksum",
+      "little": "Least significant byte first",
+      "big": "Most significant byte first",
+      "bcd": "BCD digits",
+      "ascii": "Text"
+    }
+  },
+  "detail": {
+    "value": "Value {value}, address {address}",
+    "keyMasked": "Zeros: the card does not give this key back, so the real one is not in this dump.",
+    "uidNxp": "Unique 7-byte UID. The first byte, 04, stands for NXP.",
+    "uidOther": "7-byte UID. The first byte, {code}, is the manufacturer, which is not NXP (04).",
+    "uidLogin": "A normal login uses the last 4 bytes: {bytes}",
+    "uidNuid": "If the card is set up with a 4-byte ID, it answers with the NUID {nuid}",
+    "nuidFixed": "Fixed but non-unique 4-byte ID (NUID): several cards can have the same one.",
+    "nuidReused": "4-byte ID (NUID). NXP reuses these numbers, so it may not be unique.",
+    "nuidRandom": "A 4-byte ID starting with 08 is random: it changes every time the card powers up.",
+    "nuidInvalid": "A 4-byte ID cannot start with 88: that is reserved for longer UIDs.",
+    "nuidReserved": "4-byte IDs starting with F8 are reserved for future use.",
+    "bccOk": "Correct.",
+    "bccBad": "Wrong: it should be {expected}.",
+    "sakPlain": "SAK the card answers with.",
+    "sakStored": "Block 0 stores {stored}, but the card answers {real}.",
+    "atqaOrder": "ATQA {real}, stored least significant byte first.",
+    "atqaDiffers": "The value here differs, but the card answers with ATQA {real}.",
+    "undocumented": "Data sheets only call these bytes \"manufacturer data\": the meaning comes from real cards.",
+    "loadModStrong": "On EV1 cards: strong modulation, the factory setting.",
+    "loadModNormal": "On EV1 cards: normal modulation.",
+    "userByteFactory": "69 is the factory value: the sector was not personalized.",
+    "madByte": "Says that the card has an application directory (MAD{version}).",
+    "madMulti": "Multi-application card.",
+    "madMono": "Single-application card.",
+    "ndefByte": "NDEF sector, version {version}.",
+    "ndefReadOnly": "The NDEF data is read-only.",
+    "ndefWritable": "The NDEF data can be rewritten.",
+    "neverReadable": "Can never be read: the card returns zeros or an error.",
+    "keyOrder": "The bytes are stored backwards. Key: {key}",
+    "counter": "Value {value}. It can only go up.",
+    "alwaysBd": "The last byte of this page always reads BD.",
+    "locked": "Read-only pages: {pages}",
+    "lockedNone": "No read-only pages.",
+    "frozen": "The protection can no longer change for pages: {pages}",
+    "cc": "NDEF container, version {version}, {size} bytes.",
+    "otpUsed": "{count} of 32 bits used.",
+    "oneWay": "A bit set to 1 can never go back to 0.",
+    "authOff": "No pages are protected by a login.",
+    "authWrite": "From page {page} on, writing needs a login.",
+    "authReadWrite": "From page {page} on, reading and writing need a login.",
+    "auth1Write": "The protection only covers writing.",
+    "auth1ReadWrite": "The protection covers reading and writing.",
+    "strongModulation": "Strong modulation on.",
+    "normalModulation": "Strong modulation off.",
+    "mirrorOff": "ASCII mirror off.",
+    "mirrorUid": "The UID appears as text from page {page}, byte {byte}.",
+    "mirrorCounter": "The NFC counter appears as text from page {page}, byte {byte}.",
+    "mirrorBoth": "The UID and NFC counter appear as text from page {page}, byte {byte}.",
+    "configLocked": "Configuration locked forever.",
+    "configOpen": "Configuration can be changed.",
+    "authLimit": "Failed login limit: {count}",
+    "authNoLimit": "No failed login limit.",
+    "nfcCounterOff": "NFC counter off.",
+    "nfcCounterOn": "NFC counter on.",
+    "nfcCounterProtected": "NFC counter on, readable only with the password.",
+    "vctid": "Virtual card type identifier (VCTID): {value}",
+    "randomIdOn": "Random ID on.",
+    "randomIdOff": "Random ID off.",
+    "secureMessagingOn": "Signed messages (CMAC) on.",
+    "secureMessagingOff": "Signed messages (CMAC) off.",
+    "counter2IncrementFree": "Counter 2 can be increased without a login.",
+    "counter2IncrementAuth": "Counter 2 can only be increased after a login.",
+    "counter2ReadFree": "Counter 2 can be read without a login.",
+    "counter2ReadAuth": "Counter 2 can only be read after a login.",
+    "key0Locked": "Data key (AES 0) locked.",
+    "key0Open": "Data key (AES 0) can be changed.",
+    "key1Locked": "UID key (AES 1) locked.",
+    "key1Open": "UID key (AES 1) can be changed.",
+    "keyLocksFrozen": "The key locks can no longer change."
+  },
+  "guide": {
+    "open": "What is this?",
+    "about": "About: {name}",
+    "close": "Close guide",
+    "back": "Back",
+    "previous": "Previous block",
+    "next": "Next block",
+    "block": "Block {unit}",
+    "page": "Page {unit}",
+    "position": "Sector {sector}, block {index} of {count}",
+    "what": "What it is",
+    "defines": "What it defines",
+    "detail": "In detail",
+    "note": "Good to know",
+    "layout": "Layout",
+    "fields": "In this dump",
+    "related": "See also",
+    "bytes": "Bytes {start}–{end}",
+    "byte": "Byte {start}",
+    "rules": "Sector rules",
+    "search": "Search the guide",
+    "none": "No topics found.",
+    "belongs": {
+      "mad": "This block holds the application directory.",
+      "ndef": "This sector holds NDEF data.",
+      "free": "According to the directory, this sector is free.",
+      "application": "According to the directory, this sector belongs to application {aid} ({name})."
+    },
+    "empty": "Empty: all bytes are 00.",
+    "unread": "This block was not read.",
+    "table": {
+      "card": "Card",
+      "size": "Bytes",
+      "structure": "Structure",
+      "sectors": "{count} sectors",
+      "pages": "{count} pages"
+    },
+    "group": {
+      "start": "Getting started",
+      "cards": "The cards",
+      "identity": "Card identity",
+      "classic": "MIFARE Classic memory",
+      "ultralight": "Ultralight and NTAG memory",
+      "content": "Standard data",
+      "app": "Using MifareLab"
+    }
+  },
+  "demo": {
+    "intro": "Files with invented data, to try the app without a card. Click to open them, or save them to use elsewhere.",
+    "save": "Save file: {name}",
+    "transit": {
+      "title": "Transport, before and after",
+      "text": "Two dumps of the same card: one more ride, 1.50 less. Try Find values."
+    },
+    "rules": {
+      "title": "Access rules",
+      "text": "Each sector uses a different condition: point at the access bits."
+    },
+    "loyalty": {
+      "title": "Loyalty card",
+      "text": "A counter, writing protected with 3DES, and keys that cannot be read."
+    },
+    "poster": {
+      "title": "Smart poster",
+      "text": "A link with a title in two languages and a suggested action."
+    },
+    "hotel": {
+      "title": "Hotel key",
+      "text": "An application directory split between sectors 0 and 16."
+    },
+    "ticket": {
+      "title": "10-ride ticket",
+      "text": "Five rides used, marked with OTP bits that cannot go back."
+    },
+    "phone": {
+      "title": "Phone number",
+      "text": "A tag that offers a phone call."
+    },
+    "badge": {
+      "title": "Partly read badge",
+      "text": "Sector 3 was not read, and key B is missing in sector 1."
+    },
+    "link": {
+      "title": "Link on a Classic",
+      "text": "NDEF data in two sectors, found through the directory."
+    },
+    "rides": {
+      "title": "Ride counter",
+      "text": "Three counters that can only go up, and a password."
+    },
+    "wifi": {
+      "title": "Wi-Fi network",
+      "text": "Name and password of a network, as on guest stickers."
+    },
+    "city": {
+      "title": "City card",
+      "text": "Several applications, a card holder, a 7-byte UID and 16-block sectors."
+    },
+    "event": {
+      "title": "Event pass",
+      "text": "Locked pages, and reading protected by a password."
+    },
+    "secure": {
+      "title": "AES card",
+      "text": "AES protection, a limit on attempts, and counters."
+    },
+    "contact": {
+      "title": "Contact card",
+      "text": "A contact and a greeting in three languages."
+    }
+  }
+}

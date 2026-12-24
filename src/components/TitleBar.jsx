@@ -1,0 +1,60 @@
+import { useEffect, useRef, useState } from 'react';
+import { FORMATS } from '../core/formats';
+import { isDesktop, windowControls } from '../platform';
+import { useApp } from '../state/useApp';
+import Icon from './Icon';
+
+/** Replaces the system title bar: file actions and window buttons. Empty areas drag the window. */
+export default function TitleBar({ onOpenFile }) {
+    const { t, dumps: [main] } = useApp();
+    return (
+        <header data-tauri-drag-region className="flex shrink-0 items-center gap-1 bg-surface p-1 select-none">
+            <span className="pointer-events-none flex w-26 items-center gap-1.5 px-1.5 font-bold"><Icon name="waves" className="h-5 w-5 text-accent" />MifareLab</span>
+            <button className="button flex items-center gap-1.5" onClick={onOpenFile}><Icon name="folder" />{t('menu.import')}</button>
+            {main && <ExportMenu dump={main} />}
+            {isDesktop && (
+                <div className="ml-auto flex">
+                    {Object.entries(windowControls).map(([name, run]) => (
+                        <button key={name} className="button px-3" aria-label={t(`window.${name}`)} title={t(`window.${name}`)} onClick={run}>
+                            <Icon name={name} className="h-4 w-4" />
+                        </button>
+                    ))}
+                </div>
+            )}
+        </header>
+    );
+}
+
+function ExportMenu({ dump }) {
+    const { t, exportDump } = useApp();
+    const [open, setOpen] = useState(false);
+    const root = useRef(null);
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const close = (event) => {
+            if (event.key === 'Escape' || (event.type === 'pointerdown' && !root.current.contains(event.target))) setOpen(false);
+        };
+        window.addEventListener('pointerdown', close);
+        window.addEventListener('keydown', close);
+        return () => {
+            window.removeEventListener('pointerdown', close);
+            window.removeEventListener('keydown', close);
+        };
+    }, [open]);
+
+    return (
+        <div ref={root} className="relative">
+            <button className="button flex items-center gap-1.5" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="download" />{t('menu.export')}</button>
+            {open && (
+                <div className="absolute top-full left-0 z-20 mt-1 flex w-max flex-col rounded-lg border border-line bg-surface p-1 shadow-lg">
+                    {FORMATS.filter((format) => format.supports(dump)).map((format) => (
+                        <button key={format.id} className="button flex items-center gap-2 text-left" onClick={() => { setOpen(false); exportDump(dump, format.id); }}>
+                            {format.name} <span className="ml-auto pl-4 text-muted">.{format.extensions[0]}</span>
+                        </button>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}

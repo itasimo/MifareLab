@@ -1,219 +1,153 @@
-import React, { useEffect, useState } from 'react';
-import int2hex from '../utils/int2hex';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { AsciiBytes, HexBytes, RowNumber } from '../components/Bytes';
+import Icon from '../components/Icon';
+import InfoButton, { RowInfo } from '../components/InfoButton';
+import Sections from '../components/Sections';
+import { parseHex } from '../core/bytes';
+import { unitSize } from '../core/dump';
+import { countEdits, setByte, setBytes } from '../core/edit';
+import { unitOfInfo } from '../guide';
+import { useApp } from '../state/useApp';
+import { resolveStep } from '../tutorial';
 
+/** Hex editor: click a byte and type. */
+export default function View({ dump }) {
+    const { t, editDump, undoEdit, guide, showGuide, tutorial } = useApp();
+    const [cursor, setCursor] = useState(null);
+    const [digit, setDigit] = useState(''); // First digit of the byte being typed
+    const [fix, setFix] = useState(true);
+    const grid = useRef(null);
+    const size = unitSize(dump);
+    const edits = useMemo(() => countEdits(dump), [dump]);
+    const original = useMemo(() => {
+        let first = dump;
+        while (first.previous) first = first.previous;
+        return first;
+    }, [dump]);
 
-/**
- * The `View` component is responsible for rendering a dynamic interface that displays
- * the contents of a file loaded from an external source. It adjusts its layout based
- * on the presence of a "HotBar" element and listens for file load events to update its state.
- *
- * @component
- *
- * @description
- * - Dynamically calculates and applies padding to the bottom of the container based on the height of the "HotBar" element.
- * - Listens for `message` events to handle file loading and updates the UI accordingly.
- * - Displays the contents of the loaded file, including sectors, data blocks, and sector trailers.
- * - Provides special handling for the first sector to display manufacturer data.
- *
- * @returns {JSX.Element} The rendered `View` component.
- *
- * @example
- * // Example usage of the View component
- * import View from './View';
- *
- * function App() {
- *   return <View />;
- * }
- *
- * @state {Object|null} fileData - Stores the file data received from an external source. Defaults to `null`.
- * @state {number} paddingBottomValue - Dynamically adjusts the padding-bottom of the container. Defaults to `0`.
- * @state {Object|null} language - Stores the localization strings for UI elements. Retrieved from sessionStorage.
- *
- * @hook {useEffect} - Handles side effects such as DOM manipulation and event listeners.
- *
- * @param {number} i - The integer to convert.
- * @returns {string} The hexadecimal representation of the integer.
- */
-function View() {
-    // State to store the file data received from an external source (e.g., a message event).
-    const [fileData, setFileData] = useState(JSON.parse(sessionStorage.getItem('fileJSON')) || null);
-
-    // State to dynamically adjust the padding at the bottom of the container based on the height of the HotBar element.
-    const [paddingBottomValue, setPaddingBottomValue] = useState(0);
-
-    // State to manage UI localization strings, retrieved from sessionStorage
-    const [language, setLanguage] = useState(JSON.parse(sessionStorage.getItem('language')) || null);
-
-    // State to store the file content and file path for restored files
-    const [fileContent, setFileContent] = useState(null);
-    const [filePath, setFilePath] = useState(null);
-    
-    /**
-     * useEffect hook to load language settings from sessionStorage when component mounts.
-     * This ensures the UI displays text in the user's preferred language.
-     */
+    // Bytes the current lesson talks about
+    const lit = useMemo(() => (tutorial ? resolveStep(tutorial, dump).ranges : []), [tutorial, dump]);
+    const litStart = lit[0]?.[0];
     useEffect(() => {
-        const loadLanguage = async () => {
-            const files = sessionStorage.getItem('language') ? JSON.parse(sessionStorage.getItem('language')) : null;
-            setLanguage(files);
-        };
-        loadLanguage();
-    }, []);
+        if (litStart !== undefined) grid.current.querySelector(`[data-byte="${litStart}"]`)?.scrollIntoView({ block: 'center' });
+    }, [litStart, tutorial?.index]);
 
-    // useEffect hook to handle side effects such as DOM manipulation and event listeners.
-    useEffect(() => {
-        // Select the HotBar element from the DOM.
-        const hotBar = document.querySelector('#HotBar');
-        if (hotBar) {
-            // Retrieve the spacing value from CSS custom properties (CSS variables).
-            const spacing = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spacing')) || 0;
-
-            // Helper function to convert rem units to pixels.
-            const remToPx = (rem) => rem * parseFloat(getComputedStyle(document.documentElement).fontSize);
-
-            // Calculate the padding-bottom value by adding the HotBar height and spacing (multiplied by 5 for additional spacing).
-            setPaddingBottomValue(hotBar.offsetHeight + remToPx(spacing) * 5);
-        }
-
-        // Event handler for the 'message' event, triggered when a file is loaded.
-        const handleFileLoad = (event) => {
-            const { type, data } = event.data;
-
-            // Check if the event type is 'fileLoaded'.
-            if (type === 'fileLoaded') {
-                // Toggle the visibility of the hamburger menu when a file is loaded.
-                const menu = document.querySelector('#hamburgerMenu');
-                menu.classList.toggle('hidden');
-
-                const data = JSON.parse(sessionStorage.getItem('fileJSON'));
-
-                // Update the fileData state with the loaded file data.
-                setFileData(data);
-            }
-        };
-
-        // Add the event listener for the 'message' event when the component mounts.
-        window.addEventListener('message', handleFileLoad);
-
-        // Cleanup function to remove the event listener when the component unmounts.
-        return () => {
-            window.removeEventListener('message', handleFileLoad);
-        };
-    }, []); // Empty dependency array ensures this effect runs only once when the component mounts.
-
-    // Add file selection handler
-    useEffect(() => {
-        // Handle file selection from dialog
-        window.electronAPI?.onFileSelected((filePaths) => {
-            if (filePaths && filePaths.length > 0) {
-                handleFileOpen(filePaths[0]);
-            }
-        });
-        
-        // Handle file restoration after reload
-        const handleFileRestored = (event) => {
-            console.log('File restored event received in View');
-            const { filePath, content } = event.detail;
-            setFilePath(filePath);
-            setFileContent(content);
-            
-            // Process the file content as needed
-            processFileContent(content);
-        };
-        
-        window.addEventListener('file-restored', handleFileRestored);
-        
-        return () => {
-            window.removeEventListener('file-restored', handleFileRestored);
-        };
-    }, []);
-    
-    // Function to handle file opening
-    const handleFileOpen = async (path) => {
-        try {
-            const content = await window.electronAPI.readFile(path);
-            setFilePath(path);
-            setFileContent(content);
-            
-            // Process file content
-            processFileContent(content);
-        } catch (error) {
-            console.error('Error reading file:', error);
-        }
+    const move = (to) => {
+        setCursor(Math.max(0, Math.min(dump.bytes.length - 1, to)));
+        setDigit('');
     };
-    
-    // Function to process file content and update UI
-    const processFileContent = (content) => {
-        // Your existing code to process the file content and update the UI
+    useEffect(() => {
+        if (cursor !== null) grid.current.querySelector(`[data-byte="${cursor}"]`)?.scrollIntoView({ block: 'nearest' });
+    }, [cursor]);
+
+    const onKeyDown = (event) => {
+        if (event.ctrlKey || event.metaKey) {
+            if (event.key.toLowerCase() === 'z') {
+                event.preventDefault();
+                setDigit('');
+                undoEdit(dump);
+            }
+            return;
+        }
+        if (cursor === null || event.altKey) return;
+        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -size, ArrowDown: size }[event.key];
+        if (step) {
+            move(cursor + step);
+        } else if (event.key === 'Escape') {
+            if (digit) setDigit('');
+            else setCursor(null);
+        } else if (event.key === 'Backspace') {
+            if (digit) setDigit('');
+            else move(cursor - 1);
+        } else if (/^[0-9a-f]$/i.test(event.key)) {
+            if (!digit) {
+                setDigit(event.key.toUpperCase());
+            } else {
+                editDump(setByte(dump, cursor, parseInt(digit + event.key, 16), fix));
+                move(cursor + 1);
+            }
+        } else return;
+        event.preventDefault();
+    };
+    const onPaste = (event) => {
+        if (cursor === null) return;
+        event.preventDefault();
+        let bytes;
+        try {
+            ({ bytes } = parseHex(event.clipboardData.getData('text')));
+        } catch {
+            return; // Not hexadecimal: there is nothing to paste
+        }
+        if (!bytes.length) return;
+        editDump(setBytes(dump, cursor, [...bytes], fix));
+        move(cursor + bytes.length);
     };
 
     return (
-        // Main container with dynamic padding-bottom based on the HotBar height.
-        <div className='w-full h-screen p-5 pr-1 font-inconsolata dark:text-dark-text text-light-text' style={{ paddingBottom: paddingBottomValue }}>
-            <div className='h-full overflow-auto flex flex-col gap-5'>
-                {
-                    // Conditional rendering: If fileData exists, display its contents; otherwise, show a "No file loaded" message.
-                    fileData ? (
-                        <>
-                            {/* 
-                              * Render each sector from the loaded file data
-                              * Each sector contains data blocks and a sector trailer
-                            */}
-                            {fileData.sectors.map((sector, index) => (
-                                <div key={index} className='flex flex-col gap-2 w-fit'>
-                                    {/* Display the sector index as a header. */}
-                                    <h1 className='text-2xl dark:text-dark-text text-light-text w-fit font-bold'>{language.Sector} {index}</h1>
-                                    <div className='flex flex-col gap-2 w-fit'>
-                                        {/* Special handling for the first sector (index 0). */}
-                                        {index === 0 ? (
-                                            <>
-                                                {/* Render manufacturer data for the first sector. */}
-                                                <span>
-                                                    <span>{fileData.manifacturer.uid.map(int2hex).join(' ')} {fileData.manifacturer.bcc.map(int2hex)} {fileData.manifacturer.sak.map(int2hex)} {fileData.manifacturer.ataq.map(int2hex).join(' ')} {fileData.manifacturer.data.map(int2hex).join(' ')}</span>
-                                                </span>
-                                                {/* Render data blocks for the first sector. */}
-                                                {
-                                                    sector.dataValues.map((block, index) => (
-                                                        <span key={index} data-type={sector.dataTypes[index]}>
-                                                            <span>{block.map(int2hex).join(' ')}</span>
-                                                        </span>
-                                                    ))
-                                                }
-                                                {/* Render the sector trailer for the first sector. */}
-                                                <span>
-                                                    <span>{sector.sectorTrailer.keyA.map(int2hex).join(' ')} {sector.sectorTrailer.accessConditions.unParsed.map(int2hex).join(' ')} {sector.sectorTrailer.userdata.map(int2hex)} {sector.sectorTrailer.keyB.map(int2hex).join(' ')}</span>
-                                                </span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                {/* Render data blocks for other sectors. */}
-                                                {sector.dataValues.map((block, index) => (
-                                                    <span key={index} data-type={sector.dataTypes[index]}>
-                                                        <span> {block.map(int2hex).join(' ')} </span>
-                                                    </span>
-                                                ))}
-                                                {/* Render the sector trailer for other sectors. */}
-                                                <span>
-                                                    <span>{sector.sectorTrailer.keyA.map(int2hex).join(' ')} {sector.sectorTrailer.accessConditions.unParsed.map(int2hex).join(' ')} {sector.sectorTrailer.userdata.map(int2hex)} {sector.sectorTrailer.keyB.map(int2hex).join(' ')}</span>
-                                                </span>
-                                            </>
-                                        )}
-                                    </div>
-                                    {/* Render a horizontal line to separate sectors. */}
-                                    <hr className='border-t mt-2 dark:border-dark-text border-light-text w-full' />
-                                </div>
-                            ))}
-                        </>
-                    ) : (
-                        // Display a message when no file is loaded, using the appropriate language string
-                        <div className='flex justify-center items-center h-full'>
-                            <h1 className='text-2xl dark:text-dark-text text-light-text'>{language.NoFile}</h1>
-                        </div>
-                    )
-                }
+        <div className="flex h-full flex-col">
+            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-5 py-1.5">
+                <span className="text-muted">{edits ? t('edit.count', { count: edits }) : t('edit.hint')}</span>
+                <label className="ml-auto flex items-center gap-2" title={t('edit.fixHint')}>
+                    <input type="checkbox" checked={fix} onChange={(event) => setFix(event.target.checked)} />{t('edit.fix')}
+                </label>
+                <InfoButton topic="editing" />
+                <button className="button flex items-center gap-1.5" disabled={!dump.previous} onClick={() => { setDigit(''); undoEdit(dump); }}><Icon name="undo" className="h-4 w-4" />{t('edit.undo')}</button>
+            </div>
+            <div
+                ref={grid}
+                tabIndex={0}
+                role="group"
+                aria-label={t('nav.view')}
+                className={`min-h-0 flex-1 overflow-auto p-5 outline-none ${lit.length ? 'spotlight' : ''}`}
+                onKeyDown={onKeyDown}
+                onPaste={onPaste}
+                onClick={(event) => {
+                    const info = unitOfInfo(event);
+                    if (info !== null) showGuide({ unit: info });
+                    else if (event.target.dataset.byte) move(Number(event.target.dataset.byte));
+                }}
+            >
+                <Sections dump={dump}>
+                    {({ first, count }) => Array.from({ length: count }, (_, i) => {
+                        const unit = first + i;
+                        const here = cursor !== null && Math.floor(cursor / size) === unit;
+                        return <Row key={unit} dump={dump} original={original} unit={unit} size={size} cursor={here ? cursor : -1} digit={here ? digit : ''} lit={litIn(lit, unit * size, size)} explained={guide.at(-1)?.unit === unit} infoLabel={t('guide.open')} />;
+                    })}
+                </Sections>
             </div>
         </div>
     );
 }
 
-export default View;
+/** Which bytes of a row are lit, one character each, or nothing: a string is quick to compare. */
+function litIn(ranges, start, size) {
+    if (!ranges.some(([from, to]) => from < start + size && to > start)) return '';
+    return Array.from({ length: size }, (_, i) => (ranges.some(([from, to]) => start + i >= from && start + i < to) ? '1' : '0')).join('');
+}
+
+/** Redrawn only when its own bytes or the cursor in it change, so typing stays fast on big cards. */
+const Row = memo(function Row({ dump, original, unit, size, cursor, digit, lit, explained, infoLabel }) {
+    const start = unit * size;
+    const byteProps = (index) => {
+        const edited = dump.bytes[index] !== original.bytes[index] || dump.known[index] !== original.known[index];
+        return {
+            className: `${edited ? 'edited' : ''} ${index === cursor ? 'selected' : ''} ${lit[index - start] === '1' ? 'lit' : ''}`,
+            ...(index === cursor && digit && { text: `${digit}_` }),
+        };
+    };
+    return (
+        <div className={`row ${explained ? 'explained' : ''}`}>
+            <RowNumber value={unit} />
+            <span className="flex"><HexBytes dump={dump} start={start} end={start + size} byteProps={byteProps} /></span>
+            <AsciiBytes dump={dump} start={start} end={start + size} />
+            <RowInfo unit={unit} label={infoLabel} />
+        </div>
+    );
+}, (before, after) => {
+    if (before.cursor !== after.cursor || before.digit !== after.digit || before.original !== after.original || before.explained !== after.explained || before.lit !== after.lit || before.infoLabel !== after.infoLabel) return false;
+    if (before.dump === after.dump) return true;
+    for (let i = after.unit * after.size; i < (after.unit + 1) * after.size; i++) {
+        if (before.dump.bytes[i] !== after.dump.bytes[i] || before.dump.known[i] !== after.dump.known[i]) return false;
+    }
+    return true;
+});

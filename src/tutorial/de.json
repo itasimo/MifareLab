@@ -1,0 +1,324 @@
+{
+  "lesson": {
+    "welcome": {
+      "title": "Eine Karte ist ein kleiner Speicher",
+      "text": "In einer NFC-Karte stecken ein Chip mit etwas Speicher und eine Antenne. Sie hat keine Batterie: Das Lesegerät versorgt sie über sein Magnetfeld, aus wenigen Zentimetern Entfernung.\nDie geöffnete Datei ist ein Dump, also eine Kopie dieses Speichers. Diese Karte ist eine {card}, und der Dump enthält {size} Bytes.\nDie nächsten Schritte erklären zuerst die Grundlagen, dann das Dateiformat, dann die Karte. Links bleibt der Teil beleuchtet, um den es gerade geht."
+    },
+    "bytes": {
+      "title": "Bytes und Hexadezimal",
+      "text": "Der Speicher ist eine Reihe von Bytes. Ein Byte ist eine Zahl von 0 bis 255, hier mit zwei hexadezimalen Ziffern geschrieben: Nach 9 folgen A, B, C, D, E, F mit den Werten 10 bis 15.\nNehmen Sie das beleuchtete Byte {hex}. Die erste Ziffer ist {high} wert, die zweite {low}: {high} × 16 + {low} = {value}.\nZwei Ziffern reichen immer: 00 ist null, FF ist 255."
+    },
+    "text": {
+      "title": "Wenn Bytes Text sind",
+      "text": "Ein Byte kann auch für einen Buchstaben stehen. Der gängigste Code heißt ASCII: 41 ist A, 42 ist B, 61 ist a, 30 ist die Ziffer 0, 20 ist das Leerzeichen.\nDie Spalte rechts von den Bytes zeigt alles als Text, mit einem Punkt, wo das Byte kein Buchstabe, keine Ziffer und kein Zeichen ist.\nEin lesbares Wort hat meist die Anwendung geschrieben. Zufällige Zeichen sind wahrscheinlich Zahlen, Schlüssel oder andere Daten."
+    },
+    "order": {
+      "title": "Zahlen über 255",
+      "text": "Ein Byte reicht nur bis 255. Größere Zahlen belegen zwei oder mehr Bytes, wie die Stellen eines Zählwerks.\nDie Reihenfolge kann verschieden sein. 1250 ist hexadezimal 04E2: Manche schreiben 04 E2, andere E2 04, mit dem kleinsten Teil zuerst. MIFARE-Karten nutzen für Werte die zweite Art.\nPreise werden oft in Cent gespeichert: 1250 kann 12,50 bedeuten."
+    },
+    "identity": {
+      "title": "Wie sich die Karte vorstellt",
+      "text": "Wenn Sie eine Karte annähern, fragt das Lesegerät, wer da ist. Die Karte antwortet mit ATQA, dann mit ihrer ID, dann mit SAK, das den Kartentyp angibt. Sie sehen alles in der Leiste oben.\nDie ID ist links am Anfang des Speichers beleuchtet. Hier ist sie {count} Bytes lang. Sie ist immer ohne Schlüssel lesbar.\nBeachten Sie: Die ID ist wie ein Kennzeichen, nicht wie ein Ausweis. Sie unterscheidet Karten, beweist aber keine Echtheit."
+    },
+    "binRaw": {
+      "title": "Nur Bytes, sonst nichts",
+      "text": "Dies ist das einfachste Format: der Kartenspeicher, unverändert gespeichert, ohne Überschriften oder Erklärungen. Das erste Byte der Datei ist das erste des Speichers, das zweite das zweite und so weiter.\nEin Texteditor würde seltsame Zeichen zeigen, denn die Datei enthält keinen Text. Unten sehen Sie den Anfang hexadezimal, links die Position.\nÜbliche Endungen sind .bin, .mfd und .dump."
+    },
+    "binSize": {
+      "title": "Die Größe verrät die Karte",
+      "text": "Die Datei sagt nicht, von welcher Karte sie stammt, daher schließt MifareLab es aus der Größe. Diese Datei hat {file} Bytes: eine {card}.\nBei Classic-Karten sind 320 Bytes eine Mini, 1024 eine 1K, 2048 eine 2K, 4096 eine 4K. Dateien von Ultralight und NTAG sind kleiner und auch an den Prüfbytes der UID erkennbar.\nProxmark3 setzt vor Ultralight-Seiten 56 Bytes mit Informationen: Die App erkennt sie und liest sie getrennt."
+    },
+    "binLimits": {
+      "title": "Stärken und Grenzen",
+      "text": "Stärken: Es ist klein, und fast jedes Programm öffnet es.\nGrenzen: Es kann nicht angeben, welche Bytes nicht gelesen wurden. An ihrer Stelle stehen meist Nullen, die wie echte Daten aussehen. Ein Block aus Nullen kann also leer sein oder nie gelesen worden sein.\nWenn Sie wissen müssen, was fehlt, speichern Sie als MIFARE Classic Tool oder Flipper Zero."
+    },
+    "emlLines": {
+      "title": "Eine Zeile pro Block",
+      "text": "Es ist eine Textdatei, Sie können sie also mit dem Editor öffnen. Sie enthält nur hexadezimale Ziffern.\nJede Zeile ist ein Stück Speicher: bei dieser Karte {bytes} Bytes, also {digits} Ziffern, denn jedes Byte braucht zwei. Die erste Zeile ist links beleuchtet.\nDas Format stammt vom Emulator des Proxmark3, daher die Endung .eml."
+    },
+    "emlOrder": {
+      "title": "Die Reihenfolge zählt",
+      "text": "Die Zeilen haben keine Nummern oder Überschriften: Ihre Position bestimmt, zu welchem Block oder welcher Seite sie gehören. Gezählt wird ab 0, also ist Zeile 1 die Nummer 0 und Zeile 4 die Nummer 3, links beleuchtet.\nLöschen Sie eine Zeile, rutschen alle folgenden um eine Stelle nach oben, und die Datei stimmt nicht mehr."
+    },
+    "emlLimits": {
+      "title": "Stärken und Grenzen",
+      "text": "Stärken: Es ist mit bloßem Auge lesbar und leicht zu vergleichen, auch in einem normalen Editor.\nGrenzen: Wie das Binärformat nennt es den Kartentyp nicht und kennt keine einheitliche Kennzeichnung für ungelesene Bytes, die meist zu Nullen werden.\nMifareLab erkennt auch -- und ?? als unbekannte Bytes, wenn die Datei sie enthält. Beim Export schreibt es jedoch Nullen, um mit anderen Programmen kompatibel zu bleiben."
+    },
+    "mctSectors": {
+      "title": "Nach Sektoren geteilt",
+      "text": "Diese Datei stammt von MIFARE Classic Tool, einer Android-App. Sie besteht aus Text und folgt dem Aufbau der Karte.\nJeder Sektor beginnt mit einer Zeile +Sector: und seiner Nummer. Darunter stehen seine Blöcke, einer pro Zeile, mit je 32 Ziffern, also 16 Bytes.\nLinks ist Sektor 0 beleuchtet. Dank der Überschriften dürfen Sektoren sogar fehlen: Die Datei bleibt verständlich."
+    },
+    "mctUnknown": {
+      "title": "Striche: nicht gelesene Bytes",
+      "text": "Der größte Vorteil dieses Formats: Es sagt, was fehlt. Zwei Striche, --, bedeuten, dass das Byte nicht gelesen wurde.\nDas passiert oft bei Schlüsseln: Die Karte gibt sie nicht preis, sie stehen also nur in der Datei, wenn die App sie schon kannte. Ohne den richtigen Schlüssel kann ein ganzer Sektor fehlen.\nEin Strich ist keine Null: Null ist ein echter Wert, -- heißt unbekannt."
+    },
+    "mctLimits": {
+      "title": "Was nicht enthalten ist",
+      "text": "Die Datei enthält nur die Blöcke: Es gibt keine eigenen Felder für UID, ATQA und SAK. MifareLab entnimmt sie Block 0, links beleuchtet. Wurde Sektor 0 nicht gelesen, bleiben sie unbekannt.\nDas Format gilt nur für MIFARE Classic, nicht für Ultralight und NTAG."
+    },
+    "flipperHeader": {
+      "title": "Ein Kopf, der alles erklärt",
+      "text": "Diese Datei stammt von einem Flipper Zero. Sie besteht aus Text, und jede Zeile hat einen Namen, einen Doppelpunkt und einen Wert.\nDie ersten Zeilen sagen, was es ist: Filetype ist die Dateiart, Version die Version des Formats, Device type die Kartenfamilie. Eine weitere Zeile nennt das genaue Modell.\nAnders als bei einer Binärdatei muss der Kartentyp also nicht erraten werden."
+    },
+    "flipperIdentity": {
+      "title": "Die Identität, getrennt notiert",
+      "text": "Drei Zeilen halten fest, was die Karte dem Lesegerät geantwortet hat: UID, ATQA und SAK.\nDie UID steht auch im Speicher, links beleuchtet. Das ist nützlich: Wurde der erste Block nicht gelesen, ist die Identität trotzdem in der Datei.\nEin Detail: Dateien vor Version 3 schreiben die beiden ATQA-Bytes umgekehrt. MifareLab berücksichtigt das."
+    },
+    "flipperBlocks": {
+      "title": "Die Blöcke, einer nach dem anderen",
+      "text": "Danach folgt der Speicher. Jede Zeile nennt die Nummer des Blocks und seine 16 Bytes.\nZwei Fragezeichen, ??, stehen für ein nicht gelesenes Byte, wie die Striche in MifareLab. Das ist normal in Sektoren, für die der Flipper keine Schlüssel hatte."
+    },
+    "flipperPages": {
+      "title": "Die Seiten, eine nach der anderen",
+      "text": "Danach folgt der Speicher. Pages total ist die Anzahl der Seiten der Karte, Pages read die Anzahl der gelesenen. Jede Zeile Page enthält die 4 Bytes einer Seite.\nWurden weniger Seiten gelesen, stehen für die übrigen Nullen in der Datei. MifareLab beachtet Pages read und zeigt sie als --, denn es sind keine echten Nullen."
+    },
+    "flipperExtra": {
+      "title": "Daten außerhalb des Speichers",
+      "text": "Manche Informationen stehen nicht in den Seiten; das Lesegerät fragt sie mit eigenen Befehlen ab. Der Flipper speichert sie hier.\nMifare version ist die Antwort, die den Chip identifiziert. Signature ist eine Signatur von NXP, die hilft, Originalchips zu erkennen. Counter sind die Zähler, die nur steigen können. Tearing zeigt, ob eine Zähleränderung mittendrin abbrach.\nStehen dort nur Nullen, fehlt der Karte meist diese Funktion, oder sie wurde nicht gelesen."
+    },
+    "jsonShape": {
+      "title": "Eine JSON-Datei",
+      "text": "Diese Datei stammt vom Proxmark3. JSON ist ein Textformat, das viele Programme nutzen: Paare aus Name und Wert, in geschweiften Klammern zusammengefasst.\nEs gibt einige Hauptteile. FileType nennt die Art des Dumps: mfc für MIFARE Classic, mfu für Ultralight und NTAG. Card enthält die Identität der Karte, blocks den Speicher.\nSie können sie im Texteditor öffnen, aber schon ein falsches Komma macht sie für Programme unlesbar."
+    },
+    "jsonCard": {
+      "title": "Der Teil Card",
+      "text": "Hier steht, was die Karte dem Lesegerät geantwortet hat. Die UID ist dieselbe, die links beleuchtet ist.\nATQA steht in der Reihenfolge der Funkübertragung, mit dem niederwertigen Byte zuerst: 0400 in der Datei entspricht 00 04 in der Leiste oben. Das ist kein Fehler.\nBei Ultralight und NTAG kommen Chipversion, NXP-Signatur und Zähler hinzu."
+    },
+    "jsonBlocks": {
+      "title": "Der Speicher, nummeriert",
+      "text": "In blocks hat jeder Eintrag eine Nummer und seinen Inhalt. Es ist die Nummer des Blocks, bei Ultralight und NTAG die der Seite. Gezählt wird ab 0.\nDie Bytes stehen ohne Leerzeichen hintereinander: Lesen Sie immer zwei Ziffern zusammen.\nBeim Export in dieses Format schreibt MifareLab Nullen anstelle ungelesener Bytes, diese Information geht also verloren."
+    },
+    "jsonKeys": {
+      "title": "Die Schlüssel, wiederholt",
+      "text": "Am Ende listet SectorKeys für jeden Sektor die beiden Schlüssel und die Zugriffsregeln auf. Es ist eine praktische Kopie: Dieselben Bytes stehen im letzten Block jedes Sektors, wie im links beleuchteten.\nMifareLab liest die Blöcke und nutzt diesen Teil nicht. Ändern Sie von Hand nur SectorKeys, sehen Sie hier keinen Unterschied."
+    },
+    "classicMap": {
+      "title": "Der Plan: Sektoren und Blöcke",
+      "text": "Stellen Sie sich eine Reihe von Schließfächern vor, jedes mit eigenem Schloss. Die Fächer sind die Sektoren: Diese Karte hat {sectors}.\nJeder Sektor besteht aus Blöcken zu 16 Bytes, und jede Zeile links ist ein Block. Beleuchtet ist Sektor 0 mit den Blöcken 0 bis 3.\nDer letzte Block jedes Sektors ist das Schloss. So können ein Verkehrsbetrieb und eine Kantine dieselbe Karte nutzen, jeder mit eigenen Schlüsseln."
+    },
+    "manufacturer": {
+      "title": "Block 0: der Personalausweis",
+      "text": "Der erste Block wird im Werk geschrieben und dann geschützt: Bei einer Originalkarte ist er nicht änderbar.\nEr beginnt mit der ID, links beleuchtet. Sie kann 4 oder 7 Bytes haben. IDs mit 4 Bytes heißen NUID: Sie reichen nicht für alle Karten der Welt und werden daher mehrfach vergeben.\nEs gibt kompatible, sogenannte Magic-Karten mit beschreibbarem Block 0. NXP stellt sie nicht her. Auch deshalb sollte man der ID allein nicht trauen."
+    },
+    "checks": {
+      "title": "Prüfbyte, SAK und ATQA",
+      "text": "Nach einer 4-Byte-ID folgt ein Prüfbyte, das BCC, berechnet aus den anderen vier. Stimmt es nicht, wurde etwas falsch gelesen oder kopiert. Bei einer 7-Byte-ID steht es nicht im Speicher.\nDanach folgt meist eine Kopie von SAK und ATQA. NXP dokumentiert das nicht: So sieht man es bei echten Karten.\nOft ist die SAK-Kopie 88, die Karte antwortet aber 08. Das ist normal: Das erste Bit ist im Speicher gesetzt, in der Antwort nicht."
+    },
+    "data": {
+      "title": "Datenblöcke",
+      "text": "Hier schreibt die Anwendung, was sie braucht: einen Namen, ein Ablaufdatum, einen Code. Die Karte kennt die Bedeutung nicht: Sie bewahrt nur 16 Bytes auf.\nKein Standard verrät also, was diese Bytes bedeuten. Text lesen Sie rechts. Für den Rest hilft am besten Vergleichen: Machen Sie einen Dump, benutzen Sie die Karte, machen Sie einen zweiten und sehen Sie auf der Seite Vergleichen, was sich geändert hat."
+    },
+    "value": {
+      "title": "Wertblöcke: eine Geldbörse",
+      "text": "Ein Block kann eine Zahl in einem besonderen Format enthalten, die die Karte selbst erhöhen und verringern kann. Praktisch für ein Guthaben.\nDie Zahl steht dreimal da: normal, mit invertierten Bits und wieder normal. Wird die Karte beim Schreiben entfernt, fällt der Fehler auf. Am Ende steht viermal ein Adressbyte, das meist auf den Reserveblock verweist.\nDie Zugriffsregeln können einem Schlüssel nur das Abbuchen erlauben und einem anderen auch das Aufladen."
+    },
+    "trailer": {
+      "title": "Der Trailer: das Schloss",
+      "text": "Der letzte Block jedes Sektors heißt Trailer. Er enthält keine Daten, sondern das Schloss.\nSeine 16 Bytes teilen sich so auf: 6 für Schlüssel A, 3 für die Zugriffsbits, 1 frei, 6 für Schlüssel B.\nEr ist der heikelste Block: Bei falschen Zugriffsbits kann der Sektor für immer gesperrt bleiben. Zurücksetzen lässt er sich nicht."
+    },
+    "keys": {
+      "title": "Die beiden Schlüssel",
+      "text": "Jeder Sektor hat einen Schlüssel A und einen Schlüssel B mit je 6 Bytes. Das Lesegerät muss beweisen, dass es einen kennt, bevor es liest oder schreibt. Zwei Schlüssel erlauben verschiedene Rechte: etwa das Drehkreuz mit A, die Kasse mit B.\nDie Karte verrät Schlüssel A nie: Sie liefert stattdessen Nullen. Sehen Sie hier echte Schlüssel, kannte das Dump-Programm sie bereits.\nNeue Karten haben beide Male FFFFFFFFFFFF. Finden Sie das, wurde der Werksschlüssel nie geändert."
+    },
+    "access": {
+      "title": "Wer darf was",
+      "text": "Diese 3 Bytes sind die Regeln des Sektors. Sie legen für jeden Block fest, welcher Schlüssel lesen, schreiben, erhöhen oder verringern darf.\nJede Regel ist eine Kombination aus 3 Bits, also gibt es 8 mögliche. Die Bits stehen doppelt da, normal und invertiert, um Fehler zu erkennen.\nSie müssen sie nicht von Hand entschlüsseln: Die Tabelle unten zeigt die Regeln dieses Sektors. A und B sind die erlaubten Schlüssel, ein Strich heißt niemand."
+    },
+    "mad": {
+      "title": "Das Verzeichnis der Karte: MAD",
+      "text": "Wie findet ein Lesegerät unter so vielen Sektoren seinen eigenen? Manche Karten haben ein Verzeichnis, die MAD, in den Blöcken 1 und 2.\nFür jeden Sektor gibt es einen 2-Byte-Code für die Anwendung: 0000 bedeutet frei, andere Codes stehen für Nahverkehr, Hotels, Parken und so weiter. Eine Prüfsumme schützt das Verzeichnis vor Fehlern.\nSie ist optional. Ist sie vorhanden, erklärt die Seite Inhalt sie Sektor für Sektor."
+    },
+    "classicSecurity": {
+      "title": "Wie sicher sie ist",
+      "text": "MIFARE Classic schützt die Sektoren mit dem Algorithmus CRYPTO1, der 2008 öffentlich gebrochen wurde. Heute lassen sich die Schlüssel mit günstigen Werkzeugen ermitteln.\nEin seriöses System verlässt sich deshalb nicht nur auf die Karte: Es führt das Guthaben auch auf einem Server und gleicht beides ab.\nUntersuchen und ändern Sie nur eigene Karten oder solche, für die Sie eine Erlaubnis haben."
+    },
+    "extraSectors": {
+      "title": "Zwei zusätzliche Sektoren",
+      "text": "Der Speicher einer 1K-Karte hat 16 Sektoren. Manche Dumps von EV1-Karten haben 18: Die beiden zusätzlichen, links beleuchtet, folgen nach dem normalen Speicher.\nSie sind kein Platz für Anwendungen. Verlangt ein anderes Programm eine Datei mit 1024 Bytes, sind es diese Sektoren, die entfallen."
+    },
+    "loadMod": {
+      "title": "Wie stark sie antwortet",
+      "text": "Karten senden nicht mit eigener Energie: Sie antworten, indem sie das Feld des Lesegeräts stören. Bei EV1-Karten gibt Byte 11 von Block 0 an, wie stark.\n20 ist starke Modulation, die Werkseinstellung. 00 ist normal."
+    },
+    "bigSectors": {
+      "title": "Die großen Sektoren der 4K",
+      "text": "Die 4K hat 40 Sektoren. Die ersten 32 sind wie bei einer 1K, mit je 4 Blöcken.\nDie letzten 8, von 32 bis 39, sind viel größer: 16 Blöcke, also 15 mit Daten und der Trailer. Links ist Sektor 32 beleuchtet, von Block 128 bis 143.\nSie sind praktisch für lange Daten, denn eine einzige Authentifizierung öffnet 240 Bytes."
+    },
+    "bigAccess": {
+      "title": "Regeln für Fünfergruppen",
+      "text": "Die Zugriffsbits bleiben 3 Bytes mit Platz für vier Regeln. In einem Sektor mit 16 Blöcken gilt daher jede Datenregel für 5 Blöcke zusammen, die vierte für den Trailer.\nDie Tabelle zeigt die Gruppen dieses Sektors: Blöcke 128–132, 133–137, 138–142."
+    },
+    "plusCards": {
+      "title": "Doppelt so viel wie eine 1K",
+      "text": "Eine 2K-Karte hat 32 Sektoren zu 4 Blöcken: Der Aufbau entspricht einer 1K, nur länger. Gibt es ein MAD-Verzeichnis, steht dessen zweiter Teil in Sektor 16, links beleuchtet.\nDiese Größe ist typisch für MIFARE Plus. Sie soll Classic-Karten durch sicherere ersetzen, ohne alle Anlagen auf einmal umzustellen."
+    },
+    "plusLevels": {
+      "title": "Sicherheitsstufen",
+      "text": "Eine MIFARE Plus hat eine Sicherheitsstufe. Auf Stufe 1 verhält sie sich wie eine Classic. Auf Stufe 3 nutzt sie AES, einen modernen Algorithmus. Die Stufe kann steigen, aber nie sinken.\nEin wichtiges Detail: Auf Stufe 3 gehört das beleuchtete Byte, Nummer 5 des Trailers, nicht zu Schlüssel A, sondern enthält Zugriffsregeln.\nDie Datei nennt die Stufe nicht. MifareLab liest den Dump wie auf Stufe 1."
+    },
+    "pages": {
+      "title": "Der Plan: Seiten zu 4 Bytes",
+      "text": "Hier gibt es keine Sektoren oder Blöcke. Der Speicher ist ein Heft mit winzigen Seiten zu 4 Bytes: Jede Zeile links ist eine Seite. Dieser Dump hat {count}.\nDie ersten vier Seiten, jetzt beleuchtet, sind besonders und bei allen Karten dieser Familie gleich: Identität, Sperren und eine Seite mit eigenen Regeln. Ab Seite 4 beginnen die Daten.\nMeist kann jeder alles ohne Schlüssel lesen."
+    },
+    "pagesUid": {
+      "title": "Die UID, zweigeteilt",
+      "text": "Die UID hat 7 Bytes, eine Seite aber nur 4. Sie ist daher geteilt: 3 Bytes in Seite 0 und 4 in Seite 1.\nDazwischen und am Ende stehen zwei Prüfbytes, die BCCs, berechnet aus den anderen. Deshalb sind es am Stück 9 Bytes und nicht 7.\nDas erste Byte nennt den Hersteller: 04 ist NXP."
+    },
+    "lock": {
+      "title": "Sperrbits",
+      "text": "Diese 2 Bytes sind 16 kleine Schalter. Die meisten machen je eine Seite zwischen 3 und 15 schreibgeschützt; die übrigen verhindern Änderungen an den Schaltern selbst.\nSie wirken nur in eine Richtung: Einmal eingeschaltet, bleiben sie an. So wird ein Ticket oder ein Tag endgültig.\n00 00 heißt, dass nichts gesperrt ist."
+    },
+    "otp": {
+      "title": "Die Seite ohne Rückweg",
+      "text": "Seite 3 heißt OTP. Ihre 32 Bits beginnen bei 0 und können 1 werden, aber nie wieder 0.\nDenken Sie an ein Ticket zum Lochen: Jede Fahrt setzt ein Bit, wie ein Loch im Papier. Auch Überschreiben schließt das Loch nicht, denn die Karte fügt neue Bits zu den gesetzten hinzu.\nDient die Karte als NDEF-Tag, enthält diese Seite stattdessen eine Beschreibung des Speicherplatzes, beginnend mit E1."
+    },
+    "userPages": {
+      "title": "Der Platz für Daten",
+      "text": "Von Seite 4 bis {last} stehen der Anwendung {size} Bytes zur Verfügung. Ein Text oder eine lange Zahl geht einfach auf der nächsten Seite weiter.\nDie Karte kennt den Inhalt nicht. Bei einem Tag steht hier meist eine NDEF-Nachricht, die Sie auf der Seite Inhalt entschlüsselt finden. Bei einem Ticket kennt nur der Herausgeber die Bedeutung."
+    },
+    "dynamicLocks": {
+      "title": "Sperren für den übrigen Speicher",
+      "text": "Die Sperrbits in Seite 2 reichen nur bis Seite 15. Größere Karten haben weitere nach den Daten, links beleuchtet.\nSie funktionieren genauso, aber jedes Bit schützt mehrere Seiten auf einmal. Auch sie sind nicht umkehrbar."
+    },
+    "config": {
+      "title": "Die Einstellungen der Karte",
+      "text": "Hier bewahrt die Karte ihre Einstellungen auf. Die wichtigste ist AUTH0: die Nummer der ersten passwortgeschützten Seite. Liegt sie hinter der letzten Seite, ist der Schutz aus.\nEine andere legt fest, ob das Passwort nur zum Schreiben oder auch zum Lesen nötig ist, eine weitere, wie viele Fehlversuche erlaubt sind. Danach bleibt der geschützte Bereich für immer gesperrt.\nUnten sehen Sie die Einstellungen dieser Karte, bereits übersetzt."
+    },
+    "password": {
+      "title": "Das Passwort",
+      "text": "Das Passwort hat 4 Bytes. Die Karte verrät es nie: In einem Dump erscheint es als Nullen, außer das Programm kannte es bereits.\nAuf der nächsten Seite steht PACK, 2 Bytes, mit denen die Karte bei richtigem Passwort antwortet. So kann auch das Lesegerät prüfen, ob es mit der erwarteten Karte spricht.\nDer Schutz ist schwach: Das Passwort wird unverschlüsselt gefunkt, und wer mithört, kann es lesen."
+    },
+    "threeCounters": {
+      "title": "Drei Zähler",
+      "text": "Diese Karte hat drei 24-Bit-Zähler, die nur steigen können, bis 16.777.215. Ideal zum Zählen von Fahrten, denn niemand kann sie zurückdrehen.\nSie stehen in keiner Seite: Ein eigener Befehl liest sie. Deshalb finden Sie sie links nicht, sondern nur, wenn das Dateiformat sie speichert, wie Flipper Zero und Proxmark3."
+    },
+    "authC": {
+      "title": "3DES-Authentifizierung",
+      "text": "Ultralight C schützt Daten mit echter Kryptografie, 3DES. Karte und Lesegerät beweisen, dass sie denselben Schlüssel kennen, ohne ihn je zu übertragen.\nZwei Seiten enthalten die Einstellungen. AUTH0 gibt an, ab welcher Seite eine Authentifizierung nötig ist, AUTH1, ob sie nur das Schreiben oder auch das Lesen schützt.\nUnten stehen sie übersetzt für diese Karte."
+    },
+    "keyC": {
+      "title": "Der Schlüssel, den man nicht lesen kann",
+      "text": "Der Schlüssel hat 16 Bytes und steht in den Seiten 44–47. Er lässt sich schreiben, aber nie lesen: Die Karte lehnt die Anfrage einfach ab. Ein normaler Dump endet daher bei Seite 43 und ist so vollständig.\nFinden Sie ihn in einer Datei, hat ihn jemand ergänzt, der ihn kannte. Im Speicher stehen die Bytes umgekehrt, in Gruppen zu 8."
+    },
+    "memoryCounter": {
+      "title": "Der 16-Bit-Zähler",
+      "text": "Die ersten 2 Bytes von Seite 41 sind ein Zähler, der nur steigen kann, bis 65.535. Das niederwertige Byte steht zuerst.\nEr zählt Fahrten oder Nutzungen: Anders als eine Zahl in einer normalen Seite kann ihn niemand zurückdrehen."
+    },
+    "authAes": {
+      "title": "AES-Authentifizierung",
+      "text": "Ultralight AES schützt Daten mit AES, einem der weltweit meistgenutzten Algorithmen. Karte und Lesegerät beweisen, dass sie denselben Schlüssel kennen, ohne ihn zu übertragen.\nDiese Seiten enthalten die Einstellungen: ab welcher Seite eine Authentifizierung nötig ist, ob sie auch fürs Lesen gilt, wie viele Versuche erlaubt sind und ob eine zufällige ID vor Verfolgung schützt.\nUnten stehen sie übersetzt für diese Karte."
+    },
+    "keyAes": {
+      "title": "Die AES-Schlüssel",
+      "text": "Die Seiten 48–55 enthalten zwei Schlüssel zu 16 Bytes. Sie lassen sich schreiben, aber nicht lesen: In einem Dump sind sie leer, außer das Programm kannte sie bereits.\nIm Speicher stehen die Bytes in umgekehrter Reihenfolge, vom letzten zum ersten. Wenn Sie einen Schlüssel kopieren, denken Sie daran, ihn umzudrehen."
+    },
+    "cc": {
+      "title": "Das Schild für Telefone",
+      "text": "Ein NTAG ist für Telefone gemacht. Seite 3 ist das Schild am Eingang, der Capability Container.\nDas erste Byte, E1, sagt: Hier gibt es NDEF-Daten. Das zweite ist die Version, 10 bedeutet 1.0. Das dritte mal 8 ergibt den verfügbaren Platz in Bytes. Das letzte sagt, ob geschrieben werden darf: 00 ja, 0F nein.\nOhne E1 hält ein Telefon das Tag für leer oder unformatiert."
+    },
+    "ndef": {
+      "title": "Die NDEF-Nachricht",
+      "text": "NDEF ist die gemeinsame Sprache der Tags: ein Link, ein Text, ein Kontakt, ein WLAN.\nDie Nachricht, links beleuchtet, steckt in einem Umschlag: 03 heißt, dass eine NDEF-Nachricht beginnt, dann folgen ihre Länge und der Inhalt, und FE markiert das Ende. Darin stehen ein oder mehrere Records mit eigenem Typ: U für einen Link, T für einen Text, Sp für ein Smart Poster.\nBei Links ist der Anfang gekürzt, um Platz zu sparen: Ein einziges Byte, 04, steht für https://. Auf der Seite Inhalt sehen Sie alles übersetzt."
+    },
+    "readCounter": {
+      "title": "Der Lesezähler",
+      "text": "NTAG213, 215 und 216 können zählen, wie oft sie gelesen werden. Der Zähler hat 24 Bit, kann nur steigen und läuft nur, wenn er in den Einstellungen aktiviert ist.\nDas Tag kann den Zählerstand oder die UID auch selbst in den gelesenen Text einfügen, etwa in einen Link. Diese Funktion heißt Mirror.\nDer Zähler steht in keiner Seite, deshalb sehen Sie ihn links nicht."
+    },
+    "finish": {
+      "title": "Jetzt sind Sie dran",
+      "text": "Jetzt können Sie die Datei erkunden. Das Fragezeichen neben jeder Zeile erklärt genau diese Stelle, mit den Bytes Ihrer Karte.\nSie können diese Lektionen jederzeit auf der Seite Tutorial wiederholen."
+    }
+  },
+  "chapter": {
+    "basics": {
+      "title": "Die Grundlagen",
+      "text": "Was ein Dump ist, wie man Bytes, Text und Zahlen liest, wie sich eine Karte vorstellt."
+    },
+    "bin": {
+      "title": "Binärdatei",
+      "text": ".bin, .mfd und .dump: der Speicher, wie er ist, ohne Beschriftung."
+    },
+    "eml": {
+      "title": "Hex-Text (.eml)",
+      "text": "Eine Zeile pro Block, vom Proxmark3 verwendet."
+    },
+    "mct": {
+      "title": "MIFARE Classic Tool",
+      "text": "Nach Sektoren geteilt, mit markierten ungelesenen Bytes."
+    },
+    "flipper": {
+      "title": "Flipper Zero (.nfc)",
+      "text": "Zeilen mit Name und Wert, auch Daten außerhalb des Speichers."
+    },
+    "pm3json": {
+      "title": "Proxmark3 JSON",
+      "text": "Identität, Blöcke und Schlüssel in einer strukturierten Datei."
+    },
+    "classic": {
+      "title": "MIFARE Classic",
+      "text": "Sektoren, Blöcke, Werte, Schlüssel, Zugriffsregeln und Verzeichnis."
+    },
+    "classicEv1": {
+      "title": "Classic EV1: die Neuerungen",
+      "text": "Die zusätzlichen Sektoren und die Lastmodulation."
+    },
+    "classic4k": {
+      "title": "Classic 4K: große Sektoren",
+      "text": "Sektoren mit 16 Blöcken und Regeln für Fünfergruppen."
+    },
+    "plus": {
+      "title": "MIFARE Plus und 2K",
+      "text": "Eine größere Classic mit Sicherheitsstufen."
+    },
+    "ultralight": {
+      "title": "Ultralight und NTAG: die Grundlagen",
+      "text": "Seiten, UID, Sperrbits, OTP und Platz für Daten."
+    },
+    "ultralightEv1": {
+      "title": "Ultralight EV1",
+      "text": "Einstellungen, Passwort und drei Zähler."
+    },
+    "ultralightC": {
+      "title": "Ultralight C",
+      "text": "3DES-Authentifizierung, geheimer Schlüssel und Zähler."
+    },
+    "ultralightAes": {
+      "title": "Ultralight AES",
+      "text": "AES-Authentifizierung, Schlüssel und Zähler."
+    },
+    "ntag": {
+      "title": "NTAG und NDEF-Tags",
+      "text": "Wie ein Telefon einen Link findet, Einstellungen, Passwort und Zähler."
+    }
+  },
+  "tutorial": {
+    "intro": "Lektionen Schritt für Schritt an den echten Bytes einer Datei. Sie starten von selbst, wenn Sie ein Format oder einen Kartentyp zum ersten Mal öffnen. Hier können Sie sie jederzeit verfolgen: mit der geöffneten Datei, falls sie passt, sonst mit einem Beispiel.",
+    "auto": "Starten, wenn ich etwas Neues öffne",
+    "reset": "Alle Lektionen erneut zeigen",
+    "done": "Abgeschlossen",
+    "explain": "Diese Datei erklären",
+    "position": "Kapitel {chapter} von {chapters} · Schritt {step} von {steps}",
+    "close": "Tutorial schließen",
+    "back": "Zurück",
+    "skip": "Kapitel überspringen",
+    "forward": "Weiter",
+    "finish": "Fertig",
+    "here": "In dieser Datei",
+    "file": "In der Originaldatei",
+    "missing": "Diese Datei enthält nichts davon.",
+    "more": "Mehr dazu: {name}",
+    "textFound": "Die beleuchteten Bytes sind der Text „{text}“.",
+    "counterValues": "Die drei Zähler stehen auf: {values}.",
+    "group": {
+      "start": "Für den Einstieg",
+      "files": "Dateiformate",
+      "cards": "Kartentypen"
+    },
+    "next": {
+      "analyze": "Farbige Felder: Zeigen Sie darauf.",
+      "content": "Bereits entschlüsselte Daten, wenn sie einem Standard folgen.",
+      "diff": "Zwei Dumps im Vergleich, um Änderungen zu sehen.",
+      "guide": "Alle Themen, mit Suche."
+    }
+  }
+}

@@ -1,192 +1,120 @@
 # MifareLab
 
-MifareLab is a desktop application built with Electron and React for analyzing MIFARE card dumps. It provides a user-friendly interface to view, analyze, and compare MIFARE card data.
+MifareLab is a desktop app for viewing, analyzing, comparing and converting MIFARE and NTAG card dumps. It is built with Tauri 2 and React.
 
-## About MIFARE Technology
-
-MIFARE is a series of contactless smart card chips widely used in access control systems, public transportation cards, student IDs, and payment systems worldwide. These NFC-compatible cards store data in a structured format across multiple sectors, each protected by different access keys and conditions.
-
-MifareLab helps security researchers, system administrators, and enthusiasts understand the structure and content of these cards through its analysis tools.
-
-## Key Capabilities
-
-### Deep Card Analysis
-MifareLab provides comprehensive analysis of MIFARE Classic 1K/4K and MIFARE Ultralight card dumps, revealing:
-- Manufacturer data and card identifiers
-- Sector-by-sector breakdown of card contents
-- Detailed access condition interpretation
-- Value block identification and decoding
-
-
-## Technical Implementation
-
-MifareLab leverages modern web technologies within a desktop application framework:
-
-- **React + Vite**: Uses React 19's latest features including concurrent rendering for responsive UI
-- **Electron**: Provides cross-platform desktop capabilities with native system access
-- **Crypto-JS**: Used only for identifying the blocks in the DOM
-- **TailwindCSS**: Enables responsive design with dark/light theme support
-- **Settings System**: Persistent user preferences with localized UI and theme options
-
-The application architecture follows a clear separation of concerns:
-- Card data parsing and processing is isolated in dedicated service modules
-- UI components follow atomic design principles for consistency
-- IPC communication channels manage secure data flow between Electron and React
-- Settings management with localStorage persistence and application-wide state
+It works on files only: it does not read cards or recover keys.
 
 ## Features
 
-### Application Settings
-The settings page provides configuration options for:
-- Theme selection (Dark/Light modes)
-- Language preferences (English, Italian, German)
-- Developer tools toggle
-- Visual indicators for settings that require application restart
+- **Guide**: press **?** next to any block, field or title to learn what it is and what it defines. The Guide page covers everything from how NFC works to each lock bit, for beginners and as a refresher
+- **Examples**: 15 ready-made examples with invented data, covering every file format and every card
+- **Tutorial**: the first time you open a file format or a card type, a lesson explains it step by step on your own file
+- **View**: hex and ASCII, sector by sector. Click a byte to edit it: check bytes, value block copies, inverted access bits and the directory checksum are updated for you
+- **Analyze**: colored fields that explain themselves, decoded value blocks, and what each key can do with every block. You can name byte ranges with markers, which are saved per card
+- **Content**: lock and configuration bits, NDEF data (links, text, Wi-Fi), the MIFARE Application Directory, and a key list for Proxmark3 or MIFARE Classic Tool
+- **Diff**: compare up to 4 dumps side by side, with equal values in the same color, and find balances, counters, dates and checksums
+- **Access bits**: choose what each key may do and get the bytes, or the other way round
+- **Convert**: save a dump in any supported format that can hold the card
+- Italian, English and German, with light and dark themes
 
-## Future Development
+### Supported files
 
-The roadmap for MifareLab includes:
-- Light mode (CSS)
-- Help page with documentation and tutorials
-- Diff page supporting simultaneous comparison of up to 4 files using color coding
-- Collaborative analysis features for team research
-- Marker system for highlighting and saving references to important bytes
+The format is recognized from the content, not from the extension. Files can also be dropped on the window.
 
-## Community and Contributions
+| Format | Extensions | Keeps unread bytes |
+| --- | --- | --- |
+| Binary, with or without a Proxmark3 Ultralight header | `.bin` `.mfd` `.dump` | no |
+| Flipper Zero | `.nfc` | Classic only |
+| MIFARE Classic Tool | `.mct` `.txt` | yes |
+| Proxmark3 JSON | `.json` | no |
+| Proxmark3 emulator, or plain hex text | `.eml` `.txt` `.hex` | no |
 
-MifareLab welcomes contributions from the security research and development community. Areas especially in need of collaboration include:
-- Additional card type support
-- UI/UX enhancements
-- Documentation and examples
+When a format cannot mark unread bytes, they are saved as `00` and the app says so.
 
-Please see the contribution guidelines before submitting pull requests.
+### Supported cards
 
-## Technologies Used
+- MIFARE Classic Mini, 1K, EV1 1K, 2K and 4K
+- MIFARE Ultralight, Ultralight EV1 (UL11, UL21), Ultralight C and Ultralight AES
+- NTAG203, NTAG213, NTAG215 and NTAG216
 
-### Core Dependencies
-- `react` ^19.0.0 - UI framework
-- `react-dom` ^19.0.0 - React DOM rendering
-- `electron` ^35.0.3 - Desktop application framework
-- `crypto-js` ^4.2.0 - Cryptographic functions
-- `tailwindcss` ^4.0.15 - CSS framework
-- `@tailwindcss/vite` ^4.0.15 - Tailwind CSS Vite plugin
+### Where the rules come from
 
-### Development Dependencies
-- `vite` ^6.2.0 - Build tool and dev server
-- `@vitejs/plugin-react` ^4.3.4 - React plugin for Vite
-- `eslint` ^9.21.0 - Code linting
-- `@eslint/js` ^9.21.0 - ESLint JavaScript support
-- `eslint-plugin-react-hooks` ^5.1.0 - React Hooks linting
-- `eslint-plugin-react-refresh` ^0.4.19 - React Refresh support
-- `electron-builder` - Packaging and distribution tool for Electron applications
+Memory maps, access conditions, lock bits and configuration bits follow the NXP documents, and `tests/datasheets.test.js` checks the code against the examples printed in them.
 
-### Build Tools
-- `concurrently` ^9.1.2 - Run multiple commands concurrently
-- `cross-env` ^7.0.3 - Cross-platform environment variables
-- `wait-on` ^8.0.3 - Wait for resources to become available
-- `electron-builder` - Creates distributables for Windows, macOS, and Linux
+| Subject | Document |
+| --- | --- |
+| MIFARE Classic EV1 1K and 4K | MF1S50YYX_V1 rev. 3.2, MF1S70YYX_V1 rev. 3.2 |
+| MIFARE Ultralight, EV1, C and AES | MF0ICU1 rev. 3.9, MF0ULX1 rev. 3.3, MF0ICU2 rev. 3.5, MF0AES(H)20 rev. 3.3 |
+| NTAG203, NTAG213/215/216 | NTAG203F rev. 3.4, NTAG213_215_216 rev. 3.2 |
+| Card identification and IDs | AN10833 rev. 3.9, AN10927 rev. 4.1 |
+| Application directory | AN10787 rev. 7.5 |
+| MIFARE Classic Mini | MF1ICS20 rev. 1.1 |
+| MIFARE Plus (2K layout) | MF1SPLUSx0y1 short data sheet rev. 3.2, MF1SEP(H)10x1 short data sheet rev. 3.1 |
+| NDEF on Classic and on Type 2 tags | AN1304 rev. 1.3, AN1303 rev. 1.5 |
+| NDEF records | NFC Forum NDEF 1.0, RTD-URI 1.0, RTD-Text 1.0, Smart Poster RTD 1.1 |
 
-## Getting Started
+Some things the documents do not say, or that are easy to get wrong:
 
-1. Install dependencies:
+- **Block 0 stores the SAK as `88` or `98`**, but the card answers `08` or `18`. A 7-byte 4K card can also store the ATQA of a 1K, `44 00`. Data sheets only call these bytes "manufacturer data", so their meaning comes from real cards.
+- **Zeros in place of a key are not a key.** A card answers zeros for keys that cannot be read.
+- **The directory checksum starts from `C7`.** AN10787 says `E3`, which is the same bits in reverse order: only `C7` gives the result of its own example.
+- **3DES and AES keys are stored backwards**, and Ultralight C reverses each half of the key on its own.
+- **An Ultralight C dump has 44 pages, not 48**: the key pages cannot be read at all.
+
+Wi-Fi records follow a Wi-Fi Alliance specification that was not available; they were checked against ndeflib and wpa_supplicant. MIFARE Plus dumps are read as in security level 1, where the card behaves like a Classic.
+
+## Development
+
+You need [Node.js](https://nodejs.org) 22.12 or later and the [Tauri prerequisites](https://tauri.app/start/prerequisites/) (Rust and a C++ toolchain).
+
 ```sh
 npm install
+npm run app:dev     # run the desktop app with hot reload
+npm run app:build   # build the app and its installers
 ```
 
-2. Start development server:
-```sh
-npm run electron:dev
-```
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Run only the interface, at http://localhost:3000. No Rust needed |
+| `npm test` | Run the tests |
+| `npm run lint` | Check the code with ESLint |
 
-3. Build for production:
-```sh
-npm run app:build
-```
-
-## Available Scripts
-
-- `npm run dev` - Start Vite development server
-- `npm run build` - Build the React application with TypeScript checks
-- `npm run serve` - Preview the built application
-- `npm run electron` - Start Electron in development mode
-- `npm run electron:pack` - Package the application without creating installers
-- `npm run electron:dev` - Start development environment (React + Electron)
-- `npm run electron:builder` - Build distributable packages using electron-builder
-- `npm run build:for:electron` - Build React specifically for Electron environment
-- `npm run app:build` - Complete production build process (React build + electron-builder)
-
-## Project Structure
+### Project structure
 
 ```
-├── dist/             # Built React application
-├── dist_electron/    # Final packaged application builds
-├── electron/         # Electron main process files
-├── public/           
-│   ├── fonts/        # Font files
-│   ├── lang/         # Language files
-│   └── Icon/         # Application icons
-└── src/
-    ├── components/   # React components
-    ├── css/          # CSS styles
-    ├── pages/        # Page components
-    └── utils/        # Utility functions
+├── design/          # Icon sources and unused font files (not shipped)
+├── src/
+│   ├── core/        # Card model, decoders, editing and value finder. No UI code
+│   │   └── formats/ # One module per file format
+│   ├── components/  # Shared React components
+│   ├── pages/       # View, Analyze, Content, Diff, Access, Guide, Settings
+│   ├── state/       # App state, settings and markers
+│   ├── demo/        # Example files
+│   ├── guide/       # Topics of the guide and their texts
+│   ├── tutorial/    # Lessons and their texts
+│   ├── lang/        # Translations of the interface
+│   └── platform.js  # File dialogs and window controls (Tauri or browser)
+├── src-tauri/       # Rust side: file dialogs and packaging
+└── tests/
 ```
+
+- **To add a file format**, write a module like the ones in `src/core/formats` and list it in `index.js` there.
+- **To add a card**, add it to `src/core/cards.js`.
+- **To add a language**, add a JSON file to `src/lang`, `src/guide` and `src/tutorial`, and list them in `src/lang/index.js`.
 
 ## Contributing
 
-We welcome contributions to MifareLab! This section outlines the process for contributing to the project and the coding standards we follow.
+Contributions are welcome. For major features, open an issue first to discuss the approach.
 
-### Code Style Guidelines
+1. Create a branch: `git checkout -b feature/your-feature-name`
+2. Make your changes. Use functional components, Tailwind classes, JSDoc comments, PascalCase for components and camelCase for everything else
+3. Run `npm run lint` and `npm test`
+4. Open a pull request that describes the problem and the solution
 
-- **Documentation**: Use JSDoc-style comments for functions and components
-  ```jsx
-  /**
-   * Component description
-   * 
-   * @param {Object} props - Component props
-   * @param {string} props.someParam - Description of the parameter
-   * @returns {JSX.Element} - What the component renders
-   */
-  ```
+When reporting a bug, include the steps to reproduce it, what you expected, and your operating system and MifareLab version. Dumps can contain personal data and keys, so remove them before sharing a file.
 
-- **React Components**: Use functional components with hooks
-- **CSS**: Use TailwindCSS utility classes for styling, with custom CSS only when necessary
-- **Naming**: Use descriptive variable and function names
-  - Components should use PascalCase
-  - Functions and variables should use camelCase
-- **File Structure**: Place components in appropriate directories:
-  - Reusable components in `/src/components`
-  - Page components in `/src/pages`
-  - Utility functions in `/src/utils`
-
-### Pull Request Process
-
-1. Create a branch for your feature: `git checkout -b feature/your-feature-name`
-2. Make your changes following the code style guidelines
-3. Test your changes in both development and production builds
-4. Commit with clear, descriptive messages
-5. Push to your fork and submit a pull request
-6. Ensure your PR description clearly describes the problem and solution
-
-### Proposing Changes
-
-1. **For minor changes**: Submit a pull request directly with the implementation
-2. **For major features**: 
-   - First open an issue describing the feature
-   - Discuss implementation approach with maintainers
-   - Create a pull request referencing the issue
-
-### Reporting Issues
-
-When reporting issues, please include:
-- A clear description of the problem
-- Steps to reproduce
-- Expected vs actual behavior
-- Screenshots if applicable
-- System information (OS, browser, MifareLab version)
-
-By contributing to MifareLab, you agree to license your code under the same GNU General Public License v3.0 that covers the project.
+By contributing, you agree to license your code under the GNU General Public License v3.0.
 
 ## License
 
-This project is licensed under the GNU General Public License v3.0.
+GNU General Public License v3.0. The Inconsolata font is under the SIL Open Font License.

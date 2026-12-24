@@ -1,0 +1,225 @@
+{
+  "nfc": {
+    "title": "So funktioniert NFC",
+    "what": "Eine NFC-Karte ist ein kleiner Chip mit Speicher und Antenne, ohne Batterie. Das Lesegerät erzeugt ein Magnetfeld mit 13,56 MHz, das den Chip versorgt und die Daten überträgt, über wenige Zentimeter.",
+    "detail": "Der Ablauf ist immer gleich: Das Lesegerät ruft nach Karten, die Karte antwortet mit ATQA, sendet ihre UID, das Lesegerät wählt sie aus und die Karte antwortet mit SAK. Erst dann kann der Speicher gelesen werden, meist nach dem Nachweis eines Schlüssels."
+  },
+  "dump": {
+    "title": "Was ein Dump ist",
+    "what": "Ein Dump ist eine Kopie des Kartenspeichers, Byte für Byte, in einer Datei. MifareLab öffnet diese Dateien, die Karte selbst wird nicht benötigt.",
+    "detail": "Dumps werden mit einem Lesegerät erstellt, etwa Proxmark3, Flipper Zero oder einem Telefon mit MIFARE Classic Tool. Bytes, die nicht gelesen werden konnten, erscheinen als --.",
+    "note": "Manche Formate können ungelesene Bytes nicht kennzeichnen und speichern stattdessen Nullen."
+  },
+  "hex": {
+    "title": "Hexadezimal lesen",
+    "what": "Speicher besteht aus Bytes, Zahlen von 0 bis 255. Sie werden mit zwei Hexadezimalziffern geschrieben, von 00 bis FF, wobei die Buchstaben A bis F für 10 bis 15 stehen.",
+    "detail": "Zum Umrechnen die erste Ziffer mit 16 multiplizieren und die zweite addieren: 2F = 2 × 16 + 15 = 47. Die rechte Spalte zeigt dieselben Bytes als Text, mit einem Punkt, wo es kein druckbares Zeichen gibt.",
+    "note": "Größere Zahlen brauchen mehrere Bytes, und die Reihenfolge kann verschieden sein: 1250 ist 04 E2 mit dem höchstwertigen Byte zuerst, E2 04 mit dem niederwertigsten zuerst."
+  },
+  "security": {
+    "title": "Wie sicher diese Karten sind",
+    "what": "Das hängt vom Typ ab. MIFARE Classic verwendet CRYPTO1, einen 2008 öffentlich gebrochenen Algorithmus, seine Schlüssel lassen sich also ermitteln. Ultralight und NTAG haben höchstens ein kurzes Passwort. Ultralight C und AES verwenden echte Kryptografie.",
+    "detail": "Deshalb vertraut ein ernsthaftes System nicht nur dem Karteninhalt, sondern prüft ihn zusätzlich auf einem Server.",
+    "note": "Untersuchen und ändern Sie nur eigene Karten oder solche, für die Sie eine Erlaubnis haben."
+  },
+  "cards": {
+    "title": "Kartenvergleich",
+    "what": "Die unterstützten Karten gehören zu zwei Familien. MIFARE Classic teilt den Speicher in Sektoren, die durch Schlüssel geschützt sind. Ultralight und NTAG haben Seiten mit 4 Bytes, meist für alle lesbar.",
+    "note": "Bei Classic-Karten gilt ATQA für eine 4-Byte-ID. Mit einer 7-Byte-UID wird 00 04 zu 00 44 und 00 02 zu 00 42."
+  },
+  "classic": {
+    "title": "MIFARE Classic",
+    "what": "Die verbreitetste Familie für Nahverkehr, Ausweise und Guthabenkarten. Der Speicher ist in Sektoren geteilt, und jeder Sektor hat zwei eigene Schlüssel. So können sich mehrere Anwendungen eine Karte teilen, ohne die Daten der anderen zu lesen.",
+    "detail": "Mini: 5 Sektoren, 320 Bytes. 1K: 16 Sektoren, 1024 Bytes. 2K: 32 Sektoren, 2048 Bytes. 4K: 40 Sektoren, 4096 Bytes. Ein Block hat 16 Bytes. Die Sektoren 0 bis 31 haben 4 Blöcke, die Sektoren 32 bis 39 (nur 4K) haben 16.",
+    "note": "Ohne Block 0 und die Trailer bleiben für Daten 224 Bytes auf der Mini, 752 auf der 1K, 1520 auf der 2K und 3440 auf der 4K."
+  },
+  "plus": {
+    "title": "MIFARE Plus",
+    "what": "Der Nachfolger der Classic mit AES-Schlüsseln. Er hat dieselben Sektoren und Blöcke, damit ein System auf die neue Sicherheit umsteigen kann, ohne alle Karten auf einmal zu tauschen.",
+    "defines": "Die Sicherheitsstufe bestimmt das Verhalten: Auf Stufe 1 arbeitet sie wie eine Classic, auf Stufe 3 nur mit AES. Die Stufe kann steigen, aber nie sinken.",
+    "note": "Auf Stufe 3 gehört Byte 5 des Trailers nicht mehr zu Schlüssel A, sondern enthält Klartext-Zugriffsbits. MifareLab liest Dumps wie auf Stufe 1."
+  },
+  "sector": {
+    "title": "Sektor",
+    "what": "Ein Sektor ist eine Gruppe von Blöcken mit denselben Schlüsseln, wie ein Schließfach mit eigenem Schloss. Zum Lesen oder Schreiben meldet man sich zuerst mit Schlüssel A oder B dieses Sektors an.",
+    "defines": "Der letzte Block, der Trailer, enthält die Schlüssel und legt fest, was jeder mit jedem Block des Sektors tun darf.",
+    "detail": "Die Sektoren 0 bis 31 haben 3 Datenblöcke und den Trailer. Die Sektoren 32 bis 39 der 4K haben 15 Datenblöcke und den Trailer: Dort gelten die Regeln für Gruppen von 5 Blöcken.",
+    "note": "Sind die Zugriffsbits nicht konsistent, sperrt die Karte den ganzen Sektor für immer."
+  },
+  "manufacturer": {
+    "title": "Herstellerblock",
+    "what": "Der erste Block der Karte, Block 0. Der Hersteller schreibt dort die Kennung und Chipdaten hinein und schützt ihn: Auf einer Originalkarte ist er nicht änderbar.",
+    "defines": "Er enthält die Identität der Karte: die ID, an der das Lesegerät sie erkennt.",
+    "detail": "Mit 4-Byte-ID: Bytes 0–3 ID, Byte 4 Prüfbyte (BCC), der Rest Herstellerdaten. Mit 7-Byte-UID: Bytes 0–6 UID, kein BCC, der Rest Herstellerdaten.",
+    "note": "Es gibt kompatible „Magic“-Karten, deren Block 0 beschreibbar ist. NXP stellt sie nicht her."
+  },
+  "dataBlock": {
+    "title": "Datenblock",
+    "what": "16 freie Bytes, in die die Anwendung schreibt, was sie braucht: einen Namen, ein Datum, einen Code, ein Guthaben. Die Karte kennt die Bedeutung nicht.",
+    "defines": "Die Bedeutung legt der Systembetreiber fest, meist ist sie nicht öffentlich. Um sie herauszufinden, vergleichen Sie zwei Dumps vor und nach einem Vorgang.",
+    "detail": "Ein Block wird immer ganz gelesen und geschrieben. Wer das darf, steht in den Zugriffsbits im Sektor-Trailer."
+  },
+  "valueBlock": {
+    "title": "Wertblock",
+    "what": "Ein Block in einem besonderen Format, der eine Zahl enthält, etwa ein Guthaben. Die Karte kann sie selbst erhöhen und verringern, ohne dass das Lesegerät sie neu schreibt.",
+    "defines": "Den Wert und ein Adressbyte, das meist angibt, wo die Sicherungskopie liegt.",
+    "detail": "Der Wert hat 4 Bytes mit Vorzeichen, niederwertigstes zuerst, und steht dreimal da: normal, invertiert, normal. Die Adresse steht viermal da: normal, invertiert, normal, invertiert. Stimmen die Kopien nicht überein, ist es kein Wertblock.",
+    "note": "Mit den Zugriffsbits kann ein Schlüssel den Wert verringern, aber nicht erhöhen: Ein Drehkreuz bucht Fahrten ab, aufladen kann nur die Kasse."
+  },
+  "trailer": {
+    "title": "Sektor-Trailer",
+    "what": "Der letzte Block jedes Sektors. Er enthält keine Anwendungsdaten, sondern das Schloss: die beiden Schlüssel und die Zugriffsregeln.",
+    "defines": "Wer jeden Block des Sektors lesen, schreiben, erhöhen oder verringern darf und wer die Schlüssel selbst ändern darf.",
+    "detail": "Bytes 0–5 Schlüssel A, 6–8 Zugriffsbits, 9 freies Byte, 10–15 Schlüssel B. Ab Werk sind die Schlüssel FFFFFFFFFFFF und die Bytes 6–9 FF 07 80 69.",
+    "note": "Ein falscher Trailer kann den Sektor dauerhaft unbrauchbar machen. Prüfen Sie vorher immer die Zugriffsbits."
+  },
+  "keys": {
+    "title": "Schlüssel A und Schlüssel B",
+    "what": "Zwei Passwörter mit je 6 Bytes, ein Paar pro Sektor. Das Lesegerät muss eines davon nachweisen, bevor es an die Daten darf.",
+    "defines": "Sie geben unterschiedliche Rechte: Oft liest Schlüssel A, während Schlüssel B auch schreiben oder aufladen darf.",
+    "detail": "Schlüssel A kann nie gelesen werden, die Karte liefert stattdessen Nullen. Schlüssel B ist nur unter bestimmten Bedingungen lesbar, zählt dann als Daten und gibt keinen Speicherzugriff mehr.",
+    "note": "Zeigt ein Dump die echten Schlüssel, kannte das Lesegerät sie bereits und hat sie anstelle der Nullen eingetragen."
+  },
+  "access": {
+    "title": "Zugriffsbits",
+    "what": "Drei Bytes mit den Regeln des Sektors: Für jeden Block sagen sie, welcher Schlüssel lesen, schreiben, erhöhen oder verringern darf.",
+    "defines": "Vier Bedingungen, je eine für die drei Datenblöcke und eine für den Trailer. Jede hat 3 Bits, C1 C2 C3, also 8 Kombinationen.",
+    "detail": "Jedes Bit ist zweimal gespeichert, normal und invertiert, um Fehler zu erkennen. Die 8 Kombinationen bedeuten für Datenblöcke und Trailer Verschiedenes: Die Seite Zugriffsbits zeigt alle.",
+    "note": "Manche Trailer-Bedingungen sind endgültig: Danach kann kein Schlüssel die Regeln mehr ändern."
+  },
+  "userByte": {
+    "title": "Trailer-Byte 9",
+    "what": "Ein freies Byte zwischen Zugriffsbits und Schlüssel B. Die Karte nutzt es nicht, ab Werk steht dort 69.",
+    "defines": "Zwei Standards geben ihm eine Bedeutung, dann heißt es GPB. In Sektor 0 zeigt es an, ob die Karte ein MAD-Verzeichnis hat, in NDEF-Sektoren die Version und ob die Daten änderbar sind.",
+    "detail": "In Sektor 0: Bit 7 Verzeichnis vorhanden, Bit 6 mehrere Anwendungen, Bits 1–0 Version. In NDEF-Sektoren: Bits 7–6 und 5–4 Version, Bits 3–2 Lesen, Bits 1–0 Schreiben."
+  },
+  "uid": {
+    "title": "UID und NUID",
+    "what": "Die Nummer, mit der sich die Karte beim Lesegerät vorstellt, wie ein Kennzeichen. Sie ist immer ohne Schlüssel lesbar.",
+    "defines": "Sie unterscheidet Karten, wenn mehrere in der Nähe des Lesegeräts sind. Sie beweist nicht, dass eine Karte echt ist.",
+    "detail": "Mit 7 Bytes ist sie weltweit eindeutig, und das erste Byte steht für den Hersteller: 04 ist NXP. Mit 4 Bytes heißt sie NUID, weil die Nummern nicht mehr für alle reichen und wiederverwendet werden.",
+    "note": "Manche Karten können eine zufällige ID zeigen, bei jedem Lesen eine andere, damit sie nicht verfolgt werden können."
+  },
+  "bcc": {
+    "title": "Prüfbyte (BCC)",
+    "what": "Ein aus den anderen berechnetes Byte, das zeigt, ob die ID falsch gelesen wurde.",
+    "detail": "Es ist das XOR der 4 Bytes davor. Ultralight und NTAG haben zwei: Das erste ist 88 XOR die ersten 3 UID-Bytes, das zweite das XOR der letzten 4. Classic-Karten mit 7-Byte-UID speichern es nicht.",
+    "note": "Auf einer Karte mit beschreibbarem Block 0 kann ein falsches BCC verhindern, dass Lesegeräte sie erkennen."
+  },
+  "sak": {
+    "title": "SAK",
+    "what": "Ein Byte, das die Karte bei der Auswahl sendet, um dem Lesegerät ihren Typ mitzuteilen.",
+    "defines": "08 = Classic 1K, 09 = Mini, 18 = Classic 4K, 19 = Classic 2K, 00 = Ultralight und NTAG.",
+    "detail": "Es reicht nicht immer: Auch eine MIFARE Plus auf Stufe 1 antwortet 08 oder 18. Bei Ultralight liefert der Befehl GET_VERSION den genauen Typ, sofern unterstützt."
+  },
+  "atqa": {
+    "title": "ATQA",
+    "what": "Die zwei Bytes, mit denen eine Karte zuerst antwortet, wenn das Lesegerät fragt, ob jemand da ist.",
+    "defines": "Vor allem die Länge der ID: 00 04 und 00 02 für 4 Bytes, 00 44 und 00 42 für 7 Bytes.",
+    "note": "Bei mehreren Karten überlagern sich die Antworten. NXP sagt daher, man solle Kartentyp und ID-Länge nie am ATQA erkennen."
+  },
+  "loadMod": {
+    "title": "Lastmodulation",
+    "what": "Die Karte antwortet, indem sie das Feld des Lesegeräts „stört“. Dieses Byte der Classic EV1 gibt an, wie stark.",
+    "defines": "20 = stark, die Werkseinstellung. 00 = normal."
+  },
+  "ultralight": {
+    "title": "MIFARE Ultralight",
+    "what": "Eine einfache, günstige Familie für Einwegtickets. Der Speicher ist in Seiten mit 4 Bytes geteilt und meist für alle lesbar.",
+    "defines": "Der Schutz kommt nicht von Schlüsseln, sondern von Bits, die nur einmal wirken: Sie sperren das Schreiben, zählen Fahrten, entwerten Tickets.",
+    "detail": "Ultralight: 48 Bytes für den Nutzer. EV1: 48 oder 128, mit Passwort und drei Zählern. Ultralight C: 144, mit 3DES-Anmeldung. Ultralight AES: 144, mit AES-Anmeldung."
+  },
+  "ntag": {
+    "title": "NTAG",
+    "what": "Die häufigsten NFC-Tags: Aufkleber, Schlüsselanhänger, Poster. Sie funktionieren mit jedem Telefon und enthalten fast immer eine NDEF-Nachricht, etwa einen Link.",
+    "detail": "Nutzerspeicher: NTAG203 und NTAG213 144 Bytes, NTAG215 504, NTAG216 888. Der Aufbau entspricht Ultralight. NTAG213, 215 und 216 haben zusätzlich ein Passwort und einen Lesezähler."
+  },
+  "userPage": {
+    "title": "Datenseite",
+    "what": "4 Bytes für die Anwendung. Längere Daten setzen sich auf den nächsten Seiten fort.",
+    "defines": "Die Bedeutung legt fest, wer die Karte beschrieben hat. Beginnt Seite 3 mit E1, steht hier eine NDEF-Nachricht, die unter Inhalt entschlüsselt wird.",
+    "detail": "Geschrieben wird seitenweise, jeder Lesevorgang liefert aber vier Seiten."
+  },
+  "lock": {
+    "title": "Sperrbits",
+    "what": "Schalter, die eine Seite schreibgeschützt machen. Sie wirken nur in eine Richtung: Einmal gesetzt, gibt es kein Zurück.",
+    "defines": "Welche Seiten nicht mehr änderbar sind. Weitere Bits, die Block-Locking-Bits, verhindern Änderungen an den Schaltern selbst.",
+    "detail": "Die Bytes 2 und 3 der Seite 2 schützen die Seiten 3 bis 15. Größere Karten haben nach den Daten weitere Sperrbits, bei denen jedes Bit für mehrere Seiten gilt.",
+    "note": "Neue Sperrbits wirken erst, nachdem die Karte vom Lesegerät entfernt und erneut angelegt wurde."
+  },
+  "otp": {
+    "title": "OTP",
+    "what": "„One-time programmable“: 32 Bits, die von 0 auf 1 wechseln können, aber nie zurück auf 0.",
+    "defines": "Oft die Zahl der verbrauchten Fahrten: Jede Entwertung setzt ein Bit, das niemand löschen kann.",
+    "detail": "Sie belegt Seite 3. Die Karte verknüpft neue und vorhandene Bits mit ODER. Wird die Karte für NDEF genutzt, steht hier der Capability Container."
+  },
+  "cc": {
+    "title": "Capability Container",
+    "what": "Die Seite, die Telefonen sagt: „Dieses Tag enthält NDEF-Daten, und so viel Platz gibt es.“",
+    "detail": "Byte 0: E1, die NDEF-Kennung. Byte 1: Version, 10 = 1.0. Byte 2: Platz geteilt durch 8. Byte 3: 00 = beschreibbar, 0F = nur lesbar.",
+    "note": "Er liegt auf derselben Seite wie OTP, seine Bits können also nie auf 0 zurück."
+  },
+  "config": {
+    "title": "Konfigurationsseiten",
+    "what": "Die Einstellungen der Karte.",
+    "defines": "Ab welcher Seite ein Passwort nötig ist, ob es auch das Lesen schützt, wie viele Versuche erlaubt sind und, bei NTAG, ob UID und Zähler in den gelesenen Text eingefügt werden.",
+    "detail": "AUTH0 ist die erste geschützte Seite: Ein Wert hinter der letzten Seite schaltet den Schutz aus.",
+    "note": "Wird die Grenze der Fehlversuche erreicht, bleibt der geschützte Bereich für immer gesperrt."
+  },
+  "counter": {
+    "title": "Zähler",
+    "what": "Eine Zahl, die nur steigen kann. Sie zählt Fahrten oder Lesevorgänge, ohne Möglichkeit zurückzudrehen.",
+    "detail": "Ultralight C und NTAG203: 16 Bits, in einer Speicherseite. Ultralight EV1 und AES: drei mit 24 Bits, außerhalb des normalen Speichers. NTAG213, 215 und 216: einer mit 24 Bits, der Lesevorgänge zählt, wenn er eingeschaltet ist.",
+    "note": "Liegt ein Zähler außerhalb des Speichers, sehen Sie ihn nur, wenn die Dump-Datei ihn enthält."
+  },
+  "password": {
+    "title": "Passwort und PACK",
+    "what": "Ein 4-Byte-Passwort schützt einen Teil des Speichers. PACK sind die 2 Bytes, mit denen die Karte bei richtigem Passwort antwortet, damit das Lesegerät weiß, dass es die richtige Karte ist.",
+    "detail": "Die Karte gibt sie nie heraus: In einem Dump erscheinen sie als Nullen. Ab Werk ist das Passwort FFFFFFFF und PACK 0000.",
+    "note": "Das Passwort wird unverschlüsselt übertragen: Wer den Funkverkehr mithört, kann es lesen."
+  },
+  "cardKey": {
+    "title": "3DES- und AES-Schlüssel",
+    "what": "Die geheimen Schlüssel von Ultralight C (3DES) und Ultralight AES mit je 16 Bytes. Sie werden nie übertragen: Karte und Lesegerät beweisen, dass sie sie kennen, ohne sie zu nennen.",
+    "detail": "Sie können geschrieben, aber nie gelesen werden. Im Speicher stehen die Bytes umgekehrt: alle 16 bei AES, in Achtergruppen bei Ultralight C."
+  },
+  "reserved": {
+    "title": "Reservierte Bytes",
+    "what": "Bytes, die sich der Hersteller für sich oder für künftige Zwecke vorbehält.",
+    "defines": "Nichts, was die Anwendung braucht. Die NXP-Dokumente erklären interne Daten nicht und bitten, reservierte Bytes nicht zu ändern."
+  },
+  "mad": {
+    "title": "Anwendungsverzeichnis (MAD)",
+    "what": "Das Inhaltsverzeichnis einer MIFARE Classic: Es sagt, welche Anwendung welchen Sektor nutzt. Ein Lesegerät findet seine Daten sofort, ohne alle Sektoren zu probieren.",
+    "defines": "Für jeden Sektor einen 2-Byte-Code, die AID: Das erste Byte ist die Kategorie, etwa Transport oder Hotel, das zweite die Anwendung.",
+    "detail": "Es steht in den Blöcken 1 und 2 von Sektor 0. Auf 2K- und 4K-Karten geht es in Sektor 16 weiter. Eine Prüfsumme schützt jeden Teil. Gelesen wird es mit dem öffentlichen Schlüssel A0A1A2A3A4A5.",
+    "note": "Es ist optional: Viele Systeme nutzen es nicht."
+  },
+  "ndef": {
+    "title": "NDEF",
+    "what": "Das gemeinsame Format, um auf ein Tag etwas zu schreiben, das jedes Telefon versteht: einen Link, einen Text, ein WLAN, einen Kontakt.",
+    "defines": "Eine Nachricht aus einem oder mehreren Datensätzen. Jeder nennt Typ und Länge seines Inhalts.",
+    "detail": "Im Speicher stehen vor der Nachricht 03 und die Länge, danach FE. Bei Links kürzt das erste Byte den Anfang ab: 04 steht für https://.",
+    "note": "Bei Ultralight und NTAG beginnt sie auf Seite 4. Bei MIFARE Classic nutzt sie die Sektoren mit AID 03E1, lesbar mit dem öffentlichen Schlüssel D3F7D3F7D3F7."
+  },
+  "editing": {
+    "title": "Einen Dump bearbeiten",
+    "what": "Klicken Sie unter Anzeigen auf ein Byte und tippen Sie zwei Hexadezimalziffern. Sie können auch eine Folge einfügen. Strg+Z macht rückgängig.",
+    "detail": "Ist „Prüfbytes korrigieren“ aktiv, werden abhängige Bytes automatisch angepasst: BCC, Kopien in Wertblöcken, invertierte Zugriffsbits und die Prüfsumme des Verzeichnisses.",
+    "note": "Die Originaldatei bleibt unverändert: Speichern Sie mit Exportieren."
+  },
+  "comparing": {
+    "title": "Dumps vergleichen",
+    "what": "Vergleichen zeigt bis zu 4 Dumps desselben Kartentyps nebeneinander. Bytes mit derselben Farbe haben denselben Wert.",
+    "detail": "Um herauszufinden, wo etwas gespeichert ist, erstellen Sie einen Dump, benutzen die Karte und erstellen einen weiteren. „Werte finden“ sucht in den Unterschieden nach Zählern, Daten und Prüfsummen oder nach einer bekannten Zahl, etwa dem Guthaben.",
+    "note": "Ungelesene Bytes (--) zählen nicht als Unterschied."
+  },
+  "colors": {
+    "title": "Farben der Felder",
+    "what": "Unter Analysieren hat jedes Feld eine Farbe. Zeigen Sie darauf, um die Bedeutung zu sehen, oder drücken Sie ? neben dem Block für die ganze Erklärung."
+  },
+  "formats": {
+    "title": "Unterstützte Dateien",
+    "what": "Das Format wird am Inhalt erkannt, die Dateiendung spielt keine Rolle. Sie können ein Format öffnen und in ein anderes exportieren."
+  }
+}

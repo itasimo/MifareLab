@@ -1,0 +1,478 @@
+{
+  "nav": {
+    "view": "Anzeigen",
+    "analyze": "Analysieren",
+    "diff": "Vergleichen",
+    "content": "Inhalt",
+    "access": "Zugriffsbits",
+    "guide": "Hilfe",
+    "settings": "Einstellungen",
+    "demos": "Beispiele",
+    "tutorial": "Tutorial"
+  },
+  "menu": {
+    "import": "Öffnen",
+    "export": "Exportieren"
+  },
+  "window": {
+    "minimize": "Minimieren",
+    "maximize": "Maximieren",
+    "close": "Schließen"
+  },
+  "empty": {
+    "title": "Keine Datei geöffnet",
+    "text": "Legen Sie einen Dump hier ab oder wählen Sie eine Datei.",
+    "open": "Datei wählen",
+    "learn": "Neu bei NFC? Beginnen Sie mit der Hilfe",
+    "demo": "Kein Dump? Probieren Sie eine Beispieldatei"
+  },
+  "sector": "Sektor",
+  "pages": "Seiten",
+  "summary": {
+    "card": "Karte",
+    "format": "Format",
+    "bccBad": "falsches BCC",
+    "unknown": "{count} ungelesene Bytes"
+  },
+  "field": {
+    "uid": "UID",
+    "bcc": "Prüfbyte (BCC)",
+    "sak": "SAK",
+    "atqa": "ATQA",
+    "manufacturer": "Herstellerdaten",
+    "keyA": "Schlüssel A",
+    "keyB": "Schlüssel B",
+    "access": "Zugriffsbits",
+    "userByte": "Benutzerbyte",
+    "data": "Daten",
+    "value": "Wert",
+    "valueInverted": "Invertierter Wert",
+    "address": "Adresse",
+    "addressInverted": "Invertierte Adresse",
+    "internal": "Intern",
+    "lock": "Sperrbits",
+    "otp": "OTP",
+    "config": "Konfiguration",
+    "counter": "Zähler",
+    "pwd": "Passwort",
+    "pack": "Passwortbestätigung",
+    "key": "Kartenschlüssel",
+    "reserved": "Reserviert",
+    "nuid": "NUID",
+    "cc": "Capability Container",
+    "loadMod": "Lastmodulation (EV1)"
+  },
+  "access": {
+    "invalid": "Ungültige Zugriffsbits: Auf eine Karte geschrieben, würden sie diesen Sektor sperren",
+    "keyBReadable": "Schlüssel B ist lesbar und zählt daher nur als Daten: Selbst wenn die Anmeldung gelingt, verweigert die Karte jeden Speicherzugriff.",
+    "block": "Block",
+    "read": "lesen",
+    "write": "schreiben",
+    "increment": "erhöhen",
+    "decrement": "verringern, übertragen, wiederherstellen",
+    "manufacturer": "Block 0 ist ab Werk schreibgeschützt, egal was die Zugriffsbits sagen.",
+    "permanent": "Endgültig: Mit dieser Bedingung lassen sich die Zugriffsbits nie wieder ändern.",
+    "bytes": "Trailer-Bytes 6–8",
+    "bytesInvalid": "3 gültige Hexadezimalbytes eingeben, in denen jedes Bit invertiert wiederholt wird.",
+    "data": "Datenblöcke",
+    "trailer": "Sektor-Trailer",
+    "condition": "Bedingung C1 C2 C3",
+    "large": "In Sektoren mit 16 Blöcken: 0–4, 5–9, 10–14",
+    "load": "Aus Sektor lesen",
+    "apply": "In Sektor schreiben",
+    "applied": "Zugriffsbits in Sektor {sector} geschrieben. Vergessen Sie nicht, die Datei zu exportieren.",
+    "readField": "{field}: lesen",
+    "writeField": "{field}: schreiben",
+    "short": {
+      "read": "les.",
+      "write": "schr.",
+      "increment": "erh.",
+      "decrement": "verr."
+    }
+  },
+  "marker": {
+    "title": "Markierungen",
+    "hint": "Ziehen Sie über Bytes, um sie auszuwählen, und benennen Sie die Auswahl, um eine Markierung für diese Karte zu speichern.",
+    "name": "Name der Markierung",
+    "save": "Markierung speichern",
+    "remove": "Markierung entfernen",
+    "offset": "Offset {start}–{end}"
+  },
+  "diff": {
+    "add": "Datei hinzufügen",
+    "remove": "Datei entfernen",
+    "only": "Nur Unterschiede anzeigen",
+    "count": "{count} unterschiedliche Bytes",
+    "same": "Die Dateien sind identisch.",
+    "hint": "Fügen Sie bis zu 3 Dateien zum Vergleich hinzu."
+  },
+  "settings": {
+    "devTools": "Entwicklertools",
+    "theme": "Design",
+    "lang": "Sprache",
+    "themes": {
+      "light": "Hell",
+      "dark": "Dunkel"
+    }
+  },
+  "saved": "Datei gespeichert.",
+  "savedLossy": "Datei gespeichert. Dieses Format kann ungelesene Bytes nicht kennzeichnen, daher wurden sie als 00 geschrieben.",
+  "dismiss": "Schließen",
+  "error": {
+    "unsupportedSize": "Diese Größe entspricht keiner unterstützten Karte.",
+    "unsupportedDevice": "Dieser Kartentyp wird nicht unterstützt.",
+    "unsupportedExport": "Diese Karte kann nicht in diesem Format gespeichert werden.",
+    "missingUid": "Die UID wurde nicht gelesen, wird für dieses Format aber benötigt.",
+    "invalidHex": "Die Datei enthält ungültige Hexadezimaldaten.",
+    "invalidBlock": "Die Datei enthält einen ungültigen Block.",
+    "invalidJson": "Die JSON-Datei ist beschädigt.",
+    "noData": "Die Datei enthält keine Kartendaten.",
+    "emptyFile": "Die Datei ist leer.",
+    "fileTooLarge": "Die Datei ist zu groß für einen Dump.",
+    "typeMismatch": "Nur Dumps desselben Kartentyps können verglichen werden.",
+    "tooMany": "Sie können bis zu 4 Dateien vergleichen.",
+    "unexpected": "Etwas ist schiefgelaufen."
+  },
+  "edit": {
+    "hint": "Klicken Sie auf ein Byte und tippen Sie, um es zu ändern. Einfügen geht auch.",
+    "fix": "Prüfbytes korrigieren",
+    "fixHint": "Aktualisiert BCC, Kopien in Wertblöcken, invertierte Zugriffsbits und die Prüfsumme des Verzeichnisses",
+    "undo": "Rückgängig",
+    "count": "{count} geänderte Bytes"
+  },
+  "unsaved": "Ihre Änderungen wurden nicht exportiert und gehen verloren.",
+  "discard": "Ohne Speichern fortfahren",
+  "content": {
+    "card": "Karte",
+    "keys": "Schlüssel",
+    "page": "Seite {page}",
+    "counter": "Zähler {index}",
+    "noNdef": "Keine NDEF-Daten auf dieser Karte.",
+    "noMad": "Kein Anwendungsverzeichnis auf dieser Karte, oder es wurde nicht gelesen.",
+    "saveKeys": "Schlüsselliste speichern ({count})",
+    "keysHint": "Eine Karte liefert Nullen anstelle nicht lesbarer Schlüssel: Sie erscheinen hier als --. Die Liste umfasst alle geöffneten Dateien und funktioniert mit Proxmark3 und MIFARE Classic Tool.",
+    "keyData": "nur Daten"
+  },
+  "mad": {
+    "title": "Anwendungsverzeichnis (MAD)",
+    "version": "Version {version}",
+    "crcOk": "Prüfsumme korrekt",
+    "crcBad": "falsche Prüfsumme",
+    "publisher": "Sektor des Kartenherausgebers: {sector}",
+    "publisherBad": "Der Zeiger auf den Kartenherausgeber ({sector}) ist nicht zulässig.",
+    "application": "Anwendung",
+    "group": "Kategorie",
+    "status": {
+      "free": "frei",
+      "defective": "defekt",
+      "reserved": "reserviert",
+      "directory": "weitere Verzeichnisdaten",
+      "cardHolder": "Karteninhaber",
+      "notApplicable": "oberhalb des Kartenspeichers",
+      "unknown": "nicht definierter Code"
+    },
+    "holder": {
+      "surname": "Nachname",
+      "givenName": "Vorname",
+      "sex": "Geschlecht",
+      "other": "Sonstiges"
+    },
+    "cluster": {
+      "c01": "verschiedene Anwendungen",
+      "c08": "Fluggesellschaften",
+      "c09": "Fährverkehr",
+      "c10": "Bahndienste",
+      "c12": "Transport",
+      "c14": "Sicherheitslösungen",
+      "c18": "Stadtverkehr",
+      "c19": "Tschechische Bahn",
+      "c20": "Busdienste",
+      "c21": "multimodaler Verkehr",
+      "c28": "Taxi",
+      "c30": "Straßenmaut",
+      "c31": "allgemeiner Transport",
+      "c38": "Firmendienste",
+      "c40": "Stadtkartendienste",
+      "c47": "Zutrittskontrolle und Sicherheit",
+      "c49": "VIGIK",
+      "c4A": "Verteidigungsministerium, Niederlande",
+      "c4B": "Bosch Telecom, Deutschland",
+      "c4C": "Institutionen der Europäischen Union",
+      "c50": "Skipässe",
+      "c55": "SOAA-Standard für Offline-Zutritt",
+      "c58": "akademische Dienste",
+      "c60": "Lebensmittel",
+      "c68": "Non-Food-Handel",
+      "c70": "Hotel",
+      "c71": "Kundenbindung",
+      "c75": "Flughafendienste",
+      "c78": "Autovermietung",
+      "c79": "niederländische Regierung",
+      "c80": "Verwaltungsdienste",
+      "c88": "elektronische Geldbörse",
+      "c90": "Fernsehen",
+      "c91": "Kreuzfahrtschiffe",
+      "c95": "IOPTA",
+      "c97": "Verbrauchsmessung",
+      "c98": "Telefon",
+      "cA0": "Gesundheitsdienste",
+      "cA8": "Lager",
+      "cB0": "elektronischer Handel",
+      "cB8": "Bankwesen",
+      "cC0": "Unterhaltung und Sport",
+      "cC8": "Parken",
+      "cC9": "Flottenmanagement",
+      "cD0": "Kraftstoff",
+      "cD8": "Informationsdienste",
+      "cE0": "Presse",
+      "cE1": "NFC Forum",
+      "cE8": "Computer",
+      "cF0": "Post",
+      "creserved": "reservierter Code"
+    }
+  },
+  "ndef": {
+    "state": {
+      "initialised": "Für NDEF-Daten vorbereitet, aber leer.",
+      "readWrite": "Kann gelesen und beschrieben werden.",
+      "readOnly": "Nur lesbar."
+    },
+    "problem": {
+      "version": "Nicht unterstützte NDEF-Mapping-Version.",
+      "notContiguous": "Die NDEF-Sektoren hängen nicht zusammen und müssen daher ignoriert werden.",
+      "noAccess": "Die NDEF-Zugriffsbedingungen sind ungültig.",
+      "noMessage": "Es gibt keine NDEF-Nachricht.",
+      "unread": "Ein Teil der NDEF-Daten wurde nicht gelesen.",
+      "damaged": "Die NDEF-Daten sind beschädigt."
+    },
+    "kind": {
+      "empty": "Leer",
+      "uri": "Link",
+      "text": "Text",
+      "poster": "Smart Poster",
+      "wifi": "WLAN",
+      "app": "Android-App",
+      "mime": "Daten",
+      "external": "App-Daten",
+      "other": "Sonstiges",
+      "invalid": "Ungültiger Datensatz",
+      "action": "Aktion",
+      "size": "Größe",
+      "linkType": "Inhaltstyp"
+    },
+    "password": "Passwort",
+    "security": "Sicherheit",
+    "invalidHint": "Der NFC-Forum-Standard verlangt, ihn zu verwerfen.",
+    "bytes": "{size} Bytes",
+    "action": {
+      "do": "sofort öffnen",
+      "save": "für später speichern",
+      "edit": "zum Bearbeiten öffnen"
+    }
+  },
+  "finder": {
+    "open": "Werte finden",
+    "text": "Unterschiede werden durch Vergleich der Dateien erklärt. Das sind Vermutungen: Prüfen Sie sie mit weiteren Dumps.",
+    "known": "Kennen Sie eine auf der Karte gespeicherte Zahl, etwa das Guthaben? Geben Sie sie für jede Datei ein (12,50 wird zu 1250).",
+    "noChanges": "Fügen Sie einen Dump derselben Karte von einem anderen Zeitpunkt hinzu, um zu sehen, was sich geändert hat.",
+    "nothing": "Keine Erklärung für die Unterschiede gefunden.",
+    "notFound": "Zahl nicht gefunden.",
+    "more": "und {count} weitere",
+    "at": "{place}, Bytes {start}–{end}",
+    "atOne": "{place}, Byte {start}",
+    "block": "Block {unit}",
+    "page": "Seite {unit}",
+    "type": {
+      "value": "Wertblock",
+      "counter": "Möglicher Zähler",
+      "date": "Mögliches Datum",
+      "checksum": "Mögliche Prüfsumme",
+      "little": "Niederwertigstes Byte zuerst",
+      "big": "Höchstwertiges Byte zuerst",
+      "bcd": "BCD-Ziffern",
+      "ascii": "Text"
+    }
+  },
+  "detail": {
+    "value": "Wert {value}, Adresse {address}",
+    "keyMasked": "Nullen: Die Karte gibt diesen Schlüssel nicht heraus, der echte steht also nicht in diesem Dump.",
+    "uidNxp": "Eindeutige 7-Byte-UID. Das erste Byte, 04, steht für NXP.",
+    "uidOther": "7-Byte-UID. Das erste Byte, {code}, ist der Hersteller, nicht NXP (04).",
+    "uidLogin": "Die normale Anmeldung verwendet die letzten 4 Bytes: {bytes}",
+    "uidNuid": "Ist die Karte auf eine 4-Byte-ID eingestellt, antwortet sie mit der NUID {nuid}",
+    "nuidFixed": "Feste, aber nicht eindeutige 4-Byte-ID (NUID): Mehrere Karten können dieselbe haben.",
+    "nuidReused": "4-Byte-ID (NUID). NXP verwendet diese Nummern mehrfach, sie ist also evtl. nicht eindeutig.",
+    "nuidRandom": "Eine 4-Byte-ID, die mit 08 beginnt, ist zufällig: Sie ändert sich bei jedem Einschalten der Karte.",
+    "nuidInvalid": "Eine 4-Byte-ID darf nicht mit 88 beginnen: Das ist längeren UIDs vorbehalten.",
+    "nuidReserved": "4-Byte-IDs, die mit F8 beginnen, sind für künftige Verwendung reserviert.",
+    "bccOk": "Korrekt.",
+    "bccBad": "Falsch: Es sollte {expected} sein.",
+    "sakPlain": "SAK, mit dem die Karte antwortet.",
+    "sakStored": "In Block 0 steht {stored}, die Karte antwortet aber mit {real}.",
+    "atqaOrder": "ATQA {real}, mit dem niederwertigsten Byte zuerst gespeichert.",
+    "atqaDiffers": "Der Wert hier weicht ab, die Karte antwortet aber mit ATQA {real}.",
+    "undocumented": "Datenblätter nennen diese Bytes nur „Herstellerdaten“: Die Bedeutung stammt von echten Karten.",
+    "loadModStrong": "Bei EV1-Karten: starke Modulation, die Werkseinstellung.",
+    "loadModNormal": "Bei EV1-Karten: normale Modulation.",
+    "userByteFactory": "69 ist der Werkswert: Der Sektor wurde nicht personalisiert.",
+    "madByte": "Zeigt an, dass die Karte ein Anwendungsverzeichnis hat (MAD{version}).",
+    "madMulti": "Karte für mehrere Anwendungen.",
+    "madMono": "Karte für eine Anwendung.",
+    "ndefByte": "NDEF-Sektor, Version {version}.",
+    "ndefReadOnly": "Die NDEF-Daten sind nur lesbar.",
+    "ndefWritable": "Die NDEF-Daten können überschrieben werden.",
+    "neverReadable": "Kann nie gelesen werden: Die Karte liefert Nullen oder einen Fehler.",
+    "keyOrder": "Die Bytes sind umgekehrt gespeichert. Schlüssel: {key}",
+    "counter": "Wert {value}. Er kann nur steigen.",
+    "alwaysBd": "Das letzte Byte dieser Seite wird immer als BD gelesen.",
+    "locked": "Schreibgeschützte Seiten: {pages}",
+    "lockedNone": "Keine schreibgeschützten Seiten.",
+    "frozen": "Schutz nicht mehr änderbar für Seiten: {pages}",
+    "cc": "NDEF-Container, Version {version}, {size} Byte.",
+    "otpUsed": "{count} von 32 Bits verwendet.",
+    "oneWay": "Ein auf 1 gesetztes Bit kann nie wieder 0 werden.",
+    "authOff": "Keine Seite ist durch eine Anmeldung geschützt.",
+    "authWrite": "Ab Seite {page} ist zum Schreiben eine Anmeldung nötig.",
+    "authReadWrite": "Ab Seite {page} ist zum Lesen und Schreiben eine Anmeldung nötig.",
+    "auth1Write": "Der Schutz gilt nur für das Schreiben.",
+    "auth1ReadWrite": "Der Schutz gilt für Lesen und Schreiben.",
+    "strongModulation": "Starke Modulation ein.",
+    "normalModulation": "Starke Modulation aus.",
+    "mirrorOff": "ASCII-Spiegelung aus.",
+    "mirrorUid": "Die UID erscheint als Text ab Seite {page}, Byte {byte}.",
+    "mirrorCounter": "Der NFC-Zähler erscheint als Text ab Seite {page}, Byte {byte}.",
+    "mirrorBoth": "UID und NFC-Zähler erscheinen als Text ab Seite {page}, Byte {byte}.",
+    "configLocked": "Konfiguration dauerhaft gesperrt.",
+    "configOpen": "Konfiguration änderbar.",
+    "authLimit": "Limit für fehlgeschlagene Anmeldungen: {count}",
+    "authNoLimit": "Kein Limit für fehlgeschlagene Anmeldungen.",
+    "nfcCounterOff": "NFC-Zähler aus.",
+    "nfcCounterOn": "NFC-Zähler ein.",
+    "nfcCounterProtected": "NFC-Zähler ein, nur mit Passwort lesbar.",
+    "vctid": "Kennung der virtuellen Karte (VCTID): {value}",
+    "randomIdOn": "Zufällige ID ein.",
+    "randomIdOff": "Zufällige ID aus.",
+    "secureMessagingOn": "Signierte Nachrichten (CMAC) ein.",
+    "secureMessagingOff": "Signierte Nachrichten (CMAC) aus.",
+    "counter2IncrementFree": "Zähler 2 kann ohne Anmeldung erhöht werden.",
+    "counter2IncrementAuth": "Zähler 2 kann nur nach Anmeldung erhöht werden.",
+    "counter2ReadFree": "Zähler 2 kann ohne Anmeldung gelesen werden.",
+    "counter2ReadAuth": "Zähler 2 kann nur nach Anmeldung gelesen werden.",
+    "key0Locked": "Datenschlüssel (AES 0) gesperrt.",
+    "key0Open": "Datenschlüssel (AES 0) änderbar.",
+    "key1Locked": "UID-Schlüssel (AES 1) gesperrt.",
+    "key1Open": "UID-Schlüssel (AES 1) änderbar.",
+    "keyLocksFrozen": "Die Schlüsselsperren sind nicht mehr änderbar."
+  },
+  "guide": {
+    "open": "Was ist das?",
+    "about": "Info: {name}",
+    "close": "Hilfe schließen",
+    "back": "Zurück",
+    "previous": "Vorheriger Block",
+    "next": "Nächster Block",
+    "block": "Block {unit}",
+    "page": "Seite {unit}",
+    "position": "Sektor {sector}, Block {index} von {count}",
+    "what": "Was es ist",
+    "defines": "Was es festlegt",
+    "detail": "Im Detail",
+    "note": "Gut zu wissen",
+    "layout": "Aufbau",
+    "fields": "In diesem Dump",
+    "related": "Siehe auch",
+    "bytes": "Bytes {start}–{end}",
+    "byte": "Byte {start}",
+    "rules": "Regeln des Sektors",
+    "search": "Hilfe durchsuchen",
+    "none": "Keine Themen gefunden.",
+    "belongs": {
+      "mad": "Dieser Block enthält das Anwendungsverzeichnis.",
+      "ndef": "Dieser Sektor enthält NDEF-Daten.",
+      "free": "Laut Verzeichnis ist dieser Sektor frei.",
+      "application": "Laut Verzeichnis gehört dieser Sektor zur Anwendung {aid} ({name})."
+    },
+    "empty": "Leer: Alle Bytes sind 00.",
+    "unread": "Dieser Block wurde nicht gelesen.",
+    "table": {
+      "card": "Karte",
+      "size": "Bytes",
+      "structure": "Aufbau",
+      "sectors": "{count} Sektoren",
+      "pages": "{count} Seiten"
+    },
+    "group": {
+      "start": "Erste Schritte",
+      "cards": "Die Karten",
+      "identity": "Identität der Karte",
+      "classic": "MIFARE Classic-Speicher",
+      "ultralight": "Ultralight- und NTAG-Speicher",
+      "content": "Standarddaten",
+      "app": "MifareLab benutzen"
+    }
+  },
+  "demo": {
+    "intro": "Dateien mit erfundenen Daten, um die App ohne Karte auszuprobieren. Klicken Sie zum Öffnen, oder speichern Sie sie zur weiteren Verwendung.",
+    "save": "Datei speichern: {name}",
+    "transit": {
+      "title": "Nahverkehr, vorher und nachher",
+      "text": "Zwei Dumps derselben Karte: eine Fahrt mehr, 1,50 weniger. Probieren Sie Werte finden."
+    },
+    "rules": {
+      "title": "Zugriffsregeln",
+      "text": "Jeder Sektor nutzt eine andere Bedingung: Zeigen Sie auf die Zugriffsbits."
+    },
+    "loyalty": {
+      "title": "Treuekarte",
+      "text": "Zähler, mit 3DES geschütztes Schreiben und nicht lesbare Schlüssel."
+    },
+    "poster": {
+      "title": "Smart Poster",
+      "text": "Ein Link mit Titel in zwei Sprachen und empfohlener Aktion."
+    },
+    "hotel": {
+      "title": "Hotelschlüssel",
+      "text": "Ein Anwendungsverzeichnis, verteilt auf die Sektoren 0 und 16."
+    },
+    "ticket": {
+      "title": "10-Fahrten-Ticket",
+      "text": "Fünf Fahrten verbraucht, markiert mit OTP-Bits ohne Rückweg."
+    },
+    "phone": {
+      "title": "Telefonnummer",
+      "text": "Ein Tag, das einen Anruf anbietet."
+    },
+    "badge": {
+      "title": "Teilweise gelesener Ausweis",
+      "text": "Sektor 3 wurde nicht gelesen, und in Sektor 1 fehlt Schlüssel B."
+    },
+    "link": {
+      "title": "Link auf einer Classic",
+      "text": "NDEF-Daten in zwei Sektoren, gefunden über das Verzeichnis."
+    },
+    "rides": {
+      "title": "Fahrtenzähler",
+      "text": "Drei Zähler, die nur steigen können, und ein Passwort."
+    },
+    "wifi": {
+      "title": "WLAN",
+      "text": "Name und Passwort eines Netzwerks, wie auf Gäste-Aufklebern."
+    },
+    "city": {
+      "title": "Stadtkarte",
+      "text": "Mehrere Anwendungen, Karteninhaber, 7-Byte-UID und Sektoren mit 16 Blöcken."
+    },
+    "event": {
+      "title": "Veranstaltungspass",
+      "text": "Gesperrte Seiten und passwortgeschütztes Lesen."
+    },
+    "secure": {
+      "title": "AES-Karte",
+      "text": "AES-Schutz, begrenzte Versuche und Zähler."
+    },
+    "contact": {
+      "title": "Visitenkarte",
+      "text": "Ein Kontakt und ein Gruß in drei Sprachen."
+    }
+  }
+}

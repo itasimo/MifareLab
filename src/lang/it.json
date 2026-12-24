@@ -1,0 +1,478 @@
+{
+  "nav": {
+    "view": "Visualizza",
+    "analyze": "Analizza",
+    "diff": "Confronta",
+    "content": "Contenuto",
+    "access": "Bit di accesso",
+    "guide": "Guida",
+    "settings": "Impostazioni",
+    "demos": "Esempi",
+    "tutorial": "Tutorial"
+  },
+  "menu": {
+    "import": "Apri",
+    "export": "Esporta"
+  },
+  "window": {
+    "minimize": "Riduci a icona",
+    "maximize": "Ingrandisci",
+    "close": "Chiudi"
+  },
+  "empty": {
+    "title": "Nessun file aperto",
+    "text": "Trascina qui un dump o scegli un file.",
+    "open": "Scegli file",
+    "learn": "Nuovo dell'NFC? Inizia dalla guida",
+    "demo": "Non hai un dump? Prova un file di esempio"
+  },
+  "sector": "Settore",
+  "pages": "Pagine",
+  "summary": {
+    "card": "Carta",
+    "format": "Formato",
+    "bccBad": "BCC errato",
+    "unknown": "{count} byte non letti"
+  },
+  "field": {
+    "uid": "UID",
+    "bcc": "Byte di controllo (BCC)",
+    "sak": "SAK",
+    "atqa": "ATQA",
+    "manufacturer": "Dati del produttore",
+    "keyA": "Chiave A",
+    "keyB": "Chiave B",
+    "access": "Bit di accesso",
+    "userByte": "Byte utente",
+    "data": "Dati",
+    "value": "Valore",
+    "valueInverted": "Valore invertito",
+    "address": "Indirizzo",
+    "addressInverted": "Indirizzo invertito",
+    "internal": "Interno",
+    "lock": "Bit di blocco",
+    "otp": "OTP",
+    "config": "Configurazione",
+    "counter": "Contatore",
+    "pwd": "Password",
+    "pack": "Conferma password",
+    "key": "Chiave della carta",
+    "reserved": "Riservato",
+    "nuid": "NUID",
+    "cc": "Capability container",
+    "loadMod": "Modulazione di carico (EV1)"
+  },
+  "access": {
+    "invalid": "Bit di accesso non validi: scriverli su una carta bloccherebbe questo settore",
+    "keyBReadable": "La chiave B è leggibile, quindi vale solo come dato: anche se l'autenticazione riesce, la carta rifiuta ogni accesso alla memoria.",
+    "block": "Blocco",
+    "read": "lettura",
+    "write": "scrittura",
+    "increment": "incremento",
+    "decrement": "decremento, trasferimento, ripristino",
+    "manufacturer": "Il blocco 0 è protetto in fabbrica: non si può scrivere, qualunque siano i bit di accesso.",
+    "permanent": "Definitivo: con questa condizione i bit di accesso non si potranno più cambiare.",
+    "bytes": "Byte 6–8 del trailer",
+    "bytesInvalid": "Servono 3 byte esadecimali validi, con ogni bit ripetuto invertito.",
+    "data": "Blocchi dati",
+    "trailer": "Trailer del settore",
+    "condition": "Condizione C1 C2 C3",
+    "large": "Nei settori da 16 blocchi: 0–4, 5–9, 10–14",
+    "load": "Leggi dal settore",
+    "apply": "Scrivi nel settore",
+    "applied": "Bit di accesso scritti nel settore {sector}. Ricorda di esportare il file.",
+    "readField": "{field}: lettura",
+    "writeField": "{field}: scrittura",
+    "short": {
+      "read": "leg.",
+      "write": "scr.",
+      "increment": "inc.",
+      "decrement": "dec."
+    }
+  },
+  "marker": {
+    "title": "Segnalibri",
+    "hint": "Trascina sui byte per selezionarli, poi dai un nome alla selezione per salvare un segnalibro per questa carta.",
+    "name": "Nome del segnalibro",
+    "save": "Salva segnalibro",
+    "remove": "Rimuovi segnalibro",
+    "offset": "Offset {start}–{end}"
+  },
+  "diff": {
+    "add": "Aggiungi file",
+    "remove": "Rimuovi file",
+    "only": "Mostra solo le differenze",
+    "count": "{count} byte diversi",
+    "same": "I file sono identici.",
+    "hint": "Aggiungi fino a 3 file da confrontare con questo."
+  },
+  "settings": {
+    "devTools": "Strumenti per sviluppatori",
+    "theme": "Tema",
+    "lang": "Lingua",
+    "themes": {
+      "light": "Chiaro",
+      "dark": "Scuro"
+    }
+  },
+  "saved": "File salvato.",
+  "savedLossy": "File salvato. Questo formato non può indicare i byte non letti, quindi sono stati scritti come 00.",
+  "dismiss": "Chiudi",
+  "error": {
+    "unsupportedSize": "La dimensione non corrisponde a una carta supportata.",
+    "unsupportedDevice": "Questo tipo di carta non è supportato.",
+    "unsupportedExport": "Questa carta non può essere salvata in quel formato.",
+    "missingUid": "L'UID non è stato letto e questo formato lo richiede.",
+    "invalidHex": "Il file contiene dati esadecimali non validi.",
+    "invalidBlock": "Il file contiene un blocco non valido.",
+    "invalidJson": "Il file JSON è danneggiato.",
+    "noData": "Il file non contiene dati di una carta.",
+    "emptyFile": "Il file è vuoto.",
+    "fileTooLarge": "Il file è troppo grande per essere un dump.",
+    "typeMismatch": "Si possono confrontare solo dump dello stesso tipo di carta.",
+    "tooMany": "Puoi confrontare fino a 4 file.",
+    "unexpected": "Qualcosa è andato storto."
+  },
+  "edit": {
+    "hint": "Fai clic su un byte e digita per modificarlo. Puoi anche incollare.",
+    "fix": "Correggi i byte di controllo",
+    "fixHint": "Aggiorna BCC, copie dei blocchi valore, bit di accesso invertiti e checksum della directory",
+    "undo": "Annulla",
+    "count": "{count} byte modificati"
+  },
+  "unsaved": "Le modifiche non sono state esportate e andranno perse.",
+  "discard": "Continua senza salvare",
+  "content": {
+    "card": "Carta",
+    "keys": "Chiavi",
+    "page": "pagina {page}",
+    "counter": "Contatore {index}",
+    "noNdef": "Nessun dato NDEF su questa carta.",
+    "noMad": "Nessuna directory delle applicazioni su questa carta, oppure non è stata letta.",
+    "saveKeys": "Salva elenco chiavi ({count})",
+    "keysHint": "Una carta restituisce zeri al posto delle chiavi che non si possono leggere: qui appaiono come --. L'elenco comprende tutti i file aperti e funziona con Proxmark3 e MIFARE Classic Tool.",
+    "keyData": "solo dato"
+  },
+  "mad": {
+    "title": "Directory delle applicazioni (MAD)",
+    "version": "Versione {version}",
+    "crcOk": "checksum corretto",
+    "crcBad": "checksum errato",
+    "publisher": "Settore di chi ha emesso la carta: {sector}",
+    "publisherBad": "Il puntatore a chi ha emesso la carta ({sector}) non è ammesso.",
+    "application": "Applicazione",
+    "group": "Categoria",
+    "status": {
+      "free": "libero",
+      "defective": "difettoso",
+      "reserved": "riservato",
+      "directory": "altri dati della directory",
+      "cardHolder": "titolare della carta",
+      "notApplicable": "oltre la memoria della carta",
+      "unknown": "codice non definito"
+    },
+    "holder": {
+      "surname": "Cognome",
+      "givenName": "Nome",
+      "sex": "Sesso",
+      "other": "Altro"
+    },
+    "cluster": {
+      "c01": "applicazioni varie",
+      "c08": "compagnie aeree",
+      "c09": "traghetti",
+      "c10": "servizi ferroviari",
+      "c12": "trasporti",
+      "c14": "soluzioni di sicurezza",
+      "c18": "trasporto urbano",
+      "c19": "Ferrovie Ceche",
+      "c20": "servizi di autobus",
+      "c21": "trasporto multimodale",
+      "c28": "taxi",
+      "c30": "pedaggi stradali",
+      "c31": "trasporto generico",
+      "c38": "servizi aziendali",
+      "c40": "servizi della carta cittadina",
+      "c47": "controllo accessi e sicurezza",
+      "c49": "VIGIK",
+      "c4A": "Ministero della Difesa, Paesi Bassi",
+      "c4B": "Bosch Telecom, Germania",
+      "c4C": "istituzioni dell'Unione europea",
+      "c50": "skipass",
+      "c55": "standard SOAA per accessi offline",
+      "c58": "servizi accademici",
+      "c60": "alimentari",
+      "c68": "commercio non alimentare",
+      "c70": "hotel",
+      "c71": "fedeltà",
+      "c75": "servizi aeroportuali",
+      "c78": "autonoleggio",
+      "c79": "governo olandese",
+      "c80": "servizi amministrativi",
+      "c88": "borsellino elettronico",
+      "c90": "televisione",
+      "c91": "navi da crociera",
+      "c95": "IOPTA",
+      "c97": "contatori dei consumi",
+      "c98": "telefonia",
+      "cA0": "servizi sanitari",
+      "cA8": "magazzino",
+      "cB0": "commercio elettronico",
+      "cB8": "servizi bancari",
+      "cC0": "spettacolo e sport",
+      "cC8": "parcheggi",
+      "cC9": "gestione flotte",
+      "cD0": "carburanti",
+      "cD8": "servizi informativi",
+      "cE0": "stampa",
+      "cE1": "NFC Forum",
+      "cE8": "informatica",
+      "cF0": "posta",
+      "creserved": "codice riservato"
+    }
+  },
+  "ndef": {
+    "state": {
+      "initialised": "Pronta per i dati NDEF, ma vuota.",
+      "readWrite": "Si può leggere e scrivere.",
+      "readOnly": "Sola lettura."
+    },
+    "problem": {
+      "version": "Versione della mappatura NDEF non supportata.",
+      "notContiguous": "I settori NDEF non sono contigui, quindi vanno ignorati.",
+      "noAccess": "Le condizioni di accesso NDEF non sono valide.",
+      "noMessage": "Non c'è alcun messaggio NDEF.",
+      "unread": "Una parte dei dati NDEF non è stata letta.",
+      "damaged": "I dati NDEF sono danneggiati."
+    },
+    "kind": {
+      "empty": "Vuoto",
+      "uri": "Link",
+      "text": "Testo",
+      "poster": "Smart poster",
+      "wifi": "Wi-Fi",
+      "app": "App Android",
+      "mime": "Dati",
+      "external": "Dati di un'app",
+      "other": "Altro",
+      "invalid": "Record non valido",
+      "action": "Azione",
+      "size": "Dimensione",
+      "linkType": "Tipo di contenuto"
+    },
+    "password": "Password",
+    "security": "Sicurezza",
+    "invalidHint": "Lo standard NFC Forum chiede di scartarlo.",
+    "bytes": "{size} byte",
+    "action": {
+      "do": "apri subito",
+      "save": "salva per dopo",
+      "edit": "apri per modificare"
+    }
+  },
+  "finder": {
+    "open": "Trova valori",
+    "text": "Le differenze sono spiegate confrontando i file tra loro. Sono ipotesi: verificale con altri dump.",
+    "known": "Conosci un numero salvato sulla carta, come il credito? Scrivilo per ogni file (12,50 diventa 1250).",
+    "noChanges": "Aggiungi un dump della stessa carta fatto in un altro momento per vedere cosa è cambiato.",
+    "nothing": "Nessuna spiegazione trovata per le differenze.",
+    "notFound": "Numero non trovato.",
+    "more": "e altri {count}",
+    "at": "{place}, byte {start}–{end}",
+    "atOne": "{place}, byte {start}",
+    "block": "Blocco {unit}",
+    "page": "Pagina {unit}",
+    "type": {
+      "value": "Blocco valore",
+      "counter": "Possibile contatore",
+      "date": "Possibile data",
+      "checksum": "Possibile checksum",
+      "little": "Byte meno significativo per primo",
+      "big": "Byte più significativo per primo",
+      "bcd": "Cifre BCD",
+      "ascii": "Testo"
+    }
+  },
+  "detail": {
+    "value": "Valore {value}, indirizzo {address}",
+    "keyMasked": "Zeri: la carta non restituisce questa chiave, quindi quella vera non è in questo dump.",
+    "uidNxp": "UID unico a 7 byte. Il primo byte, 04, indica NXP.",
+    "uidOther": "UID a 7 byte. Il primo byte, {code}, indica il produttore, che non è NXP (04).",
+    "uidLogin": "Per l'autenticazione normale si usano gli ultimi 4 byte: {bytes}",
+    "uidNuid": "Se la carta è configurata con un ID a 4 byte, risponde con il NUID {nuid}",
+    "nuidFixed": "ID a 4 byte fisso ma non unico (NUID): più carte possono avere lo stesso.",
+    "nuidReused": "ID a 4 byte (NUID). NXP riutilizza questi numeri, quindi può non essere unico.",
+    "nuidRandom": "Un ID a 4 byte che inizia con 08 è casuale: cambia a ogni accensione della carta.",
+    "nuidInvalid": "Un ID a 4 byte non può iniziare con 88: è riservato agli UID più lunghi.",
+    "nuidReserved": "Gli ID a 4 byte che iniziano con F8 sono riservati per usi futuri.",
+    "bccOk": "Corretto.",
+    "bccBad": "Errato: dovrebbe essere {expected}.",
+    "sakPlain": "SAK con cui risponde la carta.",
+    "sakStored": "Nel blocco 0 è scritto {stored}, ma la carta risponde {real}.",
+    "atqaOrder": "ATQA {real}, scritto con il byte meno significativo per primo.",
+    "atqaDiffers": "Qui il valore è diverso, ma la carta risponde con ATQA {real}.",
+    "undocumented": "I datasheet chiamano questi byte solo \"dati del produttore\": il significato viene da carte reali.",
+    "loadModStrong": "Sulle carte EV1: modulazione forte, come da fabbrica.",
+    "loadModNormal": "Sulle carte EV1: modulazione normale.",
+    "userByteFactory": "69 è il valore di fabbrica: settore non personalizzato.",
+    "madByte": "Indica che la carta ha una directory delle applicazioni (MAD{version}).",
+    "madMulti": "Carta multi-applicazione.",
+    "madMono": "Carta con una sola applicazione.",
+    "ndefByte": "Settore NDEF, versione {version}.",
+    "ndefReadOnly": "I dati NDEF sono in sola lettura.",
+    "ndefWritable": "I dati NDEF si possono riscrivere.",
+    "neverReadable": "Non si può mai leggere: la carta restituisce zeri o un errore.",
+    "keyOrder": "I byte sono salvati al contrario. Chiave: {key}",
+    "counter": "Valore {value}. Può solo aumentare.",
+    "alwaysBd": "L'ultimo byte di questa pagina si legge sempre BD.",
+    "locked": "Pagine in sola lettura: {pages}",
+    "lockedNone": "Nessuna pagina in sola lettura.",
+    "frozen": "Non si può più cambiare la protezione delle pagine: {pages}",
+    "cc": "Contenitore NDEF, versione {version}, {size} byte.",
+    "otpUsed": "{count} bit su 32 già usati.",
+    "oneWay": "Un bit portato a 1 non può più tornare a 0.",
+    "authOff": "Nessuna pagina protetta da autenticazione.",
+    "authWrite": "Dalla pagina {page} serve l'autenticazione per scrivere.",
+    "authReadWrite": "Dalla pagina {page} serve l'autenticazione per leggere e scrivere.",
+    "auth1Write": "La protezione vale solo per la scrittura.",
+    "auth1ReadWrite": "La protezione vale per lettura e scrittura.",
+    "strongModulation": "Modulazione forte attiva.",
+    "normalModulation": "Modulazione forte disattivata.",
+    "mirrorOff": "Copia ASCII disattivata.",
+    "mirrorUid": "L'UID appare come testo dalla pagina {page}, byte {byte}.",
+    "mirrorCounter": "Il contatore NFC appare come testo dalla pagina {page}, byte {byte}.",
+    "mirrorBoth": "UID e contatore NFC appaiono come testo dalla pagina {page}, byte {byte}.",
+    "configLocked": "Configurazione bloccata per sempre.",
+    "configOpen": "Configurazione modificabile.",
+    "authLimit": "Limite di autenticazioni errate: {count}",
+    "authNoLimit": "Nessun limite di autenticazioni errate.",
+    "nfcCounterOff": "Contatore NFC disattivato.",
+    "nfcCounterOn": "Contatore NFC attivo.",
+    "nfcCounterProtected": "Contatore NFC attivo, leggibile solo con la password.",
+    "vctid": "Identificativo della carta virtuale (VCTID): {value}",
+    "randomIdOn": "ID casuale attivo.",
+    "randomIdOff": "ID casuale disattivato.",
+    "secureMessagingOn": "Messaggi firmati (CMAC) attivi.",
+    "secureMessagingOff": "Messaggi firmati (CMAC) disattivati.",
+    "counter2IncrementFree": "Il contatore 2 si può aumentare senza autenticazione.",
+    "counter2IncrementAuth": "Il contatore 2 si può aumentare solo dopo l'autenticazione.",
+    "counter2ReadFree": "Il contatore 2 si può leggere senza autenticazione.",
+    "counter2ReadAuth": "Il contatore 2 si può leggere solo dopo l'autenticazione.",
+    "key0Locked": "Chiave dati (AES 0) bloccata.",
+    "key0Open": "Chiave dati (AES 0) modificabile.",
+    "key1Locked": "Chiave UID (AES 1) bloccata.",
+    "key1Open": "Chiave UID (AES 1) modificabile.",
+    "keyLocksFrozen": "I blocchi delle chiavi non si possono più cambiare."
+  },
+  "guide": {
+    "open": "Che cos'è?",
+    "about": "Informazioni: {name}",
+    "close": "Chiudi guida",
+    "back": "Indietro",
+    "previous": "Blocco precedente",
+    "next": "Blocco successivo",
+    "block": "Blocco {unit}",
+    "page": "Pagina {unit}",
+    "position": "Settore {sector}, blocco {index} di {count}",
+    "what": "Che cos'è",
+    "defines": "Che cosa definisce",
+    "detail": "In dettaglio",
+    "note": "Buono a sapersi",
+    "layout": "Struttura",
+    "fields": "In questo dump",
+    "related": "Vedi anche",
+    "bytes": "Byte {start}–{end}",
+    "byte": "Byte {start}",
+    "rules": "Regole del settore",
+    "search": "Cerca nella guida",
+    "none": "Nessun argomento trovato.",
+    "belongs": {
+      "mad": "Questo blocco contiene la directory delle applicazioni.",
+      "ndef": "Questo settore contiene dati NDEF.",
+      "free": "Secondo la directory, questo settore è libero.",
+      "application": "Secondo la directory, questo settore appartiene all'applicazione {aid} ({name})."
+    },
+    "empty": "Vuoto: tutti i byte sono 00.",
+    "unread": "Questo blocco non è stato letto.",
+    "table": {
+      "card": "Carta",
+      "size": "Byte",
+      "structure": "Struttura",
+      "sectors": "{count} settori",
+      "pages": "{count} pagine"
+    },
+    "group": {
+      "start": "Per iniziare",
+      "cards": "Le carte",
+      "identity": "Identità della carta",
+      "classic": "Memoria MIFARE Classic",
+      "ultralight": "Memoria Ultralight e NTAG",
+      "content": "Dati standard",
+      "app": "Usare MifareLab"
+    }
+  },
+  "demo": {
+    "intro": "File con dati inventati, per provare l'app senza una carta. Fai clic per aprirli, o salvali per usarli altrove.",
+    "save": "Salva file: {name}",
+    "transit": {
+      "title": "Trasporti, prima e dopo",
+      "text": "Due dump della stessa carta: una corsa in più, 1,50 in meno. Prova Trova valori."
+    },
+    "rules": {
+      "title": "Regole di accesso",
+      "text": "Ogni settore usa una condizione diversa: passa il mouse sui bit di accesso."
+    },
+    "loyalty": {
+      "title": "Raccolta punti",
+      "text": "Contatore, scrittura protetta con 3DES e chiavi che non si possono leggere."
+    },
+    "poster": {
+      "title": "Smart poster",
+      "text": "Un link con titolo in due lingue e azione consigliata."
+    },
+    "hotel": {
+      "title": "Chiave d'hotel",
+      "text": "Directory delle applicazioni divisa tra i settori 0 e 16."
+    },
+    "ticket": {
+      "title": "Biglietto da 10 corse",
+      "text": "Cinque corse usate, segnate con bit OTP che non tornano indietro."
+    },
+    "phone": {
+      "title": "Numero di telefono",
+      "text": "Un'etichetta che propone una chiamata."
+    },
+    "badge": {
+      "title": "Badge letto in parte",
+      "text": "Il settore 3 non è stato letto e nel settore 1 manca la chiave B."
+    },
+    "link": {
+      "title": "Link su Classic",
+      "text": "Dati NDEF in due settori, trovati grazie alla directory."
+    },
+    "rides": {
+      "title": "Contatore di corse",
+      "text": "Tre contatori che possono solo salire e una password."
+    },
+    "wifi": {
+      "title": "Rete Wi-Fi",
+      "text": "Nome e password di una rete, come sugli adesivi per gli ospiti."
+    },
+    "city": {
+      "title": "Carta cittadina",
+      "text": "Più applicazioni, titolare della carta, UID a 7 byte e settori da 16 blocchi."
+    },
+    "event": {
+      "title": "Pass per eventi",
+      "text": "Pagine bloccate e lettura protetta da password."
+    },
+    "secure": {
+      "title": "Carta AES",
+      "text": "Protezione AES, limite di tentativi e contatori."
+    },
+    "contact": {
+      "title": "Biglietto da visita",
+      "text": "Un contatto e un saluto in tre lingue."
+    }
+  }
+}

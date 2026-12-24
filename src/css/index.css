@@ -1,203 +1,144 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@font-face {
+    font-family: Inconsolata;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url("../assets/Inconsolata.ttf") format("truetype");
+}
 
-@theme {
-    --color-light-primary: #f8f9fa;
-    --color-dark-primary: #121212;
+/* Theme colors: each class on <html> sets the variables used below. */
+html.light {
+    color-scheme: light;
+    --base: #f8f9fa;
+    --surface: #e9ecef;
+    --raised: #ced4da;
+    --line: #ced4da;
+    --ink: #101214;
+    --muted: #5c636a;
+    --accent: #0b5cad;
+    --danger: #b3261e;
+    --tint: 28%;
+}
+html.dark {
+    color-scheme: dark;
+    --base: #121212;
+    --surface: #202020;
+    --raised: #404040;
+    --line: #303030;
+    --ink: #ffffff;
+    --muted: #9a9a9a;
+    --accent: #6cb8ff;
+    --danger: #ff8a80;
+    --tint: 38%;
+}
 
-    --color-light-secondary: #e9ecef;
-    --color-dark-secondary: #202020;
-
-    --color-light-tertiary: #dee2e6;
-    --color-dark-tertiary: #303030;
-
-    --color-light-quaternary: #ced4da;
-    --color-dark-quaternary: #404040;
-
-    --color-light-text: #000000;
-    --color-dark-text: #ffffff;
-
+@theme inline {
+    --color-base: var(--base);
+    --color-surface: var(--surface);
+    --color-raised: var(--raised);
+    --color-line: var(--line);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-accent: var(--accent);
+    --color-danger: var(--danger);
     --font-inconsolata: "Inconsolata", monospace;
 }
 
-@font-face {
-    font-family: Inconsolata;
-    font-style: normal;
-    font-weight: 200 700;
-    font-display: swap;
-    src: url("/public/fonts/Inconsolata/Inconsolata-VariableFont_wdth%2Cwght.ttf")
-        format("ttf");
-}
-
-#HotBar {
-    -webkit-app-region: drag;
-}
-
-#HotBar > * {
-    -webkit-app-region: no-drag;
-}
-
-p,
-span {
-    width: fit-content;
-    cursor: default;
-}
-
-html.dark {
-    --sb-track-color: var(--color-dark-secondary);
-    --sb-thumb-color: var(--color-dark-tertiary);
-
-    --sb-size: 8px;
-}
-html.light {
-    --sb-track-color: var(--color-light-secondary);
-    --sb-thumb-color: var(--color-light-tertiary);
-
-    --sb-size: 8px;
-}
-
-*::-webkit-scrollbar {
-    width: var(--sb-size);
-}
-
-*::-webkit-scrollbar-track {
-    background: var(--sb-track-color);
-    border-radius: 10px;
-}
-
-*::-webkit-scrollbar-thumb {
-    background: var(--sb-thumb-color);
-    border-radius: 10px;
-}
-
-@supports not selector(::-webkit-scrollbar) {
-    * {
-        scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
+@layer components {
+    .button {
+        border-radius: 0.5rem;
+        padding: 0.25rem 0.5rem;
     }
-}
+    .button:hover:not(:disabled) {
+        background: var(--raised);
+    }
+    .button:disabled {
+        opacity: 0.45;
+    }
+    .button.active {
+        background: color-mix(in srgb, var(--accent) 25%, transparent);
+        color: var(--accent);
+    }
 
-.HEXblock,
-.HEXblock > span {
-    display: flex;
-    flex-direction: row;
-    gap: 1rem;
-}
+    /* Question mark that opens the guide. */
+    .info {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 1px solid var(--muted);
+        border-radius: 50%;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+    .info:hover {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--base);
+    }
 
-.TEXTblock,
-.TEXTblock > span {
-    display: flex;
-    flex-direction: row;
-}
+    .row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border-radius: 0.25rem;
+    }
+    .row.explained {
+        background: var(--surface);
+        box-shadow: 0 0 0 0.25rem var(--surface);
+    }
 
-span[data-hover="true"] {
-    border-radius: 0.2rem;
-    transition: background-color 0.2s ease-in-out;
-}
+    .byte {
+        cursor: default;
+        padding-inline: 0.5ch;
+    }
+    .byte.marked {
+        box-shadow: inset 0 -2px var(--accent);
+    }
+    .byte.edited {
+        color: var(--accent);
+        font-weight: 700;
+    }
+    /* During a lesson, the bytes it talks about stand out from the others. */
+    .spotlight .byte:not(.lit, .selected) {
+        opacity: 0.35;
+    }
+    .byte.lit {
+        background: color-mix(in srgb, var(--accent) var(--tint), transparent);
+    }
+    .byte.selected {
+        background: var(--accent);
+        color: var(--base);
+    }
 
-/* From Uiverse.io by vinodjangid07 */
-/* To hide the checkbox */
-input[type="checkbox"] {
-    display: none;
-}
+    /* Fields of a block, colored by meaning. */
+    .field {
+        display: flex;
+        border-radius: 0.25rem;
+        background: color-mix(in srgb, var(--field, transparent) var(--tint), transparent);
+    }
+    .field[data-kind="uid"] { --field: #2f8fff; }
+    .field[data-kind="bcc"], .field[data-kind="counter"] { --field: #00b8a9; }
+    .field[data-kind="sak"], .field[data-kind="config"], .field[data-kind="loadMod"] { --field: #9b6bff; }
+    .field[data-kind="atqa"], .field[data-kind="pack"] { --field: #e05fc4; }
+    .field[data-kind="keyA"], .field[data-kind="pwd"], .field[data-kind="key"] { --field: #2fb457; }
+    .field[data-kind="keyB"] { --field: #b5b500; }
+    .field[data-kind="access"], .field[data-kind="lock"] { --field: #ff5a4f; }
+    .field[data-kind="userByte"], .field[data-kind="otp"], .field[data-kind="cc"] { --field: #8a8f98; }
+    .field[data-kind="value"], .field[data-kind="valueInverted"] { --field: #ff9500; }
+    .field[data-kind="address"], .field[data-kind="addressInverted"] { --field: #c98a4b; }
 
-.toggle-switch {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    width: 50px;
-    height: 30px;
-    border-radius: 20px;
-    cursor: pointer;
-    transition-duration: 0.2s;
-}
-html.light .toggle-switch {
-    background-color: var(--color-light-tertiary);
-}
-html.dark .toggle-switch {
-    background-color: var(--color-dark-tertiary);
-}
-
-.toggle-switch::after {
-    content: "";
-    position: absolute;
-    height: 20px;
-    width: 20px;
-    left: 5px;
-    background-color: white;
-    border-radius: 50%;
-    transition-duration: 0.2s;
-}
-
-input[type="checkbox"]:checked + .toggle-switch::after {
-    transform: translateX(100%);
-    transition-duration: 0.2s;
-    background-color: white;
-}
-/* Switch background change */
-input[type="checkbox"]:checked + .toggle-switch {
-    transition-duration: 0.2s;
-}
-html.light input[type="checkbox"]:checked + .toggle-switch {
-    background-color: var(--color-light-quaternary);
-}
-html.dark input[type="checkbox"]:checked + .toggle-switch {
-    background-color: var(--color-dark-quaternary);
-}
-
-/* From Uiverse.io by Yaya12085 */
-.radio-inputs {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    border-radius: 0.5rem;
-    box-sizing: border-box;
-    padding: 0.25rem;
-    width: 300px;
-    font-size: 14px;
-}
-html.light .radio-inputs {
-    background-color: var(--color-light-primary);
-}
-html.dark .radio-inputs {
-    background-color: var(--color-dark-primary);
-}
-
-.radio-inputs > label {
-    flex: 1 1 auto;
-    text-align: center;
-}
-
-.radio-inputs > label > input[type="radio"] {
-    display: none;
-}
-
-.radio-inputs > label > span {
-    display: flex;
-    width: 100%;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.5rem;
-    border: none;
-    padding: 0.5rem 0;
-    color: var(--color-dark-text);
-    transition: all 0.15s ease-in-out;
-}
-html.light .radio-inputs > label > span {
-    color: var(--color-light-text);
-}
-html.dark .radio-inputs > label > span {
-    color: var(--color-dark-text);
-}
-
-.radio-inputs > label > input[type="radio"]:checked + span {
-    font-weight: 600;
-}
-html.light .radio-inputs > label > input[type="radio"]:checked + span {
-    background-color: var(--color-light-secondary);
-}
-html.dark .radio-inputs > label > input[type="radio"]:checked + span {
-    background-color: var(--color-dark-secondary);
+    /* Diff: bytes in the same group have the same value. */
+    .byte[data-group] {
+        background: color-mix(in srgb, var(--group) calc(var(--tint) + 12%), transparent);
+    }
+    .byte[data-group="0"] { --group: #2f8fff; }
+    .byte[data-group="1"] { --group: #ff9500; }
+    .byte[data-group="2"] { --group: #2fb457; }
+    .byte[data-group="3"] { --group: #e05fc4; }
 }
