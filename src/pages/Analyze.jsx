@@ -1,29 +1,39 @@
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { AsciiBytes, HexBytes, RowNumber } from '../components/Bytes';
-import FieldPopup, { AccessTable, Details } from '../components/FieldPopup';
+import FieldPopup, { AccessTable, BlockRules, Details } from '../components/FieldPopup';
 import { RowInfo } from '../components/InfoButton';
 import MarkerPanel from '../components/MarkerPanel';
 import Sections from '../components/Sections';
 import { describeField, fieldLabel } from '../core/details';
+import { arrangeMarkers, markersAt } from '../core/markers';
 import { getAccess, getCardKey, getFields, unitSize } from '../core/dump';
-import { unitOfInfo } from '../guide';
+import { topicOfUnit, typeOfUnit, unitOfInfo } from '../guide';
 import { useApp } from '../state/useApp';
 import { useMarkers } from '../state/useMarkers';
 
 /** Keys whose permissions are shown while pointing at a trailer field. */
 const KEYS_BY_FIELD = { keyA: 'A', keyB: 'B', access: 'AB' };
 
+/** Height of a marker line with the space around it, in pixels. */
+const LANE = 4;
+
 /** Colored fields, access permissions, decoded values and markers. */
 export default function Analyze({ dump }) {
     const { guide, showGuide } = useApp();
-    const { markers, addMarker, removeMarker } = useMarkers(getCardKey(dump));
+    const { markers: saved, addMarker, updateMarker, removeMarker } = useMarkers(getCardKey(dump));
+    const markers = useMemo(() => arrangeMarkers(saved), [saved]);
     const [selection, setSelection] = useState(null); // {anchor, head}
-    const [dragging, setDragging] = useState(false);
+    const [dragFrom, setDragFrom] = useState(null); // Byte where a drag started
 
     useEffect(() => {
-        const stop = () => setDragging(false);
+        const stop = () => setDragFrom(null);
+        const escape = (event) => event.key === 'Escape' && setSelection(null);
         window.addEventListener('pointerup', stop);
-        return () => window.removeEventListener('pointerup', stop);
+        window.addEventListener('keydown', escape);
+        return () => {
+            window.removeEventListener('pointerup', stop);
+            window.removeEventListener('keydown', escape);
+        };
     }, []);
 
     const byteAt = (event) => {
@@ -32,13 +42,21 @@ export default function Analyze({ dump }) {
     };
     const start = (event) => {
         const index = byteAt(event);
-        if (index === null || event.button !== 0) return;
-        setDragging(true);
-        setSelection((current) => ({ anchor: event.shiftKey && current ? current.anchor : index, head: index }));
+        if (event.button !== 0) return;
+        if (index === null) {
+            // An empty place clears the selection, but not a button or the scrollbar.
+            const onScrollbar = event.target === event.currentTarget && (event.nativeEvent.offsetX >= event.target.clientWidth || event.nativeEvent.offsetY >= event.target.clientHeight);
+            if (!onScrollbar && !event.target.closest('button')) setSelection(null);
+            return;
+        }
+        const anchor = event.shiftKey && selection ? selection.anchor : index;
+        const again = !event.shiftKey && selection?.anchor === index && selection.head === index;
+        setDragFrom(anchor);
+        setSelection(again ? null : { anchor, head: index });
     };
     const extend = (event) => {
         const index = byteAt(event);
-        if (dragging && index !== null) setSelection((current) => ({ ...current, head: index }));
+        if (dragFrom !== null && index !== null) setSelection({ anchor: dragFrom, head: index });
     };
     const range = selection && {
         start: Math.min(selection.anchor, selection.head),
@@ -56,7 +74,8 @@ export default function Analyze({ dump }) {
                 dump={dump}
                 range={range}
                 markers={markers}
-                onAdd={(label) => { addMarker({ ...range, label }); setSelection(null); }}
+                onAdd={(marker) => { addMarker({ ...range, ...marker }); setSelection(null); }}
+                onUpdate={updateMarker}
                 onRemove={removeMarker}
                 onSelect={(marker) => {
                     setSelection({ anchor: marker.start, head: marker.end - 1 });
@@ -69,15 +88,31 @@ export default function Analyze({ dump }) {
 
 function Section({ dump, sector, first, count, range, markers, explained }) {
     const { t } = useApp();
-    const [pointed, setPointed] = useState(null); // {kind, unit, anchor}
+    const [pointed, setPointed] = useState(null); // {kind, unit, byte, anchor}
     const access = sector === null ? null : getAccess(dump, sector);
-    const point = useCallback((kind, unit, element) => setPointed({ kind, unit, anchor: element.getBoundingClientRect() }), []);
+    // The popup belongs to the place where the field was: scrolling moves the field away from it.
+    const isPointing = pointed !== null;
+    useEffect(() => {
+        if (!isPointing) return undefined;
+        const hide = () => setPointed(null);
+        window.addEventListener('scroll', hide, true);
+        return () => window.removeEventListener('scroll', hide, true);
+    }, [isPointing]);
     const size = unitSize(dump);
+    const point = ({ target }) => {
+        const field = target.closest('.field');
+        const byte = Number(target.dataset.byte);
+        setPointed(field && target.dataset.byte ? { kind: field.dataset.kind, unit: Math.floor(byte / size), byte, anchor: field.getBoundingClientRect() } : null);
+    };
+    const marked = pointed ? markersAt(markers, pointed.byte) : [];
     const keys = pointed && KEYS_BY_FIELD[pointed.kind];
     const lines = pointed ? describeField(dump, pointed.unit, pointed.kind) : [];
     const showTable = keys && access?.valid;
+    const topic = pointed && topicOfUnit(dump, pointed.unit);
+    const isData = topic === 'dataBlock' || topic === 'valueBlock' || topic === 'userPage';
+    const type = isData && typeOfUnit(dump, pointed.unit);
     return (
-        <div className="flex flex-col gap-1" onPointerLeave={() => setPointed(null)} onPointerOver={(event) => unitOfInfo(event) !== null && setPointed(null)}>
+        <div className="flex flex-col gap-1" onPointerLeave={() => setPointed(null)} onPointerOver={point}>
             {Array.from({ length: count }, (_, i) => {
                 const unit = first + i;
                 const from = unit * size;
@@ -90,50 +125,79 @@ function Section({ dump, sector, first, count, range, markers, explained }) {
                         selectedFrom={range && overlaps(range) ? range.start : -1}
                         selectedTo={range && overlaps(range) ? range.end : -1}
                         markers={markers}
-                        onPoint={point}
                         explained={unit === explained}
                         infoLabel={t('guide.open')}
                     />
                 );
             })}
             {access && !access.valid && <p className="text-danger">{t('access.invalid')}</p>}
-            {pointed && pointed.kind !== 'data' && (
+            {pointed && (
                 <FieldPopup anchor={pointed.anchor}>
-                    <p className="text-muted">{t(`field.${fieldLabel(dump, pointed.kind)}`)}</p>
+                    {isData && <p className="font-bold">{t(`topic.${topic}.title`)}{topic !== 'valueBlock' && type.key !== 'type.data' && `: ${t(type.key)}`}</p>}
+                    {pointed.kind !== 'data' && <p className="text-muted">{t(`field.${fieldLabel(dump, pointed.kind)}`)}</p>}
+                    {pointed.kind === 'data' && <p className="max-w-96">{t(`${type.key}Hint`)}</p>}
                     <Details lines={lines} />
                     {showTable && <div className="mt-2"><AccessTable groups={access.groups} first={first} count={count} keys={keys} /></div>}
+                    {isData && access?.valid && <BlockRules groups={access.groups} group={Math.floor((pointed.unit - first) / ((count - 1) / 3))} />}
+                    {marked.length > 0 && <MarkerList markers={marked} />}
                 </FieldPopup>
             )}
         </div>
     );
 }
 
+/** Markers on the pointed byte, from the smallest to the one that contains the others. */
+function MarkerList({ markers }) {
+    const { t } = useApp();
+    return (
+        <div className="mt-2 border-t border-line pt-2">
+            <p className="text-sm text-muted">{t(markers.length > 1 ? 'marker.nested' : 'marker.here')}</p>
+            <ul>{markers.map(({ id, label, color }) => <li key={id} className="flex max-w-96 items-center gap-2"><span className="h-3 w-3 shrink-0 rounded-full" style={{ background: color }} /><span className="truncate">{label}</span></li>)}</ul>
+        </div>
+    );
+}
+
+/** Lines under a byte, one per marker. The ends are trimmed, so markers side by side stay apart. */
+function markerLines(markers, index) {
+    const lines = markers.map(({ start, end, lane, color }) => {
+        const [left, right] = [index === start ? 2 : 0, index === end - 1 ? 2 : 0];
+        return { image: `linear-gradient(${color}, ${color})`, size: `calc(100% - ${left + right}px) 3px`, position: `left ${left}px bottom ${lane * LANE}px` };
+    });
+    const join = (key) => lines.map((line) => line[key]).join(', ');
+    return { backgroundImage: join('image'), backgroundSize: join('size'), backgroundPosition: join('position'), backgroundRepeat: 'no-repeat' };
+}
+
 /** Memoized with plain props, so selecting bytes only redraws the affected rows. */
-const Row = memo(function Row({ dump, unit, selectedFrom, selectedTo, markers, onPoint, explained, infoLabel }) {
+const Row = memo(function Row({ dump, unit, selectedFrom, selectedTo, markers, explained, infoLabel }) {
     const size = unitSize(dump);
+    const base = unit * size;
+    const inRow = markers.filter(({ start, end }) => start < base + size && end > base);
+    const lanes = Math.max(0, ...inRow.map(({ lane }) => lane + 1));
     const byteProps = (index) => {
-        const marker = markers.find(({ start, end }) => index >= start && index < end);
+        const marked = markersAt(inRow, index);
         const selected = index >= selectedFrom && index < selectedTo;
-        return { className: `${selected ? 'selected' : ''} ${marker ? 'marked' : ''}`, ...(marker && { title: marker.label }) };
+        return { className: `${selected ? 'selected' : ''} ${marked.length ? 'marked' : ''}`, ...(marked.length && { style: markerLines(marked, index) }) };
     };
     return (
-        <div className={`row ${explained ? 'explained' : ''}`}>
+        <div className={`row ${explained ? 'explained' : ''} ${lanes ? 'has-lanes' : ''}`} style={lanes ? { '--lanes': `${lanes * LANE}px` } : undefined}>
             <RowNumber value={unit} />
-            {/* Sized for the row with the most gaps, so the ASCII column lines up. */}
-            <span className="flex gap-1" style={{ minWidth: `calc(${size * 3}ch + ${size === 16 ? 24 : 8}px)` }}>
+            <span className="flex">
                 {getFields(dump, unit).map(({ kind, start, end }) => (
-                    <span
-                        key={start}
-                        className="field"
-                        data-kind={kind}
-                        onPointerEnter={(event) => onPoint(kind, unit, event.currentTarget)}
-                    >
+                    <span key={start} className="field" data-kind={kind}>
                         <HexBytes dump={dump} start={start} end={end} byteProps={byteProps} />
                     </span>
                 ))}
             </span>
             <AsciiBytes dump={dump} start={unit * size} end={(unit + 1) * size} />
             <RowInfo unit={unit} label={infoLabel} />
+            <RowType dump={dump} unit={unit} />
         </div>
     );
 });
+
+/** What the block holds. */
+function RowType({ dump, unit }) {
+    const { t } = useApp();
+    const { key, vars } = typeOfUnit(dump, unit);
+    return <span className={`whitespace-nowrap ${['type.empty', 'type.unread'].includes(key) ? 'text-muted' : 'text-accent'}`} data-type={key}>{t(key, vars)}</span>;
+}

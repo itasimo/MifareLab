@@ -45,6 +45,42 @@ html.dark {
     --font-inconsolata: "Inconsolata", monospace;
 }
 
+/* Only the areas inside the window scroll. `clip` also stops focus from moving the window itself. */
+html,
+body {
+    overflow: clip;
+}
+
+/* Thin rounded scrollbars in the theme colors. The transparent border leaves a margin around the thumb. */
+::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    border: 3px solid transparent;
+    border-radius: 0.375rem;
+    background: color-mix(in srgb, var(--muted) 50%, transparent) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted);
+}
+::-webkit-scrollbar-thumb:active {
+    background-color: var(--accent);
+}
+/* Firefox, when the app runs in a browser. Elsewhere these would turn off the rules above. */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--muted) transparent;
+    }
+}
+
 @layer components {
     .button {
         border-radius: 0.5rem;
@@ -82,6 +118,24 @@ html.dark {
         color: var(--base);
     }
 
+    .color-picker {
+        flex-shrink: 0;
+        width: 1.75rem;
+        height: 1.5rem;
+        border: 1px solid var(--muted);
+        border-radius: 0.375rem;
+        padding: 2px;
+        background: transparent;
+        cursor: pointer;
+    }
+    .color-picker::-webkit-color-swatch-wrapper {
+        padding: 0;
+    }
+    .color-picker::-webkit-color-swatch {
+        border: 0;
+        border-radius: 0.2rem;
+    }
+
     .row {
         display: flex;
         align-items: center;
@@ -97,8 +151,15 @@ html.dark {
         cursor: default;
         padding-inline: 0.5ch;
     }
-    .byte.marked {
-        box-shadow: inset 0 -2px var(--accent);
+    /* Room for the marker lines below the bytes; colors stay behind the digits only. */
+    .row.has-lanes {
+        align-items: flex-start;
+    }
+    .row.has-lanes .info {
+        margin-top: 2px;
+    }
+    .row.has-lanes .byte {
+        padding-bottom: calc(var(--lanes) + 1px);
     }
     .byte.edited {
         color: var(--accent);
@@ -121,6 +182,21 @@ html.dark {
         display: flex;
         border-radius: 0.25rem;
         background: color-mix(in srgb, var(--field, transparent) var(--tint), transparent);
+    }
+    /* In a row, fields leave no gaps, so each byte stays in its column. Trimming their color separates them. */
+    .row .field {
+        border-radius: 0;
+        clip-path: inset(0 1.5px round 4px);
+        --fill: color-mix(in srgb, var(--field, transparent) var(--tint), transparent);
+    }
+    .row .field {
+        background: var(--fill);
+    }
+    .row.has-lanes .field {
+        background: linear-gradient(var(--fill), var(--fill)) top / 100% calc(100% - var(--lanes) - 1px) no-repeat;
+    }
+    .row .field:hover {
+        --fill: color-mix(in srgb, var(--field, var(--muted)) calc(var(--tint) + 25%), transparent);
     }
     .field[data-kind="uid"] { --field: #2f8fff; }
     .field[data-kind="bcc"], .field[data-kind="counter"] { --field: #00b8a9; }

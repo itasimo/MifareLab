@@ -88,7 +88,8 @@
       "write": "write",
       "increment": "inc.",
       "decrement": "dec."
-    }
+    },
+    "decrementOnly": "decrement"
   },
   "marker": {
     "title": "Markers",
@@ -96,7 +97,13 @@
     "name": "Marker name",
     "save": "Save marker",
     "remove": "Remove marker",
-    "offset": "Offset {start}–{end}"
+    "offset": "Offset {start}–{end}",
+    "color": "Color",
+    "custom": "Pick another color",
+    "change": "Change color",
+    "inside": "Inside {names}",
+    "here": "Marker",
+    "nested": "Markers, from smallest to largest"
   },
   "diff": {
     "add": "Add file",
@@ -362,7 +369,16 @@
     "key0Open": "Data key (AES 0) can be changed.",
     "key1Locked": "UID key (AES 1) locked.",
     "key1Open": "UID key (AES 1) can be changed.",
-    "keyLocksFrozen": "The key locks can no longer change."
+    "keyLocksFrozen": "The key locks can no longer change.",
+    "valuePlain": "Normal copy. The least significant byte comes first: {bytes} reads as {number}. It is written twice, at the start and after the inverted copy.",
+    "valueInverted": "Inverted copy: every bit is the opposite. {plain} becomes {bytes}. It is there to detect write errors.",
+    "addressPlain": "Normal copy of the address, in bytes 12 and 14.",
+    "addressInverted": "Inverted copy of the address, in bytes 13 and 15: {plain} becomes {byte}.",
+    "accessByte6": "Byte 6 ({byte}): {high} = C2 inverted, {low} = C1 inverted",
+    "accessByte7": "Byte 7 ({byte}): {high} = C1 normal, {low} = C3 inverted",
+    "accessByte8": "Byte 8 ({byte}): {high} = C3 normal, {low} = C2 normal",
+    "accessCopiesOk": "The normal and inverted copies match.",
+    "accessCopiesBad": "The normal and inverted copies do not match."
   },
   "guide": {
     "open": "What is this?",
@@ -474,5 +490,22 @@
       "title": "Contact card",
       "text": "A contact and a greeting in three languages."
     }
+  },
+  "type": {
+    "manufacturer": "Manufacturer",
+    "trailer": "Trailer",
+    "value": "Value {value}",
+    "mad": "MAD",
+    "ndef": "NDEF",
+    "text": "Text",
+    "data": "Data",
+    "empty": "Empty",
+    "unread": "Not read",
+    "madHint": "Holds the application directory.",
+    "ndefHint": "Part of the NDEF data, decoded on the Content page.",
+    "textHint": "All the bytes in use are readable characters.",
+    "dataHint": "Not a value block or plain text: the meaning depends on the application.",
+    "emptyHint": "All bytes are 00.",
+    "unreadHint": "No byte was read."
   }
 }

@@ -88,7 +88,8 @@
       "write": "schr.",
       "increment": "erh.",
       "decrement": "verr."
-    }
+    },
+    "decrementOnly": "verringern"
   },
   "marker": {
     "title": "Markierungen",
@@ -96,7 +97,13 @@
     "name": "Name der Markierung",
     "save": "Markierung speichern",
     "remove": "Markierung entfernen",
-    "offset": "Offset {start}–{end}"
+    "offset": "Offset {start}–{end}",
+    "color": "Farbe",
+    "custom": "Andere Farbe wählen",
+    "change": "Farbe ändern",
+    "inside": "In {names}",
+    "here": "Markierung",
+    "nested": "Markierungen, von der kleinsten zur größten"
   },
   "diff": {
     "add": "Datei hinzufügen",
@@ -362,7 +369,16 @@
     "key0Open": "Datenschlüssel (AES 0) änderbar.",
     "key1Locked": "UID-Schlüssel (AES 1) gesperrt.",
     "key1Open": "UID-Schlüssel (AES 1) änderbar.",
-    "keyLocksFrozen": "Die Schlüsselsperren sind nicht mehr änderbar."
+    "keyLocksFrozen": "Die Schlüsselsperren sind nicht mehr änderbar.",
+    "valuePlain": "Normale Kopie. Das niederwertige Byte steht zuerst: {bytes} liest sich als {number}. Sie steht zweimal da, am Anfang und nach der invertierten Kopie.",
+    "valueInverted": "Invertierte Kopie: Jedes Bit ist umgekehrt. Aus {plain} wird {bytes}. Sie dient dazu, Schreibfehler zu erkennen.",
+    "addressPlain": "Normale Kopie der Adresse, in den Bytes 12 und 14.",
+    "addressInverted": "Invertierte Kopie der Adresse, in den Bytes 13 und 15: Aus {plain} wird {byte}.",
+    "accessByte6": "Byte 6 ({byte}): {high} = C2 invertiert, {low} = C1 invertiert",
+    "accessByte7": "Byte 7 ({byte}): {high} = C1 normal, {low} = C3 invertiert",
+    "accessByte8": "Byte 8 ({byte}): {high} = C3 normal, {low} = C2 normal",
+    "accessCopiesOk": "Die normalen und invertierten Kopien stimmen überein.",
+    "accessCopiesBad": "Die normalen und invertierten Kopien stimmen nicht überein."
   },
   "guide": {
     "open": "Was ist das?",
@@ -474,5 +490,22 @@
       "title": "Visitenkarte",
       "text": "Ein Kontakt und ein Gruß in drei Sprachen."
     }
+  },
+  "type": {
+    "manufacturer": "Hersteller",
+    "trailer": "Trailer",
+    "value": "Wert {value}",
+    "mad": "MAD",
+    "ndef": "NDEF",
+    "text": "Text",
+    "data": "Daten",
+    "empty": "Leer",
+    "unread": "Ungelesen",
+    "madHint": "Enthält das Anwendungsverzeichnis.",
+    "ndefHint": "Teil der NDEF-Daten, entschlüsselt auf der Seite Inhalt.",
+    "textHint": "Alle belegten Bytes sind lesbare Zeichen.",
+    "dataHint": "Weder Wertblock noch einfacher Text: Die Bedeutung hängt von der Anwendung ab.",
+    "emptyHint": "Alle Bytes sind 00.",
+    "unreadHint": "Kein Byte wurde gelesen."
   }
 }

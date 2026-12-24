@@ -88,7 +88,8 @@
       "write": "scr.",
       "increment": "inc.",
       "decrement": "dec."
-    }
+    },
+    "decrementOnly": "decremento"
   },
   "marker": {
     "title": "Segnalibri",
@@ -96,7 +97,13 @@
     "name": "Nome del segnalibro",
     "save": "Salva segnalibro",
     "remove": "Rimuovi segnalibro",
-    "offset": "Offset {start}–{end}"
+    "offset": "Offset {start}–{end}",
+    "color": "Colore",
+    "custom": "Scegli un altro colore",
+    "change": "Cambia colore",
+    "inside": "Dentro {names}",
+    "here": "Segnalibro",
+    "nested": "Segnalibri, dal più piccolo al più grande"
   },
   "diff": {
     "add": "Aggiungi file",
@@ -362,7 +369,16 @@
     "key0Open": "Chiave dati (AES 0) modificabile.",
     "key1Locked": "Chiave UID (AES 1) bloccata.",
     "key1Open": "Chiave UID (AES 1) modificabile.",
-    "keyLocksFrozen": "I blocchi delle chiavi non si possono più cambiare."
+    "keyLocksFrozen": "I blocchi delle chiavi non si possono più cambiare.",
+    "valuePlain": "Copia normale. Il byte meno significativo è il primo: {bytes} si legge {number}. È scritta due volte, all'inizio e dopo la copia invertita.",
+    "valueInverted": "Copia invertita: ogni bit è l'opposto. {plain} diventa {bytes}. Serve a scoprire gli errori di scrittura.",
+    "addressPlain": "Copia normale dell'indirizzo, nei byte 12 e 14.",
+    "addressInverted": "Copia invertita dell'indirizzo, nei byte 13 e 15: {plain} diventa {byte}.",
+    "accessByte6": "Byte 6 ({byte}): {high} = C2 invertito, {low} = C1 invertito",
+    "accessByte7": "Byte 7 ({byte}): {high} = C1 normale, {low} = C3 invertito",
+    "accessByte8": "Byte 8 ({byte}): {high} = C3 normale, {low} = C2 normale",
+    "accessCopiesOk": "Le copie normali e invertite coincidono.",
+    "accessCopiesBad": "Le copie normali e invertite non coincidono."
   },
   "guide": {
     "open": "Che cos'è?",
@@ -474,5 +490,22 @@
       "title": "Biglietto da visita",
       "text": "Un contatto e un saluto in tre lingue."
     }
+  },
+  "type": {
+    "manufacturer": "Produttore",
+    "trailer": "Trailer",
+    "value": "Valore {value}",
+    "mad": "MAD",
+    "ndef": "NDEF",
+    "text": "Testo",
+    "data": "Dati",
+    "empty": "Vuoto",
+    "unread": "Non letto",
+    "madHint": "Contiene la directory delle applicazioni.",
+    "ndefHint": "Fa parte dei dati NDEF, decodificati nella pagina Contenuto.",
+    "textHint": "Tutti i byte usati sono caratteri leggibili.",
+    "dataHint": "Non è un blocco valore né testo semplice: il significato dipende dall'applicazione.",
+    "emptyHint": "Tutti i byte sono 00.",
+    "unreadHint": "Nessun byte è stato letto."
   }
 }

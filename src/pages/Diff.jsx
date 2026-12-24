@@ -25,16 +25,16 @@ export default function Diff() {
 
     return (
         <div className="flex h-full flex-col">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-5 py-2 whitespace-nowrap">
-                <span>{!comparing ? t('diff.hint') : count ? t('diff.count', { count }) : t('diff.same')}</span>
-                <label className="ml-auto flex items-center gap-2">
+            <div className="@container flex h-12 shrink-0 items-center gap-x-4 border-b border-line px-5 whitespace-nowrap">
+                <span className="min-w-0 flex-1 truncate">{!comparing ? t('diff.hint') : count ? t('diff.count', { count }) : t('diff.same')}</span>
+                <label className="flex items-center gap-2">
                     <input type="checkbox" checked={onlyDifferences} disabled={!comparing} onChange={(event) => setOnlyDifferences(event.target.checked)} />
                     {t('diff.only')}
                 </label>
                 <InfoButton topic="comparing" />
-                <button className={`button flex items-center gap-1.5 ${finding ? 'active' : ''}`} aria-pressed={finding} onClick={() => setFinding(!finding)}><Icon name="target" className="h-4 w-4" />{t('finder.open')}</button>
-                <button className="button flex items-center gap-1" disabled={dumps.length >= MAX_DIFF} onClick={() => pickFiles(true)}>
-                    <Icon name="plus" className="h-4 w-4" />{t('diff.add')}
+                <button className={`button flex items-center gap-1.5 ${finding ? 'active' : ''}`} aria-label={t('finder.open')} title={t('finder.open')} aria-pressed={finding} onClick={() => setFinding(!finding)}><Icon name="target" className="h-4 w-4" /><span className="hidden @3xl:inline">{t('finder.open')}</span></button>
+                <button className="button flex items-center gap-1" aria-label={t('diff.add')} title={t('diff.add')} disabled={dumps.length >= MAX_DIFF} onClick={() => pickFiles(true)}>
+                    <Icon name="plus" className="h-4 w-4" /><span className="hidden @3xl:inline">{t('diff.add')}</span>
                 </button>
             </div>
             <div className="flex min-h-0 flex-1">

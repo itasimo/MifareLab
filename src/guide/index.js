@@ -78,5 +78,29 @@ export function placeOfUnit(dump, unit) {
     return { kind: 'application', topic: 'mad', aid: entry.aid };
 }
 
+/**
+ * Short name for what a block or page holds. For data blocks it is a guess based on their bytes.
+ * @returns {{key: string, vars?: Object}} Text key
+ */
+export function typeOfUnit(dump, unit) {
+    const { bytes, known, family } = dump;
+    const topic = topicOfUnit(dump, unit);
+    if (topic === 'manufacturer' || topic === 'trailer') return { key: `type.${topic}` };
+    if (topic === 'valueBlock') return { key: 'type.value', vars: { value: getValue(dump, unit).value } };
+    if (topic !== 'dataBlock' && topic !== 'userPage') return { key: `field.${unit === 2 ? 'lock' : getFields(dump, unit)[0].kind}` };
+    const size = family === 'classic' ? 16 : 4;
+    const [start, end] = [unit * size, (unit + 1) * size];
+    if (!known.subarray(start, end).some(Boolean)) return { key: 'type.unread' };
+    const place = placeOfUnit(dump, unit)?.kind;
+    if (place === 'mad') return { key: 'type.mad' };
+    const data = bytes.subarray(start, end);
+    if (isKnown(known, start, end) && data.every((byte) => byte === 0)) return { key: 'type.empty' };
+    if (place === 'ndef') return { key: 'type.ndef' };
+    // Text padded with zeros. A page is too short to tell.
+    const used = data.filter(Boolean);
+    const isText = family === 'classic' && isKnown(known, start, end) && used.length >= 4 && used.every((byte) => byte >= 0x20 && byte < 0x7f);
+    return { key: isText ? 'type.text' : 'type.data' };
+}
+
 /** Block or page whose question mark was clicked, or null. */
 export const unitOfInfo = (event) => (event.target.dataset?.info === undefined ? null : Number(event.target.dataset.info));

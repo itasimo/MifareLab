@@ -41,7 +41,7 @@ export default function Access() {
     const stored = main?.family === 'classic' ? getAccess(main, Math.min(sector, main.card.sectors - 1)) : null;
 
     return (
-        <div className="h-full overflow-auto p-5">
+        <div className="h-full overflow-auto p-5 [scrollbar-gutter:stable]">
             <div className="mx-auto flex max-w-4xl flex-col gap-6">
                 <div className="flex flex-wrap items-end gap-6">
                     <label className="flex flex-col gap-1">
@@ -60,8 +60,11 @@ export default function Access() {
                         </div>
                     )}
                 </div>
-                {invalid && <p className="text-danger">{t('access.bytesInvalid')}</p>}
-                <div><AccessNotes groups={groups} manufacturer={main?.family === 'classic' && sector === 0} /></div>
+                {/* Room for every note, so the tables stay still when a choice adds or removes one. */}
+                <div className="-mt-2 min-h-36 [--notes:100%]">
+                    {invalid && <p className="text-danger">{t('access.bytesInvalid')}</p>}
+                    <AccessNotes groups={groups} manufacturer={main?.family === 'classic' && sector === 0} />
+                </div>
 
                 <Conditions title={t('access.data')} topic="access" hint={t('access.large')} operations={DATA_OPERATIONS.map((id) => [id, t(`access.${id}`)])}
                     rules={(condition) => permissions(groups.with(0, condition), 0)}

@@ -3,7 +3,6 @@ import { fieldLabel } from '../core/details';
 import { getSummary } from '../core/dump';
 import { FORMATS } from '../core/formats';
 import { useApp } from '../state/useApp';
-import { chaptersOf } from '../tutorial';
 import Icon from './Icon';
 import InfoButton from './InfoButton';
 
@@ -11,7 +10,7 @@ const format = (bytes) => (bytes ? Array.from(bytes, toHex).join(' ') : '--');
 
 /** Card type and identifiers of the open file. */
 export default function SummaryBar({ dump }) {
-    const { t, tutorial, startTutorial } = useApp();
+    const { t } = useApp();
     const { uid, atqa, sak, bccValid, unknownBytes } = getSummary(dump);
     const items = [
         [t('summary.card'), dump.card.name, dump.family === 'classic' ? 'classic' : dump.card.ntag ? 'ntag' : 'ultralight'],
@@ -29,7 +28,6 @@ export default function SummaryBar({ dump }) {
             ))}
             {bccValid === false && <dd className="flex items-center gap-1 text-danger"><Icon name="warning" className="h-4 w-4" />{t('summary.bccBad')}<InfoButton topic="bcc" /></dd>}
             {unknownBytes > 0 && <dd className="text-muted">{t('summary.unknown', { count: unknownBytes })}</dd>}
-            {!tutorial && <dd className="ml-auto"><button className="button flex items-center gap-1.5" onClick={() => startTutorial(chaptersOf(dump))}><Icon name="lesson" className="h-5 w-5 text-accent" />{t('tutorial.explain')}</button></dd>}
         </dl>
     );
 }

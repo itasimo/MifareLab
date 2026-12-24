@@ -19,11 +19,32 @@ function describeClassic(dump, block, kind, start) {
     const { bytes, known } = dump;
     if (block === 0) return isKnown(known, 0, 16) ? describeManufacturer(dump, kind) : [];
     const value = getValue(dump, block);
-    if (value) return [['value', value]];
+    if (value) return [['value', value], ...describeCopy(bytes, kind, start)];
     if (!isTrailer(block)) return [];
+    if (kind === 'access') return isKnown(known, start + 6, start + 9) ? describeAccess(bytes.subarray(start + 6, start + 9)) : [];
     if (kind === 'userByte') return known[start + 9] ? describeUserByte(dump, block, bytes[start + 9]) : [];
     const at = { keyA: start, keyB: start + 10 }[kind];
     return at !== undefined && isKnown(known, at, at + 6) && bytes.subarray(at, at + 6).every((byte) => byte === 0) ? [['keyMasked']] : [];
+}
+
+/** Which copy of the value or address this is (MF1S50YYX_V1, 8.6.2.1). */
+function describeCopy(bytes, kind, start) {
+    const plain = bytes.subarray(start, start + 4);
+    if (kind === 'value') return [['valuePlain', { bytes: hexList(plain), number: hexList([...plain].reverse()).replaceAll(' ', '') }]];
+    if (kind === 'valueInverted') return [['valueInverted', { bytes: hexList(bytes.subarray(start + 4, start + 8)), plain: hexList(plain) }]];
+    if (kind === 'address') return [['addressPlain']];
+    return [['addressInverted', { byte: toHex(bytes[start + 13]), plain: toHex(bytes[start + 12]) }]];
+}
+
+/** Each half of the access bytes holds one of C1, C2 and C3 for the four groups of blocks (MF1S50YYX_V1, figure 10). */
+function describeAccess([b6, b7, b8]) {
+    const half = (byte, high) => (high ? byte >> 4 : byte & 15).toString(16).toUpperCase();
+    return [
+        ['accessByte6', { byte: toHex(b6), high: half(b6, true), low: half(b6) }],
+        ['accessByte7', { byte: toHex(b7), high: half(b7, true), low: half(b7) }],
+        ['accessByte8', { byte: toHex(b8), high: half(b8, true), low: half(b8) }],
+        [((b6 ^ b7 >> 4) & 15) === 15 && ((b6 >> 4 ^ b8) & 15) === 15 && ((b7 ^ b8 >> 4) & 15) === 15 ? 'accessCopiesOk' : 'accessCopiesBad'],
+    ];
 }
 
 function describeManufacturer(dump, kind) {

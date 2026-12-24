@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLASSIC_CARDS, ULTRALIGHT_CARDS } from '../src/core/cards';
+import { describeField } from '../src/core/details';
 import { getAccess, getSections, getSummary } from '../src/core/dump';
 import { findChanges } from '../src/core/finder';
 import { FORMATS, parseDump } from '../src/core/formats';
@@ -7,6 +8,7 @@ import { decodeCardHolder, decodeMad } from '../src/core/mad';
 import { decodeNdef } from '../src/core/ndef';
 import { decodeLocks } from '../src/core/ultralight';
 import { DEMOS, demoFiles } from '../src/demo';
+import { typeOfUnit } from '../src/guide';
 import { createTranslator } from '../src/lang';
 
 const open = (id) => demoFiles(DEMOS.find((demo) => demo.id === id)).map(({ name, bytes }) => parseDump(name, bytes));
@@ -52,4 +54,27 @@ it('shows what the descriptions promise', () => {
     expect(open('rides')[0].meta.counters.map(({ value }) => value)).toEqual([12, 3, 0]);
     expect(decodeLocks(open('ticket')[0], 2)).toEqual({ readOnly: [[4, 4]], frozen: [[4, 9]] });
     expect(decodeLocks(open('event')[0], 36).readOnly).toEqual([[16, 17]]);
+});
+
+it('names the type of each block', () => {
+    const types = (id, ...units) => units.map((unit) => typeOfUnit(open(id)[0], unit).key.replace('type.', ''));
+    expect(types('transit', 0, 1, 3, 4, 5, 8, 9)).toEqual(['manufacturer', 'empty', 'trailer', 'text', 'value', 'data', 'text']);
+    expect(typeOfUnit(open('transit')[0], 5).vars).toEqual({ value: 1250 });
+    expect(types('link', 1, 2, 4, 12)).toEqual(['mad', 'mad', 'ndef', 'empty']);
+    expect(types('badge', 7, 12)).toEqual(['trailer', 'unread']);
+    expect(types('poster', 0, 2, 3, 4, 100)).toEqual(['field.uid', 'field.lock', 'field.cc', 'ndef', 'empty']);
+});
+
+it('explains normal and inverted copies', () => {
+    const [card] = open('transit'); // Block 5 is E2040000 1DFBFFFF E2040000 05FA05FA, block 7 has access bytes 18 77 8E
+    expect(describeField(card, 5, 'value')).toEqual([['value', { value: 1250, address: 5 }], ['valuePlain', { bytes: 'E2 04 00 00', number: '000004E2' }]]);
+    expect(describeField(card, 5, 'valueInverted')[1]).toEqual(['valueInverted', { bytes: '1D FB FF FF', plain: 'E2 04 00 00' }]);
+    expect(describeField(card, 5, 'addressInverted')[1]).toEqual(['addressInverted', { byte: 'FA', plain: '05' }]);
+    expect(describeField(card, 7, 'access')).toEqual([
+        ['accessByte6', { byte: '18', high: '1', low: '8' }], ['accessByte7', { byte: '77', high: '7', low: '7' }],
+        ['accessByte8', { byte: '8E', high: '8', low: 'E' }], ['accessCopiesOk'],
+    ]);
+    const bytes = card.bytes.slice();
+    bytes[7 * 16 + 6] ^= 0x10;
+    expect(describeField({ ...card, bytes }, 7, 'access')[3]).toEqual(['accessCopiesBad']);
 });

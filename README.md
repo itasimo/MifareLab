@@ -10,7 +10,7 @@ It works on files only: it does not read cards or recover keys.
 - **Examples**: 15 ready-made examples with invented data, covering every file format and every card
 - **Tutorial**: the first time you open a file format or a card type, a lesson explains it step by step on your own file
 - **View**: hex and ASCII, sector by sector. Click a byte to edit it: check bytes, value block copies, inverted access bits and the directory checksum are updated for you
-- **Analyze**: colored fields that explain themselves, decoded value blocks, and what each key can do with every block. You can name byte ranges with markers, which are saved per card
+- **Analyze**: colored fields that explain themselves, decoded value blocks, and what each key can do with every block. You can name byte ranges with colored markers, also one inside another, which are saved per card
 - **Content**: lock and configuration bits, NDEF data (links, text, Wi-Fi), the MIFARE Application Directory, and a key list for Proxmark3 or MIFARE Classic Tool
 - **Diff**: compare up to 4 dumps side by side, with equal values in the same color, and find balances, counters, dates and checksums
 - **Access bits**: choose what each key may do and get the bytes, or the other way round

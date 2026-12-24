@@ -85,13 +85,13 @@ export default function View({ dump }) {
 
     return (
         <div className="flex h-full flex-col">
-            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-5 py-1.5">
-                <span className="text-muted">{edits ? t('edit.count', { count: edits }) : t('edit.hint')}</span>
-                <label className="ml-auto flex items-center gap-2" title={t('edit.fixHint')}>
+            <div className="@container flex h-12 shrink-0 items-center gap-x-4 border-b border-line px-5">
+                <span className="min-w-0 flex-1 truncate text-muted">{edits ? t('edit.count', { count: edits }) : t('edit.hint')}</span>
+                <label className="flex shrink-0 items-center gap-2 whitespace-nowrap" title={t('edit.fixHint')}>
                     <input type="checkbox" checked={fix} onChange={(event) => setFix(event.target.checked)} />{t('edit.fix')}
                 </label>
                 <InfoButton topic="editing" />
-                <button className="button flex items-center gap-1.5" disabled={!dump.previous} onClick={() => { setDigit(''); undoEdit(dump); }}><Icon name="undo" className="h-4 w-4" />{t('edit.undo')}</button>
+                <button className="button flex items-center gap-1.5" aria-label={t('edit.undo')} title={t('edit.undo')} disabled={!dump.previous} onClick={() => { setDigit(''); undoEdit(dump); }}><Icon name="undo" className="h-4 w-4" /><span className="hidden @md:inline">{t('edit.undo')}</span></button>
             </div>
             <div
                 ref={grid}
@@ -104,7 +104,12 @@ export default function View({ dump }) {
                 onClick={(event) => {
                     const info = unitOfInfo(event);
                     if (info !== null) showGuide({ unit: info });
-                    else if (event.target.dataset.byte) move(Number(event.target.dataset.byte));
+                    else if (event.target.dataset.byte && Number(event.target.dataset.byte) !== cursor) move(Number(event.target.dataset.byte));
+                    else if (!event.target.closest('button')) {
+                        // The same byte again, or an empty place
+                        setCursor(null);
+                        setDigit('');
+                    }
                 }}
             >
                 <Sections dump={dump}>

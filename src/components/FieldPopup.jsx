@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { isPermanent, keyBUsable, permissions } from '../core/classic';
 import { useApp } from '../state/useApp';
 
@@ -5,19 +6,28 @@ const OPERATIONS = ['read', 'write', 'increment', 'decrement'];
 /** Trailer fields with the rules for reading and writing them. Key A can never be read. */
 const TRAILER_FIELDS = [['keyA', null, 'keyAWrite'], ['access', 'accessRead', 'accessWrite'], ['keyB', 'keyBRead', 'keyBWrite']];
 const MARGIN = 6;
-const MAX_WIDTH = 640;
-/** Room needed below the field; without it, the popup opens above. */
-const MAX_HEIGHT = 400;
 
 /**
  * Details shown next to the field under the pointer.
  * @param {{top: number, bottom: number, left: number}} props.anchor Position of the field in the window
  */
 export default function FieldPopup({ anchor, children }) {
-    const below = anchor.bottom + MAX_HEIGHT < window.innerHeight;
-    const vertical = below ? { top: anchor.bottom + MARGIN } : { bottom: window.innerHeight - anchor.top + MARGIN };
+    const root = useRef(null);
+    // Below the field, or above it, or beside it when neither has room: never over the field, always inside the window.
+    useLayoutEffect(() => {
+        const { offsetWidth: width, offsetHeight: height, style } = root.current;
+        const [below, above, right] = [anchor.bottom + MARGIN, anchor.top - MARGIN - height, anchor.right + MARGIN];
+        const [maxTop, maxLeft] = [window.innerHeight - height, window.innerWidth - width];
+        let [top, left] = [below <= maxTop ? below : above, anchor.left];
+        if (top < 0) {
+            top = anchor.top;
+            left = right <= maxLeft ? right : anchor.left - MARGIN - width;
+        }
+        style.top = `${Math.max(0, Math.min(top, maxTop))}px`;
+        style.left = `${Math.max(0, Math.min(left, maxLeft))}px`;
+    });
     return (
-        <div role="tooltip" className="pointer-events-none fixed z-10 w-max rounded-lg border border-line bg-surface p-3 shadow-lg" style={{ left: Math.min(anchor.left, window.innerWidth - MAX_WIDTH), ...vertical }}>
+        <div ref={root} role="tooltip" className="pointer-events-none fixed top-0 left-0 z-10 w-max rounded-lg border border-line bg-surface p-3 shadow-lg">
             {children}
         </div>
     );
@@ -65,11 +75,22 @@ export function AccessTable({ groups, first, count, keys, compact }) {
     );
 }
 
+/** What each key can do with one group of data blocks. */
+export function BlockRules({ groups, group }) {
+    const { t } = useApp();
+    const rules = permissions(groups, group);
+    return (
+        <dl className="mt-2 flex w-fit gap-x-4">
+            {OPERATIONS.map((operation) => <div key={operation}><dt className="text-muted">{t(`access.${operation === 'decrement' ? 'decrementOnly' : operation}`)}</dt><dd><KeyBadges allowed={rules[operation]} keys="AB" /></dd></div>)}
+        </dl>
+    );
+}
+
 /** Consequences of the access bits that the table does not show. */
 export function AccessNotes({ groups, manufacturer = false }) {
     const { t } = useApp();
     const notes = [!keyBUsable(groups) && 'keyBReadable', isPermanent(groups) && 'permanent', manufacturer && 'manufacturer'].filter(Boolean);
-    return notes.map((note) => <p key={note} className="mt-2 max-w-96 text-sm text-muted">{t(`access.${note}`)}</p>);
+    return notes.map((note) => <p key={note} className="mt-2 max-w-(--notes,24rem) text-sm text-muted">{t(`access.${note}`)}</p>);
 }
 
 /** Lines from describeField, translated. */

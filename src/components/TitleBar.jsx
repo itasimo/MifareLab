@@ -2,16 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { FORMATS } from '../core/formats';
 import { isDesktop, windowControls } from '../platform';
 import { useApp } from '../state/useApp';
+import { chaptersOf } from '../tutorial';
 import Icon from './Icon';
 
 /** Replaces the system title bar: file actions and window buttons. Empty areas drag the window. */
 export default function TitleBar({ onOpenFile }) {
-    const { t, dumps: [main] } = useApp();
+    const { t, dumps: [main], tutorial, startTutorial } = useApp();
     return (
         <header data-tauri-drag-region className="flex shrink-0 items-center gap-1 bg-surface p-1 select-none">
             <span className="pointer-events-none flex w-26 items-center gap-1.5 px-1.5 font-bold"><Icon name="waves" className="h-5 w-5 text-accent" />MifareLab</span>
             <button className="button flex items-center gap-1.5" onClick={onOpenFile}><Icon name="folder" />{t('menu.import')}</button>
             {main && <ExportMenu dump={main} />}
+            {main && <button className="button flex items-center gap-1.5" disabled={Boolean(tutorial)} onClick={() => startTutorial(chaptersOf(main))}><Icon name="lesson" />{t('tutorial.explain')}</button>}
             {isDesktop && (
                 <div className="ml-auto flex">
                     {Object.entries(windowControls).map(([name, run]) => (

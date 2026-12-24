@@ -39,7 +39,7 @@ function Choice({ label, name, value, options, onChange }) {
             <legend className="float-left">{label}</legend>
             <div className="flex gap-1 rounded-lg bg-surface p-1">
                 {options.map(([id, text, icon]) => (
-                    <label key={id} className="button flex cursor-pointer items-center gap-1.5 has-checked:bg-raised has-checked:font-bold has-focus-visible:outline-2">
+                    <label key={id} className="button relative flex cursor-pointer items-center gap-1.5 has-checked:bg-raised has-checked:font-bold has-focus-visible:outline-2">
                         <input type="radio" className="sr-only" name={name} checked={value === id} onChange={() => onChange(id)} />
                         {icon && <Icon name={icon} className="h-4 w-4" />}{text}
                     </label>

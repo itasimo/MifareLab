@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MARKER_COLORS, isColor } from '../core/markers';
 import { readJson, writeJson } from './storage';
 
 /**
@@ -9,7 +10,8 @@ export function useMarkers(cardKey) {
     const storageKey = `markers:${cardKey}`;
     const [markers, setMarkers] = useState(() => {
         const saved = readJson(storageKey, []);
-        return Array.isArray(saved) ? saved : [];
+        // Markers saved by older versions have no color.
+        return Array.isArray(saved) ? saved.map((marker) => ({ ...marker, color: isColor(marker.color) ? marker.color : MARKER_COLORS[0] })) : [];
     });
     const save = (next) => {
         writeJson(storageKey, next);
@@ -18,6 +20,7 @@ export function useMarkers(cardKey) {
     return {
         markers,
         addMarker: (marker) => save([...markers, { ...marker, id: crypto.randomUUID() }].sort((a, b) => a.start - b.start)),
+        updateMarker: (id, change) => save(markers.map((marker) => (marker.id === id ? { ...marker, ...change } : marker))),
         removeMarker: (id) => save(markers.filter((marker) => marker.id !== id)),
     };
 }
