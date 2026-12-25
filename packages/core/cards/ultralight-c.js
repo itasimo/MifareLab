@@ -17,6 +17,8 @@ export default {
     ndef: { size: 0x12 },
     blank: { 40: [0x00, 0x00, 0x00, 0xbd], 42: [0x30] },
 
+    login: { from: [0, 0, 0xff], off: 0x30, read: [1, 0, 0x01, true] },
+
     /** MF0ICU2, 7.5.8. AUTH0 and AUTH1 are byte 0 of pages 42 and 43. */
     config({ page, first, at, lastPage, readAt }) {
         if (page !== first) return [[at(0) & 1 ? 'auth1Write' : 'auth1ReadWrite']];

@@ -4,7 +4,7 @@
     "analyze": "Analizza",
     "diff": "Confronta",
     "content": "Contenuto",
-    "access": "Bit di accesso",
+    "access": "Permessi",
     "guide": "Guida",
     "settings": "Impostazioni",
     "demos": "Esempi",
@@ -29,7 +29,7 @@
     "hint": {
       "project": "Tutti i dump di una carta, nel tempo",
       "audit": "Punti deboli della carta",
-      "access": "Calcola e leggi i bit di accesso",
+      "access": "Chi può leggere e scrivere sulla carta",
       "simulate": "Prova i comandi su una copia",
       "create": "Link, Wi-Fi o contatto su un tag",
       "scripts": "Le tue regole e automazioni"
@@ -95,6 +95,35 @@
     "chipId": "Chip_ID fisso"
   },
   "access": {
+    "who": "Chi può fare cosa",
+    "anyone": "tutti",
+    "afterLogin": "dopo il login",
+    "never": "mai",
+    "unread": "Non letto",
+    "invalidShort": "Permessi non validi",
+    "trailerShort": "chiavi e permessi",
+    "edit": "Modifica i permessi del settore {sector}",
+    "none": "L’app non conosce regole di accesso per questa carta.",
+    "noSystem": "Manca il blocco 255, che contiene i bit di blocco: non è in questo file.",
+    "fileOnly": "Le modifiche cambiano solo il file aperto e si possono annullare. La carta vera non viene toccata.",
+    "login": "Password",
+    "noPage": "nessuna pagina",
+    "lockPages": "Pagine in sola lettura",
+    "lockBlocks": "Blocchi in sola lettura",
+    "lockHint": "Tocca per bloccare o sbloccare nel file. Su una carta vera un blocco è per sempre.",
+    "frozen": "Su una carta vera questo bit non può più cambiare.",
+    "freeze": "Rendi definitiva la scelta",
+    "freezeHint": "Congela i bit qui sopra: su una carta vera le pagine ancora libere non si potranno più bloccare.",
+    "control": {
+      "authFrom": "Serve la password dalla pagina",
+      "authRead": "Serve anche per leggere",
+      "authLimit": "Tentativi sbagliati ammessi (0 = senza limite)",
+      "configLock": "Blocca questa configurazione"
+    },
+    "limit": {
+      "stOtp": "può solo perdere bit",
+      "stCounter": "può solo diminuire"
+    },
     "invalid": "Bit di accesso non validi: scriverli su una carta bloccherebbe questo settore",
     "keyBReadable": "La chiave B è leggibile, quindi vale solo come dato: anche se l'autenticazione riesce, la carta rifiuta ogni accesso alla memoria.",
     "block": "Blocco",
@@ -124,6 +153,9 @@
     "decrementOnly": "decremento"
   },
   "marker": {
+    "add": "Segnalibro",
+    "addText": "Tutto il testo",
+    "extend": "Per prendere più byte, tocca l’ultimo.",
     "title": "Segnalibri",
     "hint": "Trascina sui byte per selezionarli, poi dai un nome alla selezione per salvare un segnalibro per questa carta.",
     "name": "Nome del segnalibro",
@@ -502,6 +534,34 @@
     }
   },
   "ndef": {
+    "part": {
+      "lockPosition": "Posizione dei bit di blocco dinamici: pagina {page}, byte {byte}.",
+      "lockSize": "Numero di bit di blocco dinamici: {count}.",
+      "lockUnit": "Ogni bit blocca {count} byte. La posizione si conta a passi di {unit} byte.",
+      "memoryPosition": "Posizione della zona riservata: pagina {page}, byte {byte}.",
+      "memorySize": "Dimensione della zona riservata: {count} byte.",
+      "memoryUnit": "La posizione si conta a passi di {unit} byte.",
+      "message": "{code}: qui inizia il messaggio NDEF.",
+      "lockControl": "{code}: qui inizia la descrizione dei bit di blocco (Lock Control).",
+      "memoryControl": "{code}: qui inizia la descrizione delle zone di memoria riservate (Memory Control).",
+      "private": "{code}: qui inizia un elemento privato, che i lettori saltano.",
+      "unknownType": "{code}: tipo di elemento sconosciuto, che i lettori saltano.",
+      "blockLength": "Lunghezza di questo elemento: {count} byte.",
+      "blockContent": "Contenuto di questo elemento.",
+      "flags": "Primo byte del record: dice se è il primo o l’ultimo e di che genere è il suo tipo.",
+      "typeLength": "Lunghezza del tipo: {count} byte.",
+      "contentLength": "Lunghezza del contenuto: {count} byte.",
+      "idLength": "Lunghezza dell’ID: {count} byte.",
+      "type": "Tipo del record: {type}",
+      "id": "ID del record: {id}",
+      "prefix": "Inizio del link: {code} vale {prefix}",
+      "noPrefix": "Inizio del link: {code} vuol dire che è scritto per intero.",
+      "language": "Lingua del testo: {language}",
+      "content": "Contenuto del record.",
+      "end": "{code}: fine dei dati NDEF. I lettori non leggono quello che viene dopo.",
+      "endShort": "fine",
+      "after": "Dopo la fine dei dati NDEF: i lettori non lo leggono."
+    },
     "state": {
       "initialised": "Pronta per i dati NDEF, ma vuota.",
       "readWrite": "Si può leggere e scrivere.",
@@ -563,7 +623,33 @@
       "ascii": "Testo"
     }
   },
+  "part": {
+    "uidCopy": "Copia dell’UID: lega i dati a questa carta.",
+    "uidReversed": "Copia dell’UID scritta al contrario: lega i dati a questa carta.",
+    "uidShort": "copia dell’UID",
+    "holderHeader": "Titolare della carta: {name}. I prossimi {count} byte sono il testo.",
+    "holderText": "Titolare della carta: {name}.",
+    "crcOk": "Checksum della directory (CRC): corretto.",
+    "crcBad": "Checksum della directory (CRC): errato.",
+    "noPublisher": "Nessun settore di chi ha emesso la carta.",
+    "entry": "Settore {sector}: {name} (codice {aid}).",
+    "entryNdef": "Settore {sector}: dati NDEF (codice {aid}).",
+    "entryBeyond": "Settore {sector}: questa carta non ce l’ha."
+  },
   "detail": {
+    "keyFactory": "Chiave di fabbrica: la conoscono tutti.",
+    "keyMad": "Chiave pubblica per leggere la directory delle applicazioni (MAD).",
+    "keyNdef": "Chiave pubblica dei settori NDEF.",
+    "manufacturerData": "Scritti in fabbrica dal produttore del chip. Il loro significato non è pubblico.",
+    "loadModOther": "Sulle EV1 qui c’è la modulazione, che vale 20 o 00. Con un altro valore è solo un dato del produttore.",
+    "userByteFree": "Byte libero: ogni applicazione può usarlo come vuole.",
+    "madByteSecond": "Trailer della seconda parte della directory (MAD2).",
+    "uidRest": "Seconda parte dell’UID.",
+    "internal": "Byte interno: scritto e bloccato in fabbrica.",
+    "passwordFactory": "FF FF FF FF è la password di fabbrica.",
+    "passwordStored": "Una carta non la restituisce mai: questo valore l’ha messo chi ha creato il file.",
+    "reservedData": "Riservato per usi futuri.",
+    "stReserved": "Riservato da ST: non ha un significato pubblico.",
     "value": "Valore {value}, indirizzo {address}",
     "keyMasked": "Zeri: la carta non restituisce questa chiave, quindi quella vera non è in questo dump.",
     "uidNxp": "UID unico a 7 byte. Il primo byte, 04, indica NXP.",
@@ -1088,6 +1174,14 @@
       "title": "Configurazione modificabile",
       "text": "Le pagine di configurazione non sono bloccate: chi ha la password può cambiarle."
     },
+    "ndefLeftover": {
+      "title": "Contenuto vecchio ancora leggibile",
+      "text": "Dopo la fine del messaggio NDEF restano dati di uno precedente. I telefoni li saltano, ma chi legge la memoria li vede. Azzera le pagine prima di riscrivere il tag."
+    },
+    "notOriginal": {
+      "title": "Chip compatibile, non originale NXP",
+      "text": "Il chip si dichiara di un altro produttore o non ha la firma che NXP mette sui suoi. Di solito funziona lo stesso, ma non può dimostrare di essere autentico."
+    },
     "ndefWritable": {
       "title": "Tag riscrivibile da chiunque",
       "text": "Un estraneo può sostituire il contenuto, per esempio con un link dannoso. Blocca la scrittura quando il tag è pronto."
@@ -1143,6 +1237,7 @@
     "bytes": "Contenuto completo"
   },
   "history": {
+    "permissions": "Permessi",
     "title": "Cronologia",
     "original": "Originale",
     "note": "Nota",
@@ -1158,8 +1253,8 @@
   "hypo": {
     "label": "Cosa ricordi di questa carta",
     "placeholder": "ho pagato 1,50 € il 3/12/2026 alle 17:40",
-    "hint": "Scrivi importi, orari, date (giorno/mese/anno), numeri o \"testo tra virgolette\": l’app cerca i campi che possono contenerli. Con un dump di prima trova anche quanto è cambiato.",
-    "noFacts": "Non trovo importi, orari, date o numeri in questa frase.",
+    "hint": "Scrivi importi, orari, date (giorno/mese/anno), numeri, indirizzi web o \"testo tra virgolette\": l’app cerca i campi che possono contenerli. Con un dump di prima trova anche quanto è cambiato.",
+    "noFacts": "Scrivi almeno tre lettere, un numero o una data.",
     "nothing": "Nessun campo compatibile. Il dato può essere cifrato, codificato in altro modo o salvato solo sul server.",
     "count": "{count} ipotesi, dalla più solida. Restano ipotesi: verificale con un altro dump.",
     "countSingle": "{count} ipotesi, dalla più solida. Con un dump precedente della stessa carta sarebbero molto più sicure.",
@@ -1168,7 +1263,8 @@
       "time": "ora",
       "date": "data",
       "number": "numero",
-      "text": "testo"
+      "text": "testo",
+      "link": "link"
     },
     "strength": {
       "strong": "solida",
@@ -1176,6 +1272,7 @@
       "weak": "debole"
     },
     "why": {
+      "link": "è un link",
       "equal": "contiene questo valore",
       "delta": "è cambiato proprio di questa cifra",
       "date": "è questo giorno",
@@ -1358,6 +1455,10 @@
     }
   },
   "plugin": {
+    "suggestions": "Suggerimenti",
+    "symbols": "Simboli",
+    "chosen": "Script aperto",
+    "closeOutput": "Chiudi il risultato",
     "intro": "Piccoli programmi JavaScript che aggiungono campi, controlli e formati di file.",
     "fromExample": "Da un esempio",
     "new": "Nuovo",

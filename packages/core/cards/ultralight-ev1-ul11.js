@@ -1,4 +1,4 @@
-import { passwordAreas, passwordConfig } from './families/ultralight/config';
+import { passwordAreas, passwordConfig, passwordLogin } from './families/ultralight/config';
 
 /** MIFARE Ultralight EV1 with 48 bytes, MF0UL11. */
 export default {
@@ -10,6 +10,7 @@ export default {
     userEnd: 15,
     areas: passwordAreas(16),
     config: passwordConfig,
+    login: passwordLogin,
     counters: 3,
     version: [0x00, 0x04, 0x03, 0x01, 0x01, 0x00, 0x0b, 0x03],
     flipper: 'Mifare Ultralight 11',

@@ -25,7 +25,12 @@ export function parseDump(name, bytes) {
     if (bytes.length > MAX_FILE_SIZE) throw new DumpError('fileTooLarge');
     const text = decodeText(bytes);
     const format = (text !== null && TEXT_FORMATS.find((candidate) => candidate.detect(text))) || binary;
-    return { ...format.parse(text, bytes, name), name, format: format.id };
+    try {
+        return { ...format.parse(text, bytes, name), name, format: format.id };
+    } catch (error) {
+        // Text that no format knows, such as a list of keys: its size says nothing.
+        throw text !== null && format === binary && error.code === 'unsupportedSize' ? new DumpError('noData') : error;
+    }
 }
 
 /** @returns {Uint8Array} File content in the given format */

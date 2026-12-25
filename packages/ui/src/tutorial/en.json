@@ -18,7 +18,7 @@
     },
     "identity": {
       "title": "How the card introduces itself",
-      "text": "When you bring a card close, the reader asks who is there. The card answers with ATQA, then its ID, then SAK, which tells the type of card. You can see them in the bar at the top.\nThe ID is lit on the left, at the start of the memory. Here it is {count} bytes long. It can always be read, without keys.\nKeep in mind that the ID is like a license plate, not a passport. It tells cards apart, but does not prove that one is genuine."
+      "text": "When you bring a card close, the reader asks who is there. The card answers with ATQA, then its ID, then SAK, which tells the type of card. You can see them in the bar at the top.\nThe ID is lit among the bytes, at the start of the memory. Here it is {count} bytes long. It can always be read, without keys.\nKeep in mind that the ID is like a license plate, not a passport. It tells cards apart, but does not prove that one is genuine."
     },
     "binRaw": {
       "title": "Just bytes, nothing else",
@@ -34,11 +34,11 @@
     },
     "emlLines": {
       "title": "One line for each block",
-      "text": "It is a text file, so you can open it with Notepad. It contains only hexadecimal digits.\nEach line is a piece of memory: on this card {bytes} bytes, or {digits} digits, because each byte uses two. The first line is lit on the left.\nIt was made for the Proxmark3 emulator, hence the extension .eml."
+      "text": "It is a text file, so you can open it with Notepad. It contains only hexadecimal digits.\nEach line is a piece of memory: on this card {bytes} bytes, or {digits} digits, because each byte uses two. The first line is lit among the bytes.\nIt was made for the Proxmark3 emulator, hence the extension .eml."
     },
     "emlOrder": {
       "title": "The order of lines matters",
-      "text": "Lines have no numbers or headings: their position tells which block or page they are. Counting starts from 0, so line 1 is number 0 and line 4 is number 3, lit on the left.\nIf you delete a line, all the following ones move up by one and the file is no longer valid."
+      "text": "Lines have no numbers or headings: their position tells which block or page they are. Counting starts from 0, so line 1 is number 0 and line 4 is number 3, lit among the bytes.\nIf you delete a line, all the following ones move up by one and the file is no longer valid."
     },
     "emlLimits": {
       "title": "Strengths and limits",
@@ -46,7 +46,7 @@
     },
     "mctSectors": {
       "title": "Divided by sector",
-      "text": "This file comes from MIFARE Classic Tool, an Android app. It is text, and it follows the structure of the card.\nEach sector starts with a line saying +Sector: and its number. Below are its blocks, one per line, of 32 digits each, or 16 bytes.\nSector 0 is lit on the left. Thanks to the headings, sectors can even be missing: the file still makes sense."
+      "text": "This file comes from MIFARE Classic Tool, an Android app. It is text, and it follows the structure of the card.\nEach sector starts with a line saying +Sector: and its number. Below are its blocks, one per line, of 32 digits each, or 16 bytes.\nSector 0 is lit among the bytes. Thanks to the headings, sectors can even be missing: the file still makes sense."
     },
     "mctUnknown": {
       "title": "Dashes: bytes not read",
@@ -54,7 +54,7 @@
     },
     "mctLimits": {
       "title": "What it does not contain",
-      "text": "The file only has the blocks: there are no separate fields for UID, ATQA and SAK. MifareLab takes them from block 0, lit on the left. If sector 0 was not read, they stay unknown.\nIt only works for MIFARE Classic, not for Ultralight and NTAG."
+      "text": "The file only has the blocks: there are no separate fields for UID, ATQA and SAK. MifareLab takes them from block 0, lit among the bytes. If sector 0 was not read, they stay unknown.\nIt only works for MIFARE Classic, not for Ultralight and NTAG."
     },
     "flipperHeader": {
       "title": "A header that explains it all",
@@ -62,7 +62,7 @@
     },
     "flipperIdentity": {
       "title": "Identity, written separately",
-      "text": "Three lines report what the card answered to the reader: UID, ATQA and SAK.\nThe UID is also in the memory, lit on the left. Having it twice is useful: if the first block was not read, the identity is still in the file.\nOne detail: files older than version 3 write the two ATQA bytes in reverse. MifareLab takes this into account."
+      "text": "Three lines report what the card answered to the reader: UID, ATQA and SAK.\nThe UID is also in the memory, lit among the bytes. Having it twice is useful: if the first block was not read, the identity is still in the file.\nOne detail: files older than version 3 write the two ATQA bytes in reverse. MifareLab takes this into account."
     },
     "flipperBlocks": {
       "title": "The blocks, one by one",
@@ -82,7 +82,7 @@
     },
     "jsonCard": {
       "title": "The Card part",
-      "text": "Here is what the card answered to the reader. The UID is the same one you see lit on the left.\nATQA is written in the order it travels over the air, with the least significant byte first: 0400 in the file is 00 04 in the bar at the top. It is not a mistake.\nFor Ultralight and NTAG there are also the chip version, the NXP signature and the counters."
+      "text": "Here is what the card answered to the reader. The UID is the same one you see lit among the bytes.\nATQA is written in the order it travels over the air, with the least significant byte first: 0400 in the file is 00 04 in the bar at the top. It is not a mistake.\nFor Ultralight and NTAG there are also the chip version, the NXP signature and the counters."
     },
     "jsonBlocks": {
       "title": "The memory, numbered",
@@ -90,15 +90,15 @@
     },
     "jsonKeys": {
       "title": "The keys, repeated",
-      "text": "At the end, SectorKeys lists the two keys and the access rules of each sector. It is a handy copy: the same bytes are in the last block of each sector, like the one lit on the left.\nMifareLab reads the blocks and does not use this part. If you edit the file by hand and only change SectorKeys, you will see no difference here."
+      "text": "At the end, SectorKeys lists the two keys and the access rules of each sector. It is a handy copy: the same bytes are in the last block of each sector, like the one lit among the bytes.\nMifareLab reads the blocks and does not use this part. If you edit the file by hand and only change SectorKeys, you will see no difference here."
     },
     "classicMap": {
       "title": "The map: sectors and blocks",
-      "text": "Imagine a row of lockers, each with its own lock. The lockers are the sectors: this card has {sectors}.\nEach sector is divided into blocks of 16 bytes, and each row on the left is a block. Sector 0 is lit, with blocks 0 to 3.\nThe last block of each sector is the lock. This way a transport company and a canteen can use the same card, each with its own keys."
+      "text": "Imagine a row of lockers, each with its own lock. The lockers are the sectors: this card has {sectors}.\nEach sector is divided into blocks of 16 bytes, and each row of bytes is a block. Sector 0 is lit, with blocks 0 to 3.\nThe last block of each sector is the lock. This way a transport company and a canteen can use the same card, each with its own keys."
     },
     "manufacturer": {
       "title": "Block 0: the identity card",
-      "text": "The first block is written at the factory and then protected: on an original card it cannot be changed.\nIt starts with the ID, lit on the left. It can have 4 or 7 bytes. The 4-byte ones are called NUID: there are not enough of them for every card in the world, so they are reused.\nCompatible cards exist, called magic, whose block 0 can be rewritten. NXP does not make them. They are one more reason not to trust the ID alone."
+      "text": "The first block is written at the factory and then protected: on an original card it cannot be changed.\nIt starts with the ID, lit among the bytes. It can have 4 or 7 bytes. The 4-byte ones are called NUID: there are not enough of them for every card in the world, so they are reused.\nCompatible cards exist, called magic, whose block 0 can be rewritten. NXP does not make them. They are one more reason not to trust the ID alone."
     },
     "checks": {
       "title": "Check byte, SAK and ATQA",
@@ -134,7 +134,7 @@
     },
     "extraSectors": {
       "title": "Two extra sectors",
-      "text": "The memory of a 1K card has 16 sectors. Some dumps of EV1 cards have 18: the two extra ones, lit on the left, come after the normal memory.\nThey are not space for applications. If another program wants a 1024-byte file, these are the sectors to remove."
+      "text": "The memory of a 1K card has 16 sectors. Some dumps of EV1 cards have 18: the two extra ones, lit among the bytes, come after the normal memory.\nThey are not space for applications. If another program wants a 1024-byte file, these are the sectors to remove."
     },
     "loadMod": {
       "title": "How strongly it answers",
@@ -142,7 +142,7 @@
     },
     "bigSectors": {
       "title": "The large sectors of the 4K",
-      "text": "The 4K has 40 sectors. The first 32 are like those of a 1K, with 4 blocks each.\nThe last 8, from 32 to 39, are much larger: 16 blocks, that is 15 of data and the trailer. Sector 32 is lit on the left, from block 128 to 143.\nThey are handy for long data, because a single authentication gives access to 240 bytes."
+      "text": "The 4K has 40 sectors. The first 32 are like those of a 1K, with 4 blocks each.\nThe last 8, from 32 to 39, are much larger: 16 blocks, that is 15 of data and the trailer. Sector 32 is lit among the bytes, from block 128 to 143.\nThey are handy for long data, because a single authentication gives access to 240 bytes."
     },
     "bigAccess": {
       "title": "Rules for groups of 5",
@@ -150,7 +150,7 @@
     },
     "plusCards": {
       "title": "Twice a 1K",
-      "text": "A 2K card has 32 sectors of 4 blocks: the structure is that of a 1K, only longer. If there is a MAD directory, its second part is in sector 16, lit on the left.\nThis size is typical of MIFARE Plus, made to replace Classic cards with safer ones without changing every installation at once."
+      "text": "A 2K card has 32 sectors of 4 blocks: the structure is that of a 1K, only longer. If there is a MAD directory, its second part is in sector 16, lit among the bytes.\nThis size is typical of MIFARE Plus, made to replace Classic cards with safer ones without changing every installation at once."
     },
     "plusLevels": {
       "title": "Security levels",
@@ -158,7 +158,7 @@
     },
     "pages": {
       "title": "The map: 4-byte pages",
-      "text": "There are no sectors or blocks here. The memory is a notebook with tiny pages of 4 bytes: each row on the left is a page. This dump has {count}.\nThe first four pages, now lit, are special and the same on every card of this family: identity, locks and a page with its own rules. Data starts at page 4.\nUsually anyone can read everything, without keys."
+      "text": "There are no sectors or blocks here. The memory is a notebook with tiny pages of 4 bytes: each row of bytes is a page. This dump has {count}.\nThe first four pages, now lit, are special and the same on every card of this family: identity, locks and a page with its own rules. Data starts at page 4.\nUsually anyone can read everything, without keys."
     },
     "pagesUid": {
       "title": "The UID, split in two",
@@ -178,7 +178,7 @@
     },
     "dynamicLocks": {
       "title": "Locks for the rest of the memory",
-      "text": "The lock bits in page 2 only reach page 15. Larger cards have more of them after the data, lit on the left.\nThey work the same way, but each bit protects several pages at once. These cannot be undone either."
+      "text": "The lock bits in page 2 only reach page 15. Larger cards have more of them after the data, lit among the bytes.\nThey work the same way, but each bit protects several pages at once. These cannot be undone either."
     },
     "config": {
       "title": "The card's settings",
@@ -190,7 +190,7 @@
     },
     "threeCounters": {
       "title": "Three counters",
-      "text": "This card has three 24-bit counters that can only go up, to 16,777,215. They are perfect for counting rides, because nobody can turn them back.\nThey are not in a page: a dedicated command reads them. That is why you do not find them on the left, and you only see them if the file format saves them, like Flipper Zero and Proxmark3."
+      "text": "This card has three 24-bit counters that can only go up, to 16,777,215. They are perfect for counting rides, because nobody can turn them back.\nThey are not in a page: a dedicated command reads them. That is why you do not find them among the bytes, and you only see them if the file format saves them, like Flipper Zero and Proxmark3."
     },
     "authC": {
       "title": "3DES authentication",
@@ -218,11 +218,11 @@
     },
     "ndef": {
       "title": "The NDEF message",
-      "text": "NDEF is the common language of tags: a link, a text, a contact, a Wi-Fi network.\nThe message, lit on the left, comes in an envelope: 03 means an NDEF message starts, then comes its length, then the content, and FE marks the end. Inside are one or more records, each with its type: U for a link, T for a text, Sp for a smart poster.\nIn links the beginning is shortened to save space: a single byte, 04, stands for https://. Open Content to see it translated."
+      "text": "NDEF is the common language of tags: a link, a text, a contact, a Wi-Fi network.\nThe message, lit among the bytes, comes in an envelope: 03 means an NDEF message starts, then comes its length, then the content, and FE marks the end. Inside are one or more records, each with its type: U for a link, T for a text, Sp for a smart poster.\nIn links the beginning is shortened to save space: a single byte, 04, stands for https://. Open Content to see it translated."
     },
     "readCounter": {
       "title": "The read counter",
-      "text": "NTAG213, 215 and 216 can count how many times they are read. The counter has 24 bits, only goes up, and runs only if enabled in the settings.\nThe tag can also insert the count or the UID by itself in the text the phone reads, for example inside a link. This feature is called mirror.\nThe counter is not in a page, so you do not see it on the left."
+      "text": "NTAG213, 215 and 216 can count how many times they are read. The counter has 24 bits, only goes up, and runs only if enabled in the settings.\nThe tag can also insert the count or the UID by itself in the text the phone reads, for example inside a link. This feature is called mirror.\nThe counter is not in a page, so you do not see it among the bytes."
     },
     "finish": {
       "title": "Now it's your turn",
@@ -230,7 +230,7 @@
     },
     "srixMap": {
       "title": "The map: blocks of 4 bytes",
-      "text": "This is an ST chip, a different family from MIFARE. The memory has {count} blocks of 4 bytes, and each row on the left is a block.\nThe first seven, now lit, have special rules. Data starts at block 7. The last row is block 255, which holds the protections.\nThere are no keys: anyone can read everything."
+      "text": "This is an ST chip, a different family from MIFARE. The memory has {count} blocks of 4 bytes, and each row of bytes is a block.\nThe first seven, now lit, have special rules. Data starts at block 7. The last row is block 255, which holds the protections.\nThere are no keys: anyone can read everything."
     },
     "srixUid": {
       "title": "The UID is not in the memory",

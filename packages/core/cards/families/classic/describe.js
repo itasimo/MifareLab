@@ -3,6 +3,9 @@ import { decodeManufacturer, deriveNuid, isTrailer, realSak, sectorOfBlock } fro
 import { getSummary, getUid, getValue } from '../../../src/dump';
 import { NDEF_AID, decodeMad } from '../../../src/mad';
 
+/** Keys that everybody knows: at delivery, for the MAD (AN10787, 3.9) and for NDEF sectors (AN1304). Zeros stand for a key that was not read. */
+const PUBLIC_KEYS = { '000000000000': 'keyMasked', FFFFFFFFFFFF: 'keyFactory', A0A1A2A3A4A5: 'keyMad', D3F7D3F7D3F7: 'keyNdef' };
+
 /** Explains a field of a block, following the NXP data sheets. */
 export function describe(dump, block, kind) {
     const { bytes, known } = dump;
@@ -14,7 +17,8 @@ export function describe(dump, block, kind) {
     if (kind === 'access') return isKnown(known, start + 6, start + 9) ? describeAccess(bytes.subarray(start + 6, start + 9)) : [];
     if (kind === 'userByte') return known[start + 9] ? describeUserByte(dump, block, bytes[start + 9]) : [];
     const at = { keyA: start, keyB: start + 10 }[kind];
-    return at !== undefined && isKnown(known, at, at + 6) && bytes.subarray(at, at + 6).every((byte) => byte === 0) ? [['keyMasked']] : [];
+    const note = at !== undefined && isKnown(known, at, at + 6) && PUBLIC_KEYS[hexList(bytes.subarray(at, at + 6)).replaceAll(' ', '')];
+    return note ? [[note]] : [];
 }
 
 /** Which copy of the value or address this is (MF1S50YYX_V1, 8.6.2.1). */
@@ -62,9 +66,9 @@ function describeManufacturer(dump, kind) {
     }
     if (kind === 'loadMod' && card.ev1) {
         const mode = { 0x20: 'loadModStrong', 0x00: 'loadModNormal' }[bytes[11]];
-        return mode ? [[mode]] : [];
+        return [[mode ?? 'loadModOther']];
     }
-    return [];
+    return kind === 'manufacturer' ? [['manufacturerData']] : [];
 }
 
 /** Meaning of the first byte of a 4-byte ID (AN10927, table 1). */
@@ -84,5 +88,5 @@ function describeUserByte(dump, block, value) {
     if (mad?.sectors.some((entry) => entry.sector === sector && entry.aid === NDEF_AID)) {
         return [['ndefByte', { version: `${value >> 6}.${(value >> 4) & 3}` }], [(value & 3) === 3 ? 'ndefReadOnly' : 'ndefWritable']];
     }
-    return [];
+    return [[sector === 16 && mad?.version === 2 ? 'madByteSecond' : 'userByteFree']];
 }

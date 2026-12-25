@@ -34,6 +34,9 @@ function describePassword({ page, first, at, lastPage, readAt }, ntag) {
     return lines;
 }
 
+/** Where these chips keep the settings of the login, for `controls.js`: MF0ULx1 table 5, NTAG21x table 8. */
+export const passwordLogin = { from: [0, 3, 0xff], off: 0xff, read: [1, 0, 0x80], limit: [1, 0, 0x07], lock: [1, 0, 0x40] };
+
 /** Ultralight EV1. */
 export const passwordConfig = (place) => describePassword(place, false);
 /** NTAG213, 215 and 216. */

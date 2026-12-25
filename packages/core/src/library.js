@@ -28,7 +28,7 @@ const amiibo = {
 
 const bambu = {
     name: 'Bambu Lab filament', family: 'classic', source: 'https://github.com/Bambu-Research-Group/RFID-Tag-Guide',
-    match: [{ block: 1, offset: 8, hex: '4746' }, { block: 3, offset: 6, hex: '87878769' }, { block: 7, offset: 6, hex: '87878769' }],
+    match: [{ block: 1, offset: 8, hex: '4746' }, { block: 3, offset: 6, hex: '87878769' }],
     fields: [
         block(16, 8, 'variant_id', 'text'), block(24, 8, 'material_id', 'text'), block(32, 16, 'filament_type', 'text'), block(64, 16, 'filament_name', 'text'),
         block(80, 4, 'color_rgba', 'hex'), block(84, 2, 'spool_weight', 'u16le', { unit: 'g' }), block(88, 4, 'diameter', 'f32le', { unit: 'mm' }),

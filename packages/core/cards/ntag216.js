@@ -1,4 +1,4 @@
-import { ntagConfig, passwordAreas } from './families/ultralight/config';
+import { ntagConfig, passwordAreas, passwordLogin } from './families/ultralight/config';
 import { evenLocks } from './families/ultralight/locks';
 
 /** NTAG216, with 888 bytes for the user. */
@@ -12,6 +12,7 @@ export default {
     areas: passwordAreas(227),
     locks: evenLocks(226, 16, 32),
     config: ntagConfig,
+    login: passwordLogin,
     version: [0x00, 0x04, 0x04, 0x02, 0x01, 0x00, 0x13, 0x03],
     page3: 'cc',
     flipper: 'NTAG216',

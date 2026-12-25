@@ -21,16 +21,21 @@ export const EXAMPLES = {
 `,
     counter: `plugin({
     name: 'Text finder',
-    description: 'Names every block that starts with four letters',
+    description: 'Names every text of four letters or more',
 
     fields: (card) => {
         const found = [];
-        for (let block = 1; block * card.unit < card.bytes.length; block++) {
-            const text = card.text(block * card.unit, card.unit);
-            if (card.unit === 16 && /^[A-Za-z]{4}/.test(text)) {
-                console.log('block', block, text);
-                found.push({ block, length: 16, name: 'label_' + block, type: 'text' });
+        let start = 16; // The UID and the lock bytes come before
+        for (let at = start; at <= card.bytes.length; at++) {
+            const isText = card.known[at] && card.bytes[at] >= 32 && card.bytes[at] < 127;
+            // On MIFARE Classic a text ends with its block of 16 bytes. Tags have pages of 4, too short for that.
+            const isNewBlock = card.unit === 16 && at % 16 === 0;
+            if (isText && !isNewBlock) continue;
+            if (at - start >= 4) {
+                console.log('byte', start, card.text(start, at - start));
+                found.push({ start, end: at, name: 'text_' + start, type: 'text' });
             }
+            start = isText ? at : at + 1;
         }
         return found;
     },

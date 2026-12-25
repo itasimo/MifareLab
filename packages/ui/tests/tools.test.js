@@ -13,6 +13,7 @@ import { LIBRARY } from '@mifarelab/core/library';
 import { madCrc } from '@mifarelab/core/mad';
 import { decodeNdef } from '@mifarelab/core/ndef';
 import { TAGS, buildMessage, createTag, findProblem, findRoom, sizeOf, writeMessage } from '@mifarelab/core/ndefWrite';
+import { EXAMPLES } from '../src/scripts';
 import { cleanOpened, cleanReading, describeForPlugin, workerSource } from '@mifarelab/core/plugins';
 import { startCard, operationsOf, runCommand } from '@mifarelab/core/simulate';
 import { findTemplate } from '@mifarelab/core/templates';
@@ -319,7 +320,27 @@ describe('hypotheses', () => {
         expect(read('I topped up €20 on 2026-12-03')).toEqual(expect.arrayContaining([['amount', 2000, 1], ['date', day]]));
         expect(read('gestern 3 Fahrten')).toEqual(expect.arrayContaining([['date', day], ['number', 3]]));
         expect(read('il 3/12/2026 "Duomo"')).toEqual(expect.arrayContaining([['date', day], ['text', 'Duomo']]));
-        expect(read('niente')).toEqual([]);
+        expect(read('no')).toEqual([]);
+        expect(read('Duomo')).toEqual([['text', 'Duomo']]);
+        expect(read('il link')).toEqual([['link', 'link']]);
+        expect(read('link http://92.4.160.222, pagato 3.12.2026')).toEqual([['text', 'http://92.4.160.222'], ['date', day]]);
+        expect(read('www.example.com/a')).toEqual([['text', 'www.example.com/a']]);
+        expect(read('ho pagato 1.50 il 3.12.26')).toEqual(expect.arrayContaining([['amount', 150, -1], ['date', day]]));
+    });
+
+    it('finds links, named or not, also when the tag shortens their start', () => {
+        const tag = (text) => {
+            const bytes = new Uint8Array(180);
+            const uri = [text.startsWith('https://') ? 4 : 0, ...new TextEncoder().encode(text.replace('https://', ''))];
+            bytes.set([4, 1, 2, 0x8f, 3, 4, 5, 6, 4, 0x48, 0, 0, 0xe1, 0x10, 0x12, 0, 3, uri.length + 4, 0xd1, 1, uri.length, 0x55, ...uri, 0xfe]);
+            return createUltralight(bytes, new Uint8Array(180).fill(1));
+        };
+        for (const link of ['http://92.4.160.222', 'https://example.com']) {
+            const dump = tag(link);
+            const start = 23;
+            const end = start + link.replace('https://', '').length;
+            for (const sentence of [link, 'link', `"${link}"`]) expect(findHypotheses(dump, [], parseFacts(sentence, now))[0], sentence).toMatchObject({ start, end, type: 'text', strength: 'strong' });
+        }
     });
 
     it('finds the purse from what was paid, and the ride from its time', () => {
@@ -448,6 +469,20 @@ describe('scripts', () => {
         expect(cleanOpened(null)).toBeNull();
         expect(() => cleanOpened({ bytes: [1, 'x'] })).toThrow('pluginResult');
         expect(() => cleanOpened({ family: 'classic', hex: '00' })).toThrow('unsupportedSize');
+    });
+
+    it('has examples that work on cards of every kind', () => {
+        const find = (card) => {
+            const { fields, rejected } = cleanReading(card, run(EXAMPLES.counter, 'read', describeForPlugin(card)).result, 'x');
+            expect(rejected).toBe(0);
+            return fields.map((entry) => readField(card, entry).text);
+        };
+        expect(find(dump)).toContain('DEMO TRANSIT');
+        const tag = new Uint8Array(180);
+        tag.set(ascii('http://example.com'), 23);
+        tag.set(ascii('old'), 60);
+        expect(find(createUltralight(tag, new Uint8Array(180).fill(1)))).toEqual(['http://example.com']);
+        expect(run(EXAMPLES.transit, 'read', describeForPlugin(dump)).result).toMatchObject({ applies: true });
     });
 
     it('has no network and reports its errors', () => {

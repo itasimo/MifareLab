@@ -165,7 +165,7 @@ describe('formats', () => {
         ['an unknown size', new Uint8Array(1000), 'unsupportedSize'],
         ['broken JSON', encode('{"blocks":'), 'invalidJson'],
         ['JSON without blocks', encode('{"a":1}'), 'noData'],
-        ['odd hex', encode('ABC'), 'unsupportedSize'],
+        ['text that is no dump', encode('ABC'), 'noData'],
         ['an unsupported Flipper device', encode('Filetype: Flipper NFC device\nDevice type: ISO15693'), 'unsupportedDevice'],
         ['a huge block number', encode('{"FileType":"mfu","blocks":{"99999999":"00000000"}}'), 'invalidBlock'],
         ['a huge page count', encode('Filetype: Flipper NFC device\nPages total: 999999999\nPage 0: 00 00 00 00'), 'unsupportedSize'],

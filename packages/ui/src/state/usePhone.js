@@ -14,3 +14,6 @@ function mediaHook(text) {
 export const usePhone = mediaHook('(max-width: 639px)');
 /** Whether the page is as low as a phone on its side, `low` in css/index.css. */
 export const useLow = mediaHook('(max-height: 479px)');
+
+/** Whether fingers are the main way to point, so there may be no keyboard. */
+export const useTouch = mediaHook('(hover: none) and (pointer: coarse)');

@@ -21,6 +21,8 @@ export default {
     /** With Random ID the card answers zeros instead of its UID until a login (8.5.2). */
     hidesUid: ({ bytes }) => bytes.subarray(0, 9).every((byte) => byte === 0),
 
+    login: { from: [0, 3, 0x7f], off: 0x3c, read: [1, 0, 0x80], limit: [1, 2, 0xff, 0x03], lock: [1, 0, 0x40] },
+
     /** MF0AES(H)20 tables 7-15. */
     config({ page, first, at, lastPage, readAt }) {
         if (page === first) {

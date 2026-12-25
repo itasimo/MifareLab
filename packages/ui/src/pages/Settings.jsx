@@ -6,17 +6,18 @@ import { FORMATS } from '@mifarelab/core/formats';
 import { platform } from '../platform';
 import { SECTIONS, isOffered } from '../state/settings';
 import { useApp } from '../state/useApp';
-import { usePhone } from '../state/usePhone';
+import { useLow, usePhone } from '../state/usePhone';
 
 /** Settings apply immediately and are saved automatically. */
 export default function Settings() {
     const { t, startTour, saveSettings, pickFiles, resetSettings, updateSettings, stage } = useApp();
-    const phone = usePhone();
+    // A phone has a menu of its own.
+    const [phone, low] = [usePhone(), useLow()];
     const [query, setQuery] = useState('');
     const [resetting, setResetting] = useState(false);
     const words = stage ? '' : query.trim().toLowerCase();
     const matches = (section, { id }) => !words || [t(`settings.section.${section}`), t(`settings.${id}.name`), t(`settings.${id}.hint`)].some((text) => text.toLowerCase().includes(words));
-    const sections = SECTIONS.map(({ id, icon, items }) => ({ id, icon, items: items.filter((item) => isOffered(item) && (!phone || item.id !== 'layout') && matches(id, item)) })).filter(({ items }) => items.length);
+    const sections = SECTIONS.map(({ id, icon, items }) => ({ id, icon, items: items.filter((item) => isOffered(item) && (!(phone || low) || item.id !== 'layout') && matches(id, item)) })).filter(({ items }) => items.length);
     const go = (id) => document.getElementById(`settings-${id}`)?.scrollIntoView({ block: 'start' });
     return (
         <div className="@container flex h-full flex-col">

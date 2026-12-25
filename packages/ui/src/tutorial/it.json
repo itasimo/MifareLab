@@ -18,7 +18,7 @@
     },
     "identity": {
       "title": "Come la carta si presenta",
-      "text": "Quando avvicini una carta, il lettore chiede chi c'è. La carta risponde con ATQA, poi con il suo ID, poi con SAK, che indica il tipo di carta. Li vedi nella barra in alto.\nL'ID è acceso a sinistra, all'inizio della memoria. Qui è lungo {count} byte. Si legge sempre, senza chiavi.\nAttenzione: l'ID è come una targa, non come un documento. Distingue una carta dall'altra, ma non dimostra che sia autentica."
+      "text": "Quando avvicini una carta, il lettore chiede chi c'è. La carta risponde con ATQA, poi con il suo ID, poi con SAK, che indica il tipo di carta. Li vedi nella barra in alto.\nL'ID è acceso tra i byte, all'inizio della memoria. Qui è lungo {count} byte. Si legge sempre, senza chiavi.\nAttenzione: l'ID è come una targa, non come un documento. Distingue una carta dall'altra, ma non dimostra che sia autentica."
     },
     "binRaw": {
       "title": "Solo byte, nient'altro",
@@ -34,11 +34,11 @@
     },
     "emlLines": {
       "title": "Una riga per ogni blocco",
-      "text": "È un file di testo, quindi puoi aprirlo con il Blocco note. Contiene solo cifre esadecimali.\nOgni riga è un pezzo di memoria: su questa carta {bytes} byte, cioè {digits} cifre, perché ogni byte ne usa due. La prima riga è accesa a sinistra.\nNasce per l'emulatore del Proxmark3, da cui l'estensione .eml."
+      "text": "È un file di testo, quindi puoi aprirlo con il Blocco note. Contiene solo cifre esadecimali.\nOgni riga è un pezzo di memoria: su questa carta {bytes} byte, cioè {digits} cifre, perché ogni byte ne usa due. La prima riga è accesa tra i byte.\nNasce per l'emulatore del Proxmark3, da cui l'estensione .eml."
     },
     "emlOrder": {
       "title": "Conta l'ordine delle righe",
-      "text": "Le righe non hanno numeri né titoli: la loro posizione dice a quale blocco o pagina corrispondono. Si conta da 0, quindi la riga 1 è il numero 0 e la riga 4 è il numero 3, acceso a sinistra.\nSe cancelli una riga, tutte le successive si spostano di un posto e il file non è più valido."
+      "text": "Le righe non hanno numeri né titoli: la loro posizione dice a quale blocco o pagina corrispondono. Si conta da 0, quindi la riga 1 è il numero 0 e la riga 4 è il numero 3, acceso tra i byte.\nSe cancelli una riga, tutte le successive si spostano di un posto e il file non è più valido."
     },
     "emlLimits": {
       "title": "Pregi e limiti",
@@ -54,7 +54,7 @@
     },
     "mctLimits": {
       "title": "Che cosa non contiene",
-      "text": "Il file ha solo i blocchi: non ci sono campi separati per UID, ATQA e SAK. MifareLab li ricava dal blocco 0, acceso a sinistra. Se il settore 0 non è stato letto, restano sconosciuti.\nFunziona solo per le MIFARE Classic, non per Ultralight e NTAG."
+      "text": "Il file ha solo i blocchi: non ci sono campi separati per UID, ATQA e SAK. MifareLab li ricava dal blocco 0, acceso tra i byte. Se il settore 0 non è stato letto, restano sconosciuti.\nFunziona solo per le MIFARE Classic, non per Ultralight e NTAG."
     },
     "flipperHeader": {
       "title": "Un'intestazione che spiega tutto",
@@ -62,7 +62,7 @@
     },
     "flipperIdentity": {
       "title": "L'identità, scritta a parte",
-      "text": "Tre righe riportano ciò che la carta ha risposto al lettore: UID, ATQA e SAK.\nL'UID si trova anche nella memoria, acceso a sinistra. Averlo due volte è utile: se il primo blocco non è stato letto, l'identità è comunque nel file.\nUn particolare: i file più vecchi della versione 3 scrivono i due byte di ATQA al contrario. MifareLab ne tiene conto."
+      "text": "Tre righe riportano ciò che la carta ha risposto al lettore: UID, ATQA e SAK.\nL'UID si trova anche nella memoria, acceso tra i byte. Averlo due volte è utile: se il primo blocco non è stato letto, l'identità è comunque nel file.\nUn particolare: i file più vecchi della versione 3 scrivono i due byte di ATQA al contrario. MifareLab ne tiene conto."
     },
     "flipperBlocks": {
       "title": "I blocchi, uno per uno",
@@ -82,7 +82,7 @@
     },
     "jsonCard": {
       "title": "La parte Card",
-      "text": "Qui c'è ciò che la carta ha risposto al lettore. L'UID è lo stesso che vedi acceso a sinistra.\nATQA è scritto nell'ordine in cui viaggia via radio, con il byte meno importante per primo: 0400 nel file corrisponde a 00 04 nella barra in alto. Non è un errore.\nPer Ultralight e NTAG ci sono anche la versione del chip, la firma NXP e i contatori."
+      "text": "Qui c'è ciò che la carta ha risposto al lettore. L'UID è lo stesso che vedi acceso tra i byte.\nATQA è scritto nell'ordine in cui viaggia via radio, con il byte meno importante per primo: 0400 nel file corrisponde a 00 04 nella barra in alto. Non è un errore.\nPer Ultralight e NTAG ci sono anche la versione del chip, la firma NXP e i contatori."
     },
     "jsonBlocks": {
       "title": "La memoria, numerata",
@@ -90,15 +90,15 @@
     },
     "jsonKeys": {
       "title": "Le chiavi, ripetute",
-      "text": "Alla fine, SectorKeys elenca per ogni settore le due chiavi e le regole di accesso. È una copia comoda: gli stessi byte si trovano nell'ultimo blocco di ogni settore, come quello acceso a sinistra.\nMifareLab legge i blocchi e non usa questa parte. Se modifichi il file a mano e cambi solo SectorKeys, qui non vedrai differenze."
+      "text": "Alla fine, SectorKeys elenca per ogni settore le due chiavi e le regole di accesso. È una copia comoda: gli stessi byte si trovano nell'ultimo blocco di ogni settore, come quello acceso tra i byte.\nMifareLab legge i blocchi e non usa questa parte. Se modifichi il file a mano e cambi solo SectorKeys, qui non vedrai differenze."
     },
     "classicMap": {
       "title": "La mappa: settori e blocchi",
-      "text": "Immagina una fila di armadietti, ognuno con la sua serratura. Gli armadietti sono i settori: questa carta ne ha {sectors}.\nOgni settore è diviso in blocchi da 16 byte, e ogni riga a sinistra è un blocco. È acceso il settore 0, con i blocchi da 0 a 3.\nL'ultimo blocco di ogni settore è la serratura. Così un'azienda di trasporti e una mensa possono usare la stessa carta, ognuna con le proprie chiavi."
+      "text": "Immagina una fila di armadietti, ognuno con la sua serratura. Gli armadietti sono i settori: questa carta ne ha {sectors}.\nOgni settore è diviso in blocchi da 16 byte, e ogni riga di byte è un blocco. È acceso il settore 0, con i blocchi da 0 a 3.\nL'ultimo blocco di ogni settore è la serratura. Così un'azienda di trasporti e una mensa possono usare la stessa carta, ognuna con le proprie chiavi."
     },
     "manufacturer": {
       "title": "Blocco 0: la carta d'identità",
-      "text": "Il primo blocco è scritto in fabbrica e poi protetto: su una carta originale non si può cambiare.\nComincia con l'ID, acceso a sinistra. Può avere 4 o 7 byte. Quelli da 4 byte si chiamano NUID: non bastano per tutte le carte del mondo, quindi vengono riutilizzati.\nEsistono carte compatibili, dette magic, con il blocco 0 riscrivibile. NXP non le produce. Sono un altro motivo per non fidarsi del solo ID."
+      "text": "Il primo blocco è scritto in fabbrica e poi protetto: su una carta originale non si può cambiare.\nComincia con l'ID, acceso tra i byte. Può avere 4 o 7 byte. Quelli da 4 byte si chiamano NUID: non bastano per tutte le carte del mondo, quindi vengono riutilizzati.\nEsistono carte compatibili, dette magic, con il blocco 0 riscrivibile. NXP non le produce. Sono un altro motivo per non fidarsi del solo ID."
     },
     "checks": {
       "title": "Controllo, SAK e ATQA",
@@ -134,7 +134,7 @@
     },
     "extraSectors": {
       "title": "Due settori in più",
-      "text": "La memoria di una 1K è di 16 settori. Alcuni dump delle carte EV1 ne hanno 18: i due in più, accesi a sinistra, vengono dopo la memoria normale.\nNon sono spazio per le applicazioni. Se un altro programma vuole un file da 1024 byte, sono i settori da togliere."
+      "text": "La memoria di una 1K è di 16 settori. Alcuni dump delle carte EV1 ne hanno 18: i due in più, accesi tra i byte, vengono dopo la memoria normale.\nNon sono spazio per le applicazioni. Se un altro programma vuole un file da 1024 byte, sono i settori da togliere."
     },
     "loadMod": {
       "title": "Quanto forte risponde",
@@ -150,7 +150,7 @@
     },
     "plusCards": {
       "title": "Il doppio di una 1K",
-      "text": "Una carta da 2K ha 32 settori da 4 blocchi: la struttura è quella di una 1K, ma più lunga. Se c'è una directory MAD, la seconda parte sta nel settore 16, acceso a sinistra.\nQuesta misura è tipica delle MIFARE Plus, nate per sostituire le Classic con carte più sicure senza cambiare gli impianti tutti insieme."
+      "text": "Una carta da 2K ha 32 settori da 4 blocchi: la struttura è quella di una 1K, ma più lunga. Se c'è una directory MAD, la seconda parte sta nel settore 16, acceso tra i byte.\nQuesta misura è tipica delle MIFARE Plus, nate per sostituire le Classic con carte più sicure senza cambiare gli impianti tutti insieme."
     },
     "plusLevels": {
       "title": "I livelli di sicurezza",
@@ -158,7 +158,7 @@
     },
     "pages": {
       "title": "La mappa: pagine da 4 byte",
-      "text": "Qui non ci sono settori né blocchi. La memoria è un quaderno con pagine piccolissime, da 4 byte: ogni riga a sinistra è una pagina. In questo dump sono {count}.\nLe prime quattro pagine, accese, sono speciali e uguali su tutte le carte di questa famiglia: identità, blocchi e una pagina con regole particolari. Dalla pagina 4 iniziano i dati.\nDi solito chiunque può leggere tutto, senza chiavi."
+      "text": "Qui non ci sono settori né blocchi. La memoria è un quaderno con pagine piccolissime, da 4 byte: ogni riga di byte è una pagina. In questo dump sono {count}.\nLe prime quattro pagine, accese, sono speciali e uguali su tutte le carte di questa famiglia: identità, blocchi e una pagina con regole particolari. Dalla pagina 4 iniziano i dati.\nDi solito chiunque può leggere tutto, senza chiavi."
     },
     "pagesUid": {
       "title": "L'UID spezzato in due",
@@ -178,7 +178,7 @@
     },
     "dynamicLocks": {
       "title": "Blocchi per il resto della memoria",
-      "text": "I bit di blocco della pagina 2 arrivano solo alla pagina 15. Le carte più grandi ne hanno altri dopo i dati, accesi a sinistra.\nFunzionano allo stesso modo, ma ogni bit protegge più pagine insieme. Anche questi non si possono annullare."
+      "text": "I bit di blocco della pagina 2 arrivano solo alla pagina 15. Le carte più grandi ne hanno altri dopo i dati, accesi tra i byte.\nFunzionano allo stesso modo, ma ogni bit protegge più pagine insieme. Anche questi non si possono annullare."
     },
     "config": {
       "title": "Le impostazioni della carta",
@@ -190,7 +190,7 @@
     },
     "threeCounters": {
       "title": "Tre contatori",
-      "text": "Questa carta ha tre contatori da 24 bit, che possono solo salire, fino a 16.777.215. Sono perfetti per contare le corse, perché nessuno può riportarli indietro.\nNon stanno in una pagina: si leggono con un comando apposta. Per questo a sinistra non li trovi, e li vedi solo se il formato del file li salva, come Flipper Zero e Proxmark3."
+      "text": "Questa carta ha tre contatori da 24 bit, che possono solo salire, fino a 16.777.215. Sono perfetti per contare le corse, perché nessuno può riportarli indietro.\nNon stanno in una pagina: si leggono con un comando apposta. Per questo tra i byte non li trovi, e li vedi solo se il formato del file li salva, come Flipper Zero e Proxmark3."
     },
     "authC": {
       "title": "Autenticazione 3DES",
@@ -218,11 +218,11 @@
     },
     "ndef": {
       "title": "Il messaggio NDEF",
-      "text": "NDEF è la lingua comune delle etichette: un link, un testo, un contatto, una rete Wi-Fi.\nIl messaggio, acceso a sinistra, è imbustato: 03 vuol dire inizia un messaggio NDEF, poi c'è la sua lunghezza, poi il contenuto, e FE segna la fine. Dentro ci sono uno o più record, ognuno con il suo tipo: U per un link, T per un testo, Sp per uno smart poster.\nNei link l'inizio è abbreviato per risparmiare spazio: un solo byte, 04, sta per https://. Apri Contenuto per vederlo tradotto."
+      "text": "NDEF è la lingua comune delle etichette: un link, un testo, un contatto, una rete Wi-Fi.\nIl messaggio, acceso tra i byte, è imbustato: 03 vuol dire inizia un messaggio NDEF, poi c'è la sua lunghezza, poi il contenuto, e FE segna la fine. Dentro ci sono uno o più record, ognuno con il suo tipo: U per un link, T per un testo, Sp per uno smart poster.\nNei link l'inizio è abbreviato per risparmiare spazio: un solo byte, 04, sta per https://. Apri Contenuto per vederlo tradotto."
     },
     "readCounter": {
       "title": "Il contatore di letture",
-      "text": "NTAG213, 215 e 216 sanno contare quante volte vengono letti. Il contatore è da 24 bit, può solo salire e parte solo se è attivato nelle impostazioni.\nL'etichetta può anche inserire da sola il conteggio o l'UID nel testo che il telefono legge, per esempio dentro un link. Questa funzione si chiama mirror.\nIl contatore non è in una pagina, quindi a sinistra non lo vedi."
+      "text": "NTAG213, 215 e 216 sanno contare quante volte vengono letti. Il contatore è da 24 bit, può solo salire e parte solo se è attivato nelle impostazioni.\nL'etichetta può anche inserire da sola il conteggio o l'UID nel testo che il telefono legge, per esempio dentro un link. Questa funzione si chiama mirror.\nIl contatore non è in una pagina, quindi tra i byte non lo vedi."
     },
     "finish": {
       "title": "Ora tocca a te",
@@ -230,7 +230,7 @@
     },
     "srixMap": {
       "title": "La mappa: blocchi da 4 byte",
-      "text": "Questo è un chip ST, una famiglia diversa da MIFARE. La memoria ha {count} blocchi da 4 byte, e ogni riga a sinistra è un blocco.\nI primi sette, accesi, hanno regole particolari. I dati iniziano dal blocco 7. L'ultima riga è il blocco 255, che contiene le protezioni.\nNon ci sono chiavi: chiunque può leggere tutto."
+      "text": "Questo è un chip ST, una famiglia diversa da MIFARE. La memoria ha {count} blocchi da 4 byte, e ogni riga di byte è un blocco.\nI primi sette, accesi, hanno regole particolari. I dati iniziano dal blocco 7. L'ultima riga è il blocco 255, che contiene le protezioni.\nNon ci sono chiavi: chiunque può leggere tutto."
     },
     "srixUid": {
       "title": "L'UID non è nella memoria",

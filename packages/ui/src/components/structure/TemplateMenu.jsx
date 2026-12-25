@@ -36,9 +36,9 @@ export default function TemplateMenu({ dump, analysis }) {
     const rule = ({ match }) => (match.length ? t('template.auto') : t('template.manual'));
     return (
         <div ref={root} className="relative">
-            <button className={`button flex items-center gap-1.5 ${template ? 'active' : ''}`} aria-expanded={open} title={t('template.title')} onClick={() => setOpen(!open)}><Icon name="rows" className="h-4 w-4" /><span className="max-w-40 truncate">{template?.name ?? t('template.title')}</span></button>
+            <button className={`button flex items-center gap-1.5 ${template ? 'active' : ''}`} aria-expanded={open} aria-label={template?.name ?? t('template.title')} title={t('template.title')} onClick={() => setOpen(!open)}><Icon name="rows" className="h-4 w-4" /><span className="max-w-40 truncate max-phone:hidden">{template?.name ?? t('template.title')}</span></button>
             {open && (
-                <div data-tour="template" className="absolute top-full right-0 z-20 mt-1 flex w-88 flex-col gap-2 rounded-lg border border-line bg-surface p-3 whitespace-normal shadow-lg">
+                <div data-tour="template" className="absolute top-full right-0 z-20 mt-1 flex w-88 max-w-[calc(100vw-1rem)] flex-col gap-2 rounded-lg border border-line bg-surface p-3 whitespace-normal shadow-lg">
                     <p className="text-sm text-muted">{t('template.hint')}</p>
                     <ul className="flex max-h-52 flex-col overflow-auto">
                         <li><button className={`button w-full text-left ${template ? '' : 'active'}`} onClick={() => chooseTemplate('')}>{t('template.none')}</button></li>

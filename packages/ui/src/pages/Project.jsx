@@ -41,7 +41,7 @@ export default function Project({ onNavigate }) {
                 {!entries.length && <p className="max-w-3xl text-muted">{t('project.empty')}</p>}
                 {cards.map((group) => (
                     <section key={group[0].card} className="mb-8">
-                        <h2 className="mb-2 flex items-center gap-3 text-xl font-bold">{group[0].dump.card.name}<span className="font-normal text-muted">{hex(getUid(group[0].dump))}</span>
+                        <h2 className="mb-2 flex flex-wrap items-center gap-x-3 text-xl font-bold">{group[0].dump.card.name}<span className="font-normal text-muted">{hex(getUid(group[0].dump))}</span>
                             {group.length > 1 && <button className="button ml-auto text-base font-normal" onClick={() => open(group.slice(-4))}>{t('project.compareLast', { count: Math.min(4, group.length) })}</button>}
                         </h2>
                         <ul data-tour="entries" className="flex flex-col gap-1">

@@ -29,6 +29,7 @@ export function describe(dump, unit, kind) {
         const blocks = protectedBlocks(dump);
         return blocks ? [blocks.length ? ['stLocked', { blocks: formatRanges(blocks) }] : ['stLockedNone']] : [];
     }
+    if (kind === 'reserved') return [['stReserved']];
     if (kind === 'chipId') return [['stChipId', { value: toHex(bytes[unit * 4]) }]];
     return [];
 }

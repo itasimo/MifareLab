@@ -4,7 +4,7 @@
     "analyze": "Analyze",
     "diff": "Diff",
     "content": "Content",
-    "access": "Access bits",
+    "access": "Permissions",
     "guide": "Guide",
     "settings": "Settings",
     "demos": "Examples",
@@ -29,7 +29,7 @@
     "hint": {
       "project": "All the dumps of a card, over time",
       "audit": "Weak points of the card",
-      "access": "Work out and read access bits",
+      "access": "Who can read and write the card",
       "simulate": "Try commands on a copy",
       "create": "A link, Wi-Fi or contact on a tag",
       "scripts": "Your own rules and automations"
@@ -95,6 +95,35 @@
     "chipId": "Fixed Chip_ID"
   },
   "access": {
+    "who": "Who can do what",
+    "anyone": "anyone",
+    "afterLogin": "after login",
+    "never": "never",
+    "unread": "Not read",
+    "invalidShort": "Invalid permissions",
+    "trailerShort": "keys and permissions",
+    "edit": "Edit the permissions of sector {sector}",
+    "none": "The app knows no access rules for this card.",
+    "noSystem": "Block 255, which holds the lock bits, is not in this file.",
+    "fileOnly": "Changes affect only the open file and can be undone. The real card is not touched.",
+    "login": "Password",
+    "noPage": "no page",
+    "lockPages": "Read-only pages",
+    "lockBlocks": "Read-only blocks",
+    "lockHint": "Tap to lock or unlock in the file. On a real card a lock is forever.",
+    "frozen": "On a real card this bit can no longer change.",
+    "freeze": "Make the choice final",
+    "freezeHint": "Freezes the bits above: on a real card, pages that are still free can no longer be locked.",
+    "control": {
+      "authFrom": "Password needed from page",
+      "authRead": "Needed for reading too",
+      "authLimit": "Wrong attempts allowed (0 = no limit)",
+      "configLock": "Lock this configuration"
+    },
+    "limit": {
+      "stOtp": "can only lose bits",
+      "stCounter": "can only go down"
+    },
     "invalid": "Invalid access bits: writing them to a card would lock this sector",
     "keyBReadable": "Key B is readable, so it only counts as data: even if a login with it succeeds, the card refuses all memory access.",
     "block": "Block",
@@ -124,6 +153,9 @@
     "decrementOnly": "decrement"
   },
   "marker": {
+    "add": "Marker",
+    "addText": "Whole text",
+    "extend": "To take more bytes, tap the last one.",
     "title": "Markers",
     "hint": "Drag over bytes to select them, then name the selection to save a marker for this card.",
     "name": "Marker name",
@@ -502,6 +534,34 @@
     }
   },
   "ndef": {
+    "part": {
+      "lockPosition": "Place of the dynamic lock bits: page {page}, byte {byte}.",
+      "lockSize": "Number of dynamic lock bits: {count}.",
+      "lockUnit": "Each bit locks {count} bytes. The place counts in steps of {unit} bytes.",
+      "memoryPosition": "Place of the reserved area: page {page}, byte {byte}.",
+      "memorySize": "Size of the reserved area: {count} bytes.",
+      "memoryUnit": "The place counts in steps of {unit} bytes.",
+      "message": "{code}: the NDEF message starts here.",
+      "lockControl": "{code}: the description of the lock bits starts here (Lock Control).",
+      "memoryControl": "{code}: the description of the reserved memory areas starts here (Memory Control).",
+      "private": "{code}: a private block starts here, which readers skip.",
+      "unknownType": "{code}: unknown kind of block, which readers skip.",
+      "blockLength": "Length of this block: {count} bytes.",
+      "blockContent": "Content of this block.",
+      "flags": "First byte of the record: tells whether it is the first or the last and what kind of type it has.",
+      "typeLength": "Length of the type: {count} bytes.",
+      "contentLength": "Length of the content: {count} bytes.",
+      "idLength": "Length of the ID: {count} bytes.",
+      "type": "Type of the record: {type}",
+      "id": "ID of the record: {id}",
+      "prefix": "Start of the link: {code} stands for {prefix}",
+      "noPrefix": "Start of the link: {code} means that it is written in full.",
+      "language": "Language of the text: {language}",
+      "content": "Content of the record.",
+      "end": "{code}: end of the NDEF data. Readers do not read what comes after.",
+      "endShort": "end",
+      "after": "After the end of the NDEF data: readers do not read it."
+    },
     "state": {
       "initialised": "Ready for NDEF data, but empty.",
       "readWrite": "Can be read and written.",
@@ -563,7 +623,33 @@
       "ascii": "Text"
     }
   },
+  "part": {
+    "uidCopy": "Copy of the UID: ties the data to this card.",
+    "uidReversed": "Copy of the UID in reverse order: ties the data to this card.",
+    "uidShort": "copy of the UID",
+    "holderHeader": "Card holder: {name}. The next {count} bytes are the text.",
+    "holderText": "Card holder: {name}.",
+    "crcOk": "Checksum of the directory (CRC): correct.",
+    "crcBad": "Checksum of the directory (CRC): wrong.",
+    "noPublisher": "No sector of the card publisher.",
+    "entry": "Sector {sector}: {name} (code {aid}).",
+    "entryNdef": "Sector {sector}: NDEF data (code {aid}).",
+    "entryBeyond": "Sector {sector}: this card does not have it."
+  },
   "detail": {
+    "keyFactory": "Factory key: everybody knows it.",
+    "keyMad": "Public key to read the application directory (MAD).",
+    "keyNdef": "Public key of NDEF sectors.",
+    "manufacturerData": "Written in the factory by the maker of the chip. Their meaning is not public.",
+    "loadModOther": "EV1 cards keep the modulation here, 20 or 00. Any other value is just manufacturer data.",
+    "userByteFree": "Free byte: each application can use it as it likes.",
+    "madByteSecond": "Trailer of the second part of the directory (MAD2).",
+    "uidRest": "Second part of the UID.",
+    "internal": "Internal byte: written and locked in the factory.",
+    "passwordFactory": "FF FF FF FF is the factory password.",
+    "passwordStored": "A card never returns it: whoever made the file put this value here.",
+    "reservedData": "Reserved for future use.",
+    "stReserved": "Reserved by ST: it has no public meaning.",
     "value": "Value {value}, address {address}",
     "keyMasked": "Zeros: the card does not give this key back, so the real one is not in this dump.",
     "uidNxp": "Unique 7-byte UID. The first byte, 04, stands for NXP.",
@@ -1088,6 +1174,14 @@
       "title": "Configuration can change",
       "text": "The configuration pages are not locked: whoever has the password can change them."
     },
+    "ndefLeftover": {
+      "title": "Old content still readable",
+      "text": "Data of an earlier message remains after the end of the NDEF message. Phones skip it, but whoever reads the memory sees it. Clear the pages before rewriting the tag."
+    },
+    "notOriginal": {
+      "title": "Compatible chip, not an NXP original",
+      "text": "The chip names another maker, or lacks the signature NXP puts on its own. It usually works the same, but it cannot prove that it is genuine."
+    },
     "ndefWritable": {
       "title": "Anyone can rewrite the tag",
       "text": "A stranger can replace the content, for example with a harmful link. Block writing once the tag is ready."
@@ -1143,6 +1237,7 @@
     "bytes": "Full content"
   },
   "history": {
+    "permissions": "Permissions",
     "title": "History",
     "original": "Original",
     "note": "Note",
@@ -1158,8 +1253,8 @@
   "hypo": {
     "label": "What you remember about this card",
     "placeholder": "paid €1.50 on 3/12/2026 at 17:40",
-    "hint": "Write amounts, times, dates (day/month/year), numbers or \"quoted text\": the app looks for fields that could hold them. With an earlier dump it also finds how much changed.",
-    "noFacts": "No amounts, times, dates or numbers in this sentence.",
+    "hint": "Write amounts, times, dates (day/month/year), numbers, web addresses or \"quoted text\": the app looks for fields that could hold them. With an earlier dump it also finds how much changed.",
+    "noFacts": "Write at least three letters, a number or a date.",
     "nothing": "No field fits. It may be encrypted, stored in another way or kept only on a server.",
     "count": "{count} hypotheses, best first. They remain guesses: check them with another dump.",
     "countSingle": "{count} hypotheses, best first. An earlier dump of the same card would make them much surer.",
@@ -1168,7 +1263,8 @@
       "time": "time",
       "date": "date",
       "number": "number",
-      "text": "text"
+      "text": "text",
+      "link": "link"
     },
     "strength": {
       "strong": "strong",
@@ -1176,6 +1272,7 @@
       "weak": "weak"
     },
     "why": {
+      "link": "is a link",
       "equal": "holds this value",
       "delta": "changed by exactly this much",
       "date": "is this day",
@@ -1358,6 +1455,10 @@
     }
   },
   "plugin": {
+    "suggestions": "Suggestions",
+    "symbols": "Symbols",
+    "chosen": "Open script",
+    "closeOutput": "Close the result",
     "intro": "Small JavaScript programs that add fields, checks and file formats.",
     "fromExample": "From an example",
     "new": "New",

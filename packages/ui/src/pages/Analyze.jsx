@@ -6,8 +6,10 @@ import MarkerPanel from '../components/MarkerPanel';
 import Sections from '../components/Sections';
 import { describeField, fieldLabel } from '@mifarelab/core/details';
 import { arrangeMarkers, markersAt } from '@mifarelab/core/markers';
-import { getAccess, getCardKey, getFields, unitNumber, unitSize } from '@mifarelab/core/dump';
-import { topicOfUnit, typeOfUnit, unitOfInfo } from '../guide';
+import { explainPart, locateParts } from '@mifarelab/core/parts';
+import { findTexts, textAt } from '@mifarelab/core/text';
+import { getAccess, getCardKey, getFields, getSections, unitNumber, unitSize } from '@mifarelab/core/dump';
+import { placeOfUnit, topicOfUnit, typeOfUnit, unitOfInfo } from '../guide';
 import { useApp } from '../state/useApp';
 import { useMarkers } from '../state/useMarkers';
 import { usePhone } from '../state/usePhone';
@@ -24,7 +26,10 @@ export default function Analyze({ dump }) {
     const { guide, showGuide } = useApp();
     const { markers: saved, addMarker, updateMarker, removeMarker } = useMarkers(getCardKey(dump));
     const markers = useMemo(() => arrangeMarkers(saved), [saved]);
-    const [selection, setSelection] = useStage('marking', null); // {anchor, head}
+    const parts = useMemo(() => locateParts(dump), [dump]);
+    const texts = useMemo(() => findTexts(dump, parts), [dump, parts]);
+    // {anchor, head}, and with a finger also touch: true, and naming: true while the marker gets its name
+    const [selection, setSelection] = useStage('marking', null);
     const phone = usePhone();
     const [dragFrom, setDragFrom] = useState(null); // Byte where a drag started
 
@@ -57,15 +62,16 @@ export default function Analyze({ dump }) {
         setDragFrom(anchor);
         setSelection(again ? null : { anchor, head: index });
     };
-    /** With a finger, the first byte starts the selection, another one ends it, and one inside clears it. */
+    /** A finger asks about a byte, and a second time puts it away. While a marker gets its name, it moves the end of the selection. */
     const tap = (event) => {
         const unit = unitOfInfo(event);
         if (unit !== null) showGuide({ unit });
         else if (event.nativeEvent.pointerType === 'touch') {
             const index = byteAt(event);
-            const isSingle = selection && selection.anchor === selection.head;
-            if (index === null || (range && index >= range.start && index < range.end)) setSelection(null);
-            else setSelection({ anchor: isSingle ? selection.anchor : index, head: index });
+            if (index === null) setSelection(null);
+            else if (guide.length) showGuide({ unit: Math.floor(index / unitSize(dump)) });
+            else if (selection?.naming) setSelection({ ...selection, head: index });
+            else setSelection(selection?.anchor === index && selection.head === index ? null : { anchor: index, head: index, touch: true });
         }
     };
     const extend = (event) => {
@@ -77,17 +83,31 @@ export default function Analyze({ dump }) {
         end: Math.max(selection.anchor, selection.head) + 1,
     };
 
+    // The panel takes room when it opens: the byte that was touched stays in view.
+    const touched = selection?.touch ? selection.head : null;
+    useEffect(() => {
+        if (touched !== null) document.querySelector(`[data-byte="${touched}"]`)?.scrollIntoView({ block: 'nearest' });
+    }, [touched]);
+    const text = range && textAt(texts, range.start, range.end);
+    const [hovered, setHovered] = useState(null); // Text under the pointer
+    const active = hovered ?? text;
+
     return (
         <div className="flex h-full max-phone:flex-col">
             <div data-tour="fields" className="min-h-0 flex-1 overflow-auto px-4 py-5 select-none max-phone:px-3" onPointerDown={start} onPointerOver={extend} onClick={tap}>
                 <Sections dump={dump}>
-                    {(section) => <Section dump={dump} {...section} range={range} markers={markers} explained={guide.at(-1)?.unit ?? -1} />}
+                    {(section) => <Section dump={dump} {...section} range={range} markers={markers} texts={texts} parts={parts} active={active} onText={setHovered} explained={guide.at(-1)?.unit ?? -1} />}
                 </Sections>
             </div>
             {!guide.length && (!phone || range || markers.length > 0) && <MarkerPanel
                 dump={dump}
                 range={range}
                 markers={markers}
+                text={text}
+                info={selection?.touch && !selection.naming ? <ByteInfo dump={dump} byte={range.start} markers={markers} texts={texts} parts={parts} /> : null}
+                onName={() => setSelection({ ...selection, naming: true })}
+                onNameText={text && (() => setSelection({ anchor: text.start, head: text.end - 1, touch: true, naming: true }))}
+                onClose={selection?.touch ? () => setSelection(null) : null}
                 onAdd={(marker) => { addMarker({ ...range, ...marker }); setSelection(null); }}
                 onUpdate={updateMarker}
                 onRemove={removeMarker}
@@ -100,9 +120,9 @@ export default function Analyze({ dump }) {
     );
 }
 
-function Section({ dump, sector, first, count, range, markers, explained }) {
+function Section({ dump, sector, first, count, range, markers, texts, parts, active, onText, explained }) {
     const { t } = useApp();
-    const [pointed, setPointed] = useState(null); // {kind, unit, byte, anchor}
+    const [pointed, setPointed] = useState(null); // {byte, anchor}
     const access = sector === null ? null : getAccess(dump, sector);
     // The popup belongs to the place where the field was: scrolling moves the field away from it.
     const isPointing = pointed !== null;
@@ -113,20 +133,14 @@ function Section({ dump, sector, first, count, range, markers, explained }) {
         return () => window.removeEventListener('scroll', hide, true);
     }, [isPointing]);
     const size = unitSize(dump);
-    const point = ({ target }) => {
-        const field = target.closest('.field');
-        const byte = Number(target.dataset.byte);
-        setPointed(field && target.dataset.byte ? { kind: field.dataset.kind, unit: Math.floor(byte / size), byte, anchor: field.getBoundingClientRect() } : null);
+    const point = ({ target, pointerType }) => {
+        // For a finger the same information is in the panel, where it covers nothing.
+        const field = pointerType !== 'touch' && target.closest('.field');
+        onText(field && target.dataset.byte ? textAt(texts, Number(target.dataset.byte)) : null);
+        setPointed(field && target.dataset.byte ? { byte: Number(target.dataset.byte), anchor: field.getBoundingClientRect() } : null);
     };
-    const marked = pointed ? markersAt(markers, pointed.byte) : [];
-    const keys = pointed && KEYS_BY_FIELD[pointed.kind];
-    const lines = pointed ? describeField(dump, pointed.unit, pointed.kind) : [];
-    const showTable = keys && access?.valid;
-    const topic = pointed && topicOfUnit(dump, pointed.unit);
-    const isData = topic === 'dataBlock' || topic === 'valueBlock' || topic === 'userPage';
-    const type = isData && typeOfUnit(dump, pointed.unit);
     return (
-        <div className="flex flex-col gap-1" onPointerLeave={(event) => event.pointerType !== 'touch' && setPointed(null)} onPointerOver={point}>
+        <div className="flex flex-col gap-1" onPointerLeave={() => { setPointed(null); onText(null); }} onPointerOver={point}>
             {Array.from({ length: count }, (_, i) => {
                 const unit = first + i;
                 const from = unit * size;
@@ -139,24 +153,51 @@ function Section({ dump, sector, first, count, range, markers, explained }) {
                         selectedFrom={range && overlaps(range) ? range.start : -1}
                         selectedTo={range && overlaps(range) ? range.end : -1}
                         markers={markers}
+                        text={textAt(texts, from, from + size)}
+                        texts={texts}
+                        parts={parts}
+                        active={active && textAt([active], from, from + size)}
                         explained={unit === explained}
                         infoLabel={t('guide.open')}
                     />
                 );
             })}
             {access && !access.valid && <p className="text-danger">{t('access.invalid')}</p>}
-            {pointed && (
-                <FieldPopup anchor={pointed.anchor}>
-                    {isData && <p className="font-bold">{t(`topic.${topic}.title`)}{topic !== 'valueBlock' && type.key !== 'type.data' && `: ${t(type.key)}`}</p>}
-                    {pointed.kind !== 'data' && <p className="text-muted">{t(`field.${fieldLabel(dump, pointed.kind)}`)}</p>}
-                    {pointed.kind === 'data' && <p className="max-w-96">{t(`${type.key}Hint`)}</p>}
-                    <Details lines={lines} />
-                    {showTable && <div className="mt-2"><AccessTable groups={access.groups} first={first} count={count} keys={keys} /></div>}
-                    {isData && access?.valid && <BlockRules groups={access.groups} group={Math.floor((pointed.unit - first) / ((count - 1) / 3))} />}
-                    {marked.length > 0 && <MarkerList markers={marked} />}
-                </FieldPopup>
-            )}
+            {pointed && <FieldPopup anchor={pointed.anchor}><ByteInfo dump={dump} byte={pointed.byte} markers={markers} texts={texts} parts={parts} /></FieldPopup>}
         </div>
+    );
+}
+
+/** What is known about a byte: its field, its block, the text it belongs to, who may change it and its markers. */
+function ByteInfo({ dump, byte, markers, texts, parts }) {
+    const { t } = useApp();
+    const phone = usePhone();
+    const unit = Math.floor(byte / unitSize(dump));
+    const { sector, first, count } = getSections(dump).find((section) => unit >= section.first && unit < section.first + section.count);
+    const { kind } = getFields(dump, unit).find(({ start, end }) => byte >= start && byte < end);
+    const access = sector === null ? null : getAccess(dump, sector);
+    const marked = markersAt(markers, byte);
+    const text = textAt(texts, byte);
+    const topic = topicOfUnit(dump, unit);
+    const type = typeOfUnit(dump, unit, text, parts);
+    const part = textAt(parts, byte);
+    const end = parts.find(({ role }) => role === 'terminator')?.ranges[0][0] ?? Infinity;
+    const meaning = part && explainPart(dump, part, byte);
+    const names = Object.entries(meaning?.names ?? {}).map(([id, key]) => [id, t(key) === key ? t('mad.cluster.creserved') : t(key)]);
+    const isData = ['dataBlock', 'valueBlock', 'userPage', 'stBlock'].includes(topic);
+    return (
+        <>
+            {isData && <p className="font-bold">{t(`topic.${topic}.title`)}{topic !== 'valueBlock' && type.key !== 'type.data' && `: ${t(type.key)}`}</p>}
+            {kind !== 'data' && <p className="text-muted">{t(`field.${fieldLabel(dump, kind)}`)}</p>}
+            {text && <p className="max-w-96 font-bold wrap-anywhere text-accent" data-text>{text.text}</p>}
+            {part && <p className="max-w-96">{t(meaning.key, { ...meaning.vars, ...Object.fromEntries(names) })}</p>}
+            {!part && byte > end && kind === 'data' && placeOfUnit(dump, unit)?.kind === 'ndef' && <p className="max-w-96">{t('ndef.part.after')}</p>}
+            {kind === 'data' && !part && type.key !== 'type.ndef' && !(text && type.key === 'type.text') && <p className="max-w-96">{t(`${type.key}Hint`)}</p>}
+            <Details lines={describeField(dump, unit, kind)} />
+            {KEYS_BY_FIELD[kind] && access?.valid && <div className="mt-2 overflow-x-auto"><AccessTable groups={access.groups} first={first} count={count} keys={KEYS_BY_FIELD[kind]} compact={phone} /></div>}
+            {isData && access?.valid && <BlockRules groups={access.groups} group={Math.floor((unit - first) / ((count - 1) / 3))} />}
+            {marked.length > 0 && <MarkerList markers={marked} />}
+        </>
     );
 }
 
@@ -182,7 +223,7 @@ function markerLines(markers, index) {
 }
 
 /** Memoized with plain props, so selecting bytes only redraws the affected rows. */
-const Row = memo(function Row({ dump, unit, selectedFrom, selectedTo, markers, explained, infoLabel }) {
+const Row = memo(function Row({ dump, unit, selectedFrom, selectedTo, markers, text, texts, parts, active, explained, infoLabel }) {
     const size = unitSize(dump);
     const base = unit * size;
     const inRow = markers.filter(({ start, end }) => start < base + size && end > base);
@@ -190,7 +231,12 @@ const Row = memo(function Row({ dump, unit, selectedFrom, selectedTo, markers, e
     const byteProps = (index) => {
         const marked = markersAt(inRow, index);
         const selected = index >= selectedFrom && index < selectedTo;
-        return { className: `${selected ? 'selected' : ''} ${marked.length ? 'marked' : ''}`, ...(marked.length && { style: markerLines(marked, index) }) };
+        const inText = textAt(texts, index);
+        const textClass = inText ? `text-byte ${inText === active ? 'active' : ''} ${index === inText.start ? 'first' : ''} ${index === inText.end - 1 ? 'last' : ''}` : '';
+        const part = !inText && textAt(parts, index);
+        const range = part && part.ranges.find(([start, end]) => index >= start && index < end);
+        const partClass = range ? `part-byte ${index === range[0] ? 'first' : ''} ${index === range[1] - 1 ? 'last' : ''}` : '';
+        return { className: `${selected ? 'selected' : ''} ${textClass} ${partClass} ${marked.length ? 'marked' : ''}`, 'data-part': part?.kind, ...(marked.length && { style: markerLines(marked, index) }) };
     };
     return (
         <div className={`row ${size === 16 ? 'row-16' : ''} max-phone:flex-wrap ${explained ? 'explained' : ''} ${lanes ? 'has-lanes' : ''}`} style={lanes ? { '--lanes': `${lanes * LANE}px` } : undefined}>
@@ -203,14 +249,17 @@ const Row = memo(function Row({ dump, unit, selectedFrom, selectedTo, markers, e
                 ))}
             </span>
             <AsciiBytes dump={dump} start={unit * size} end={(unit + 1) * size} />
-            <RowType dump={dump} unit={unit} />
+            <RowType dump={dump} unit={unit} text={text} parts={parts} />
         </div>
     );
 });
 
-/** What the block holds. */
-function RowType({ dump, unit }) {
+/** What the block holds. A text is written in full where it starts, however many rows it takes. */
+function RowType({ dump, unit, text, parts }) {
     const { t } = useApp();
-    const { key, vars } = typeOfUnit(dump, unit);
-    return <span className={`whitespace-nowrap max-phone:-mt-2 max-phone:w-full max-phone:pl-8 max-phone:text-sm ${['type.empty', 'type.unread'].includes(key) ? 'text-muted' : 'text-accent'}`} data-type={key}>{t(key, vars)}</span>;
+    const { key, vars } = typeOfUnit(dump, unit, text, parts);
+    const size = unitSize(dump);
+    const note = parts.filter(({ ranges: [[start]] }) => Math.floor(start / size) === unit).map(({ kind, role }) => (role === 'terminator' ? 'ndef.part.endShort' : kind === 'uidCopy' ? 'part.uidShort' : null)).find(Boolean);
+    if (text && Math.floor(text.start / size) === unit) return <span className="max-w-md truncate text-accent max-phone:-mt-2 max-phone:w-full max-phone:max-w-none max-phone:pl-8 max-phone:text-sm max-phone:wrap-anywhere max-phone:whitespace-normal" data-type={key} title={text.text}>{t(key)}: <b>{text.text}</b>{note && ` · ${t(note)}`}</span>;
+    return <span className={`whitespace-nowrap max-phone:-mt-2 max-phone:w-full max-phone:pl-8 max-phone:text-sm ${['type.empty', 'type.unread'].includes(key) ? 'text-muted' : 'text-accent'}`} data-type={key}>{t(key, vars)}{note && ` · ${t(note)}`}</span>;
 }

@@ -4,7 +4,7 @@
     "analyze": "Analysieren",
     "diff": "Vergleichen",
     "content": "Inhalt",
-    "access": "Zugriffsbits",
+    "access": "Rechte",
     "guide": "Hilfe",
     "settings": "Einstellungen",
     "demos": "Beispiele",
@@ -29,7 +29,7 @@
     "hint": {
       "project": "Alle Dumps einer Karte im Zeitverlauf",
       "audit": "Schwachstellen der Karte",
-      "access": "Zugriffsbits berechnen und lesen",
+      "access": "Wer die Karte lesen und beschreiben darf",
       "simulate": "Befehle an einer Kopie ausprobieren",
       "create": "Link, WLAN oder Kontakt auf einem Tag",
       "scripts": "Eigene Regeln und Automatisierungen"
@@ -95,6 +95,35 @@
     "chipId": "Feste Chip_ID"
   },
   "access": {
+    "who": "Wer darf was",
+    "anyone": "alle",
+    "afterLogin": "nach Anmeldung",
+    "never": "nie",
+    "unread": "Nicht gelesen",
+    "invalidShort": "Ungültige Rechte",
+    "trailerShort": "Schlüssel und Rechte",
+    "edit": "Rechte von Sektor {sector} bearbeiten",
+    "none": "Die App kennt keine Zugriffsregeln für diese Karte.",
+    "noSystem": "Block 255 mit den Sperrbits fehlt in dieser Datei.",
+    "fileOnly": "Änderungen betreffen nur die geöffnete Datei und lassen sich rückgängig machen. Die echte Karte bleibt unberührt.",
+    "login": "Passwort",
+    "noPage": "keine Seite",
+    "lockPages": "Schreibgeschützte Seiten",
+    "lockBlocks": "Schreibgeschützte Blöcke",
+    "lockHint": "Antippen, um in der Datei zu sperren oder freizugeben. Auf einer echten Karte ist eine Sperre endgültig.",
+    "frozen": "Auf einer echten Karte lässt sich dieses Bit nicht mehr ändern.",
+    "freeze": "Auswahl endgültig machen",
+    "freezeHint": "Friert die Bits oben ein: Auf einer echten Karte lassen sich noch freie Seiten nicht mehr sperren.",
+    "control": {
+      "authFrom": "Passwort nötig ab Seite",
+      "authRead": "Auch zum Lesen nötig",
+      "authLimit": "Erlaubte Fehlversuche (0 = unbegrenzt)",
+      "configLock": "Diese Konfiguration sperren"
+    },
+    "limit": {
+      "stOtp": "kann nur Bits verlieren",
+      "stCounter": "kann nur sinken"
+    },
     "invalid": "Ungültige Zugriffsbits: Auf eine Karte geschrieben, würden sie diesen Sektor sperren",
     "keyBReadable": "Schlüssel B ist lesbar und zählt daher nur als Daten: Selbst wenn die Anmeldung gelingt, verweigert die Karte jeden Speicherzugriff.",
     "block": "Block",
@@ -124,6 +153,9 @@
     "decrementOnly": "verringern"
   },
   "marker": {
+    "add": "Markierung",
+    "addText": "Ganzer Text",
+    "extend": "Für mehr Bytes tippen Sie auf das letzte.",
     "title": "Markierungen",
     "hint": "Ziehen Sie über Bytes, um sie auszuwählen, und benennen Sie die Auswahl, um eine Markierung für diese Karte zu speichern.",
     "name": "Name der Markierung",
@@ -502,6 +534,34 @@
     }
   },
   "ndef": {
+    "part": {
+      "lockPosition": "Ort der dynamischen Sperrbits: Seite {page}, Byte {byte}.",
+      "lockSize": "Anzahl der dynamischen Sperrbits: {count}.",
+      "lockUnit": "Jedes Bit sperrt {count} Byte. Der Ort zählt in Schritten von {unit} Byte.",
+      "memoryPosition": "Ort des reservierten Bereichs: Seite {page}, Byte {byte}.",
+      "memorySize": "Größe des reservierten Bereichs: {count} Byte.",
+      "memoryUnit": "Der Ort zählt in Schritten von {unit} Byte.",
+      "message": "{code}: Hier beginnt die NDEF-Nachricht.",
+      "lockControl": "{code}: Hier beginnt die Beschreibung der Sperrbits (Lock Control).",
+      "memoryControl": "{code}: Hier beginnt die Beschreibung der reservierten Speicherbereiche (Memory Control).",
+      "private": "{code}: Hier beginnt ein privates Element, das Leser überspringen.",
+      "unknownType": "{code}: Unbekanntes Element, das Leser überspringen.",
+      "blockLength": "Länge dieses Elements: {count} Byte.",
+      "blockContent": "Inhalt dieses Elements.",
+      "flags": "Erstes Byte des Eintrags: sagt, ob er der erste oder letzte ist und welche Art von Typ er hat.",
+      "typeLength": "Länge des Typs: {count} Byte.",
+      "contentLength": "Länge des Inhalts: {count} Byte.",
+      "idLength": "Länge der ID: {count} Byte.",
+      "type": "Typ des Eintrags: {type}",
+      "id": "ID des Eintrags: {id}",
+      "prefix": "Anfang des Links: {code} steht für {prefix}",
+      "noPrefix": "Anfang des Links: {code} heißt, dass er vollständig geschrieben ist.",
+      "language": "Sprache des Textes: {language}",
+      "content": "Inhalt des Eintrags.",
+      "end": "{code}: Ende der NDEF-Daten. Was danach kommt, lesen Leser nicht.",
+      "endShort": "Ende",
+      "after": "Nach dem Ende der NDEF-Daten: Leser lesen es nicht."
+    },
     "state": {
       "initialised": "Für NDEF-Daten vorbereitet, aber leer.",
       "readWrite": "Kann gelesen und beschrieben werden.",
@@ -563,7 +623,33 @@
       "ascii": "Text"
     }
   },
+  "part": {
+    "uidCopy": "Kopie der UID: bindet die Daten an diese Karte.",
+    "uidReversed": "Kopie der UID in umgekehrter Reihenfolge: bindet die Daten an diese Karte.",
+    "uidShort": "Kopie der UID",
+    "holderHeader": "Karteninhaber: {name}. Die nächsten {count} Byte sind der Text.",
+    "holderText": "Karteninhaber: {name}.",
+    "crcOk": "Prüfsumme des Verzeichnisses (CRC): richtig.",
+    "crcBad": "Prüfsumme des Verzeichnisses (CRC): falsch.",
+    "noPublisher": "Kein Sektor des Kartenherausgebers.",
+    "entry": "Sektor {sector}: {name} (Code {aid}).",
+    "entryNdef": "Sektor {sector}: NDEF-Daten (Code {aid}).",
+    "entryBeyond": "Sektor {sector}: Diese Karte hat ihn nicht."
+  },
   "detail": {
+    "keyFactory": "Werksschlüssel: Jeder kennt ihn.",
+    "keyMad": "Öffentlicher Schlüssel zum Lesen des Anwendungsverzeichnisses (MAD).",
+    "keyNdef": "Öffentlicher Schlüssel der NDEF-Sektoren.",
+    "manufacturerData": "Im Werk vom Chiphersteller geschrieben. Ihre Bedeutung ist nicht öffentlich.",
+    "loadModOther": "Bei EV1-Karten steht hier die Modulation, 20 oder 00. Ein anderer Wert gehört zu den Herstellerdaten.",
+    "userByteFree": "Freies Byte: Jede Anwendung kann es beliebig nutzen.",
+    "madByteSecond": "Trailer des zweiten Teils des Verzeichnisses (MAD2).",
+    "uidRest": "Zweiter Teil der UID.",
+    "internal": "Internes Byte: im Werk geschrieben und gesperrt.",
+    "passwordFactory": "FF FF FF FF ist das Werkspasswort.",
+    "passwordStored": "Eine Karte gibt es nie aus: Diesen Wert hat der Ersteller der Datei eingetragen.",
+    "reservedData": "Für künftige Nutzung reserviert.",
+    "stReserved": "Von ST reserviert: ohne öffentliche Bedeutung.",
     "value": "Wert {value}, Adresse {address}",
     "keyMasked": "Nullen: Die Karte gibt diesen Schlüssel nicht heraus, der echte steht also nicht in diesem Dump.",
     "uidNxp": "Eindeutige 7-Byte-UID. Das erste Byte, 04, steht für NXP.",
@@ -1088,6 +1174,14 @@
       "title": "Konfiguration änderbar",
       "text": "Die Konfigurationsseiten sind nicht gesperrt: Wer das Passwort hat, kann sie ändern."
     },
+    "ndefLeftover": {
+      "title": "Alter Inhalt noch lesbar",
+      "text": "Nach dem Ende der NDEF-Nachricht stehen noch Daten einer früheren. Telefone überspringen sie, aber wer den Speicher liest, sieht sie. Leeren Sie die Seiten, bevor Sie den Tag neu beschreiben."
+    },
+    "notOriginal": {
+      "title": "Kompatibler Chip, kein NXP-Original",
+      "text": "Der Chip nennt einen anderen Hersteller oder hat nicht die Signatur, die NXP seinen Chips gibt. Meist funktioniert er genauso, kann aber seine Echtheit nicht beweisen."
+    },
     "ndefWritable": {
       "title": "Jeder kann den Tag überschreiben",
       "text": "Fremde können den Inhalt ersetzen, etwa durch einen schädlichen Link. Sperren Sie das Schreiben, sobald der Tag fertig ist."
@@ -1143,6 +1237,7 @@
     "bytes": "Gesamter Inhalt"
   },
   "history": {
+    "permissions": "Rechte",
     "title": "Verlauf",
     "original": "Original",
     "note": "Notiz",
@@ -1158,8 +1253,8 @@
   "hypo": {
     "label": "Was Sie über diese Karte wissen",
     "placeholder": "1,50 € bezahlt am 3.12.2026 um 17:40",
-    "hint": "Schreiben Sie Beträge, Uhrzeiten, Daten (Tag/Monat/Jahr), Zahlen oder \"Text in Anführungszeichen\": Die App sucht passende Felder. Mit einem früheren Dump findet sie auch, was sich geändert hat.",
-    "noFacts": "Keine Beträge, Uhrzeiten, Daten oder Zahlen in diesem Satz.",
+    "hint": "Schreiben Sie Beträge, Uhrzeiten, Daten (Tag/Monat/Jahr), Zahlen, Webadressen oder \"Text in Anführungszeichen\": Die App sucht passende Felder. Mit einem früheren Dump findet sie auch, was sich geändert hat.",
+    "noFacts": "Schreiben Sie mindestens drei Buchstaben, eine Zahl oder ein Datum.",
     "nothing": "Kein Feld passt. Der Wert kann verschlüsselt, anders kodiert oder nur auf dem Server sein.",
     "count": "{count} Hypothesen, die beste zuerst. Es bleiben Vermutungen: Prüfen Sie sie mit einem weiteren Dump.",
     "countSingle": "{count} Hypothesen, die beste zuerst. Mit einem früheren Dump derselben Karte wären sie viel sicherer.",
@@ -1168,7 +1263,8 @@
       "time": "Uhrzeit",
       "date": "Datum",
       "number": "Zahl",
-      "text": "Text"
+      "text": "Text",
+      "link": "Link"
     },
     "strength": {
       "strong": "stark",
@@ -1176,6 +1272,7 @@
       "weak": "schwach"
     },
     "why": {
+      "link": "ist ein Link",
       "equal": "enthält diesen Wert",
       "delta": "hat sich genau um diesen Betrag geändert",
       "date": "ist dieser Tag",
@@ -1358,6 +1455,10 @@
     }
   },
   "plugin": {
+    "suggestions": "Vorschläge",
+    "symbols": "Symbole",
+    "chosen": "Geöffnetes Skript",
+    "closeOutput": "Ergebnis schließen",
     "intro": "Kleine JavaScript-Programme, die Felder, Prüfungen und Dateiformate ergänzen.",
     "fromExample": "Aus Beispiel",
     "new": "Neu",

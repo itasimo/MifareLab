@@ -15,6 +15,8 @@ export default {
     /** Guide topic about the card, about its settings and about its user data. */
     topic: 'cards',
     settingsTopic: null,
+    /** Guide topic about who may read and write. */
+    accessTopic: null,
     dataTopic: 'userPage',
     /** Lessons about the family and about the card itself. */
     familyLesson: null,
@@ -100,6 +102,10 @@ export default {
 
     /* Rules, checks and changes */
     rulesOf: () => null,
+    /** Rule of a unit that has none of the others: a text under `access.limit`. */
+    limitOf: () => null,
+    /** What the permissions page can change, see `controls.js`. */
+    controlsOf: () => [],
     actorsOf: () => ['any'],
     /** Problems in how the card is set up. */
     audit: () => [],

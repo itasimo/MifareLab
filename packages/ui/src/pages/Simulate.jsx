@@ -72,12 +72,12 @@ export default function Simulate({ dump }) {
     return (
         <div className="@container flex h-full flex-col">
             <ActionBar text={t('sim.intro')}>
-                <span className="flex items-center gap-1.5 whitespace-nowrap" role="status"><Icon name={card.login ? 'check' : 'lock'} className={`h-4 w-4 ${card.login ? 'text-accent' : 'text-muted'}`} />{card.login ? card.login.password ? t('sim.logged') : t('sim.loggedSector', card.login) : t('sim.idle')}</span>
+                <span className="flex items-center gap-1.5 whitespace-nowrap max-phone:mr-auto max-phone:min-w-0 max-phone:shrink! max-phone:whitespace-normal" role="status"><Icon name={card.login ? 'check' : 'lock'} className={`h-4 w-4 ${card.login ? 'text-accent' : 'text-muted'}`} />{card.login ? card.login.password ? t('sim.logged') : t('sim.loggedSector', card.login) : t('sim.idle')}</span>
                 {card.register && <span className="whitespace-nowrap">{t('sim.register', { value: card.register.value })}</span>}
-                <button className="button flex items-center gap-1.5" disabled={!log.length} onClick={() => setRun(start())}><Icon name="undo" className="h-4 w-4" />{t('sim.restart')}</button>
-                <button className="button active whitespace-nowrap" disabled={!changes} title={t('sim.applyHint')} onClick={apply}>{t('sim.apply', { count: changes })}</button>
+                <button className="button flex items-center gap-1.5" aria-label={t('sim.restart')} disabled={!log.length} onClick={() => setRun(start())}><Icon name="undo" className="h-4 w-4" /><span className="max-phone:hidden">{t('sim.restart')}</span></button>
+                <button className={`button active whitespace-nowrap ${changes ? '' : 'max-phone:hidden'}`} disabled={!changes} title={t('sim.applyHint')} onClick={apply}>{t('sim.apply', { count: changes })}</button>
             </ActionBar>
-            <form data-tour="sim-form" className="flex flex-wrap items-end gap-3 border-b border-line px-5 py-3" onSubmit={send}>
+            <form data-tour="sim-form" className="flex flex-wrap items-end gap-3 border-b border-line px-5 py-3 max-phone:px-3" onSubmit={send}>
                 <label className="flex flex-col text-sm text-muted">{t('sim.operation')}
                     <select className={`${INPUT} text-base text-ink`} value={form.op} onChange={(event) => change({ op: event.target.value })}>{operationsOf(dump).map((op) => <option key={op} value={op}>{t(`sim.op.${op}`)}</option>)}</select>
                 </label>

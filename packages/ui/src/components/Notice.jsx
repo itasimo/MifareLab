@@ -17,7 +17,7 @@ export default function Notice() {
     if (!notice) return null;
     const error = notice.kind === 'error';
     return (
-        <div role={error ? 'alert' : 'status'} className={`fixed bottom-4 left-1/2 z-30 flex w-max max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-lg border bg-surface px-4 py-2 shadow-lg ${error ? 'border-danger text-danger' : 'border-line'}`}>
+        <div role={error ? 'alert' : 'status'} className={`fixed bottom-4 max-phone:bottom-19 left-1/2 z-30 flex w-max max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-lg border bg-surface px-4 py-2 shadow-lg ${error ? 'border-danger text-danger' : 'border-line'}`}>
             <Icon name={error ? 'warning' : 'check'} />
             <p>{t(notice.key, notice.vars)} {notice.detail && <span className="text-muted">({notice.detail})</span>}</p>
             {notice.action && <button className="button active" onClick={() => { dismissNotice(); notice.action.run(); }}>{t(notice.action.key)}</button>}

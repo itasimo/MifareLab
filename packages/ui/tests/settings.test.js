@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LANGUAGES, createTranslator } from '../src/lang';
+import touch from '../src/lang/touch.json';
 import { FORMATS } from '@mifarelab/core/formats';
 import { ACCENTS, LEVELS, SECTIONS, accentFor, cleanSettings, contrast, defaultSettings, levelOf, parseSettings, readable, serializeSettings } from '../src/state/settings';
 
@@ -40,5 +41,31 @@ describe('settings', () => {
             for (const accent of [...Object.keys(ACCENTS), '#000000', '#ffffff', '#808080', '#ffff00', '#0000ff']) expect(contrast(accentFor(accent, theme), surface), `${theme} ${accent}`).toBeGreaterThanOrEqual(4.5);
         }
         expect(readable('#ffffff', 'dark')).toBe('#ffffff');
+    });
+});
+
+describe('texts for touch screens', () => {
+    const leaves = (node, prefix = '') => Object.entries(node).flatMap(([key, value]) => (typeof value === 'object' ? leaves(value, `${prefix}${key}.`) : `${prefix}${key}`));
+    // Texts that Android never shows
+    const ELSEWHERE = ['empty.text'];
+    const MOUSE = {
+        it: /\bclic|\bmouse\b|\bEsc\b|Ctrl|\bF1\b|\btrascina|`maiusc`/i,
+        en: /\bclick|\bmouse\b|\bEsc\b|Ctrl|\bF1\b|\bdrag\b|`shift`|\bpoint at\b/i,
+        de: /klick|\bmaus\b|\bEsc\b|Strg|\bF1\b|\bziehen sie\b|umschalt|\bzeigen sie (auf|darauf)/i,
+    };
+    it('never ask for a mouse or a keyboard', () => {
+        for (const [lang, { strings }] of Object.entries(LANGUAGES)) {
+            const t = createTranslator(lang, true);
+            expect(leaves(strings).filter((key) => !ELSEWHERE.includes(key) && MOUSE[lang].test(t(key))), lang).toEqual([]);
+        }
+    });
+    it('replace texts that exist and keep their placeholders', () => {
+        for (const lang of Object.keys(LANGUAGES)) {
+            for (const [key, text] of Object.entries(touch[lang])) {
+                const usual = createTranslator(lang, false)(key);
+                expect(usual, `${lang} ${key}`).not.toBe(key);
+                expect(text.match(/\{\w+\}/g), `${lang} ${key}`).toEqual(createTranslator(lang, false)(key, new Proxy({}, { get: (_, name) => `{${String(name)}}` })).match(/\{\w+\}/g));
+            }
+        }
     });
 });

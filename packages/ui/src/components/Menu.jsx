@@ -18,7 +18,7 @@ export default function Menu({ page, onNavigate }) {
     const [lesson, setLesson] = useState('tutorial'); // Learning page opened last
     if (isLearning(page) && lesson !== page) setLesson(page);
     const [phone, low] = [usePhone(), useLow()];
-    const Layout = phone ? PhoneMenu : LAYOUTS[low ? 'icons' : layout];
+    const Layout = phone || low ? PhoneMenu : LAYOUTS[layout];
     return <Layout page={page} onNavigate={(id) => onNavigate(id === 'learn' ? lesson : id)} />;
 }
 

@@ -18,7 +18,7 @@
     },
     "identity": {
       "title": "Wie sich die Karte vorstellt",
-      "text": "Wenn Sie eine Karte annähern, fragt das Lesegerät, wer da ist. Die Karte antwortet mit ATQA, dann mit ihrer ID, dann mit SAK, das den Kartentyp angibt. Sie sehen alles in der Leiste oben.\nDie ID ist links am Anfang des Speichers beleuchtet. Hier ist sie {count} Bytes lang. Sie ist immer ohne Schlüssel lesbar.\nBeachten Sie: Die ID ist wie ein Kennzeichen, nicht wie ein Ausweis. Sie unterscheidet Karten, beweist aber keine Echtheit."
+      "text": "Wenn Sie eine Karte annähern, fragt das Lesegerät, wer da ist. Die Karte antwortet mit ATQA, dann mit ihrer ID, dann mit SAK, das den Kartentyp angibt. Sie sehen alles in der Leiste oben.\nDie ID ist am Anfang des Speichers beleuchtet. Hier ist sie {count} Bytes lang. Sie ist immer ohne Schlüssel lesbar.\nBeachten Sie: Die ID ist wie ein Kennzeichen, nicht wie ein Ausweis. Sie unterscheidet Karten, beweist aber keine Echtheit."
     },
     "binRaw": {
       "title": "Nur Bytes, sonst nichts",
@@ -34,11 +34,11 @@
     },
     "emlLines": {
       "title": "Eine Zeile pro Block",
-      "text": "Es ist eine Textdatei, Sie können sie also mit dem Editor öffnen. Sie enthält nur hexadezimale Ziffern.\nJede Zeile ist ein Stück Speicher: bei dieser Karte {bytes} Bytes, also {digits} Ziffern, denn jedes Byte braucht zwei. Die erste Zeile ist links beleuchtet.\nDas Format stammt vom Emulator des Proxmark3, daher die Endung .eml."
+      "text": "Es ist eine Textdatei, Sie können sie also mit dem Editor öffnen. Sie enthält nur hexadezimale Ziffern.\nJede Zeile ist ein Stück Speicher: bei dieser Karte {bytes} Bytes, also {digits} Ziffern, denn jedes Byte braucht zwei. Die erste Zeile ist zwischen den Bytes beleuchtet.\nDas Format stammt vom Emulator des Proxmark3, daher die Endung .eml."
     },
     "emlOrder": {
       "title": "Die Reihenfolge zählt",
-      "text": "Die Zeilen haben keine Nummern oder Überschriften: Ihre Position bestimmt, zu welchem Block oder welcher Seite sie gehören. Gezählt wird ab 0, also ist Zeile 1 die Nummer 0 und Zeile 4 die Nummer 3, links beleuchtet.\nLöschen Sie eine Zeile, rutschen alle folgenden um eine Stelle nach oben, und die Datei stimmt nicht mehr."
+      "text": "Die Zeilen haben keine Nummern oder Überschriften: Ihre Position bestimmt, zu welchem Block oder welcher Seite sie gehören. Gezählt wird ab 0, also ist Zeile 1 die Nummer 0 und Zeile 4 die Nummer 3, zwischen den Bytes beleuchtet.\nLöschen Sie eine Zeile, rutschen alle folgenden um eine Stelle nach oben, und die Datei stimmt nicht mehr."
     },
     "emlLimits": {
       "title": "Stärken und Grenzen",
@@ -54,7 +54,7 @@
     },
     "mctLimits": {
       "title": "Was nicht enthalten ist",
-      "text": "Die Datei enthält nur die Blöcke: Es gibt keine eigenen Felder für UID, ATQA und SAK. MifareLab entnimmt sie Block 0, links beleuchtet. Wurde Sektor 0 nicht gelesen, bleiben sie unbekannt.\nDas Format gilt nur für MIFARE Classic, nicht für Ultralight und NTAG."
+      "text": "Die Datei enthält nur die Blöcke: Es gibt keine eigenen Felder für UID, ATQA und SAK. MifareLab entnimmt sie Block 0, zwischen den Bytes beleuchtet. Wurde Sektor 0 nicht gelesen, bleiben sie unbekannt.\nDas Format gilt nur für MIFARE Classic, nicht für Ultralight und NTAG."
     },
     "flipperHeader": {
       "title": "Ein Kopf, der alles erklärt",
@@ -62,7 +62,7 @@
     },
     "flipperIdentity": {
       "title": "Die Identität, getrennt notiert",
-      "text": "Drei Zeilen halten fest, was die Karte dem Lesegerät geantwortet hat: UID, ATQA und SAK.\nDie UID steht auch im Speicher, links beleuchtet. Das ist nützlich: Wurde der erste Block nicht gelesen, ist die Identität trotzdem in der Datei.\nEin Detail: Dateien vor Version 3 schreiben die beiden ATQA-Bytes umgekehrt. MifareLab berücksichtigt das."
+      "text": "Drei Zeilen halten fest, was die Karte dem Lesegerät geantwortet hat: UID, ATQA und SAK.\nDie UID steht auch im Speicher, zwischen den Bytes beleuchtet. Das ist nützlich: Wurde der erste Block nicht gelesen, ist die Identität trotzdem in der Datei.\nEin Detail: Dateien vor Version 3 schreiben die beiden ATQA-Bytes umgekehrt. MifareLab berücksichtigt das."
     },
     "flipperBlocks": {
       "title": "Die Blöcke, einer nach dem anderen",
@@ -82,7 +82,7 @@
     },
     "jsonCard": {
       "title": "Der Teil Card",
-      "text": "Hier steht, was die Karte dem Lesegerät geantwortet hat. Die UID ist dieselbe, die links beleuchtet ist.\nATQA steht in der Reihenfolge der Funkübertragung, mit dem niederwertigen Byte zuerst: 0400 in der Datei entspricht 00 04 in der Leiste oben. Das ist kein Fehler.\nBei Ultralight und NTAG kommen Chipversion, NXP-Signatur und Zähler hinzu."
+      "text": "Hier steht, was die Karte dem Lesegerät geantwortet hat. Die UID ist dieselbe, die zwischen den Bytes beleuchtet ist.\nATQA steht in der Reihenfolge der Funkübertragung, mit dem niederwertigen Byte zuerst: 0400 in der Datei entspricht 00 04 in der Leiste oben. Das ist kein Fehler.\nBei Ultralight und NTAG kommen Chipversion, NXP-Signatur und Zähler hinzu."
     },
     "jsonBlocks": {
       "title": "Der Speicher, nummeriert",
@@ -90,15 +90,15 @@
     },
     "jsonKeys": {
       "title": "Die Schlüssel, wiederholt",
-      "text": "Am Ende listet SectorKeys für jeden Sektor die beiden Schlüssel und die Zugriffsregeln auf. Es ist eine praktische Kopie: Dieselben Bytes stehen im letzten Block jedes Sektors, wie im links beleuchteten.\nMifareLab liest die Blöcke und nutzt diesen Teil nicht. Ändern Sie von Hand nur SectorKeys, sehen Sie hier keinen Unterschied."
+      "text": "Am Ende listet SectorKeys für jeden Sektor die beiden Schlüssel und die Zugriffsregeln auf. Es ist eine praktische Kopie: Dieselben Bytes stehen im letzten Block jedes Sektors, wie in dem, der hier beleuchtet ist.\nMifareLab liest die Blöcke und nutzt diesen Teil nicht. Ändern Sie von Hand nur SectorKeys, sehen Sie hier keinen Unterschied."
     },
     "classicMap": {
       "title": "Der Plan: Sektoren und Blöcke",
-      "text": "Stellen Sie sich eine Reihe von Schließfächern vor, jedes mit eigenem Schloss. Die Fächer sind die Sektoren: Diese Karte hat {sectors}.\nJeder Sektor besteht aus Blöcken zu 16 Bytes, und jede Zeile links ist ein Block. Beleuchtet ist Sektor 0 mit den Blöcken 0 bis 3.\nDer letzte Block jedes Sektors ist das Schloss. So können ein Verkehrsbetrieb und eine Kantine dieselbe Karte nutzen, jeder mit eigenen Schlüsseln."
+      "text": "Stellen Sie sich eine Reihe von Schließfächern vor, jedes mit eigenem Schloss. Die Fächer sind die Sektoren: Diese Karte hat {sectors}.\nJeder Sektor besteht aus Blöcken zu 16 Bytes, und jede Zeile mit Bytes ist ein Block. Beleuchtet ist Sektor 0 mit den Blöcken 0 bis 3.\nDer letzte Block jedes Sektors ist das Schloss. So können ein Verkehrsbetrieb und eine Kantine dieselbe Karte nutzen, jeder mit eigenen Schlüsseln."
     },
     "manufacturer": {
       "title": "Block 0: der Personalausweis",
-      "text": "Der erste Block wird im Werk geschrieben und dann geschützt: Bei einer Originalkarte ist er nicht änderbar.\nEr beginnt mit der ID, links beleuchtet. Sie kann 4 oder 7 Bytes haben. IDs mit 4 Bytes heißen NUID: Sie reichen nicht für alle Karten der Welt und werden daher mehrfach vergeben.\nEs gibt kompatible, sogenannte Magic-Karten mit beschreibbarem Block 0. NXP stellt sie nicht her. Auch deshalb sollte man der ID allein nicht trauen."
+      "text": "Der erste Block wird im Werk geschrieben und dann geschützt: Bei einer Originalkarte ist er nicht änderbar.\nEr beginnt mit der ID, zwischen den Bytes beleuchtet. Sie kann 4 oder 7 Bytes haben. IDs mit 4 Bytes heißen NUID: Sie reichen nicht für alle Karten der Welt und werden daher mehrfach vergeben.\nEs gibt kompatible, sogenannte Magic-Karten mit beschreibbarem Block 0. NXP stellt sie nicht her. Auch deshalb sollte man der ID allein nicht trauen."
     },
     "checks": {
       "title": "Prüfbyte, SAK und ATQA",
@@ -134,7 +134,7 @@
     },
     "extraSectors": {
       "title": "Zwei zusätzliche Sektoren",
-      "text": "Der Speicher einer 1K-Karte hat 16 Sektoren. Manche Dumps von EV1-Karten haben 18: Die beiden zusätzlichen, links beleuchtet, folgen nach dem normalen Speicher.\nSie sind kein Platz für Anwendungen. Verlangt ein anderes Programm eine Datei mit 1024 Bytes, sind es diese Sektoren, die entfallen."
+      "text": "Der Speicher einer 1K-Karte hat 16 Sektoren. Manche Dumps von EV1-Karten haben 18: Die beiden zusätzlichen, zwischen den Bytes beleuchtet, folgen nach dem normalen Speicher.\nSie sind kein Platz für Anwendungen. Verlangt ein anderes Programm eine Datei mit 1024 Bytes, sind es diese Sektoren, die entfallen."
     },
     "loadMod": {
       "title": "Wie stark sie antwortet",
@@ -150,7 +150,7 @@
     },
     "plusCards": {
       "title": "Doppelt so viel wie eine 1K",
-      "text": "Eine 2K-Karte hat 32 Sektoren zu 4 Blöcken: Der Aufbau entspricht einer 1K, nur länger. Gibt es ein MAD-Verzeichnis, steht dessen zweiter Teil in Sektor 16, links beleuchtet.\nDiese Größe ist typisch für MIFARE Plus. Sie soll Classic-Karten durch sicherere ersetzen, ohne alle Anlagen auf einmal umzustellen."
+      "text": "Eine 2K-Karte hat 32 Sektoren zu 4 Blöcken: Der Aufbau entspricht einer 1K, nur länger. Gibt es ein MAD-Verzeichnis, steht dessen zweiter Teil in Sektor 16, zwischen den Bytes beleuchtet.\nDiese Größe ist typisch für MIFARE Plus. Sie soll Classic-Karten durch sicherere ersetzen, ohne alle Anlagen auf einmal umzustellen."
     },
     "plusLevels": {
       "title": "Sicherheitsstufen",
@@ -158,7 +158,7 @@
     },
     "pages": {
       "title": "Der Plan: Seiten zu 4 Bytes",
-      "text": "Hier gibt es keine Sektoren oder Blöcke. Der Speicher ist ein Heft mit winzigen Seiten zu 4 Bytes: Jede Zeile links ist eine Seite. Dieser Dump hat {count}.\nDie ersten vier Seiten, jetzt beleuchtet, sind besonders und bei allen Karten dieser Familie gleich: Identität, Sperren und eine Seite mit eigenen Regeln. Ab Seite 4 beginnen die Daten.\nMeist kann jeder alles ohne Schlüssel lesen."
+      "text": "Hier gibt es keine Sektoren oder Blöcke. Der Speicher ist ein Heft mit winzigen Seiten zu 4 Bytes: Jede Zeile mit Bytes ist eine Seite. Dieser Dump hat {count}.\nDie ersten vier Seiten, jetzt beleuchtet, sind besonders und bei allen Karten dieser Familie gleich: Identität, Sperren und eine Seite mit eigenen Regeln. Ab Seite 4 beginnen die Daten.\nMeist kann jeder alles ohne Schlüssel lesen."
     },
     "pagesUid": {
       "title": "Die UID, zweigeteilt",
@@ -178,7 +178,7 @@
     },
     "dynamicLocks": {
       "title": "Sperren für den übrigen Speicher",
-      "text": "Die Sperrbits in Seite 2 reichen nur bis Seite 15. Größere Karten haben weitere nach den Daten, links beleuchtet.\nSie funktionieren genauso, aber jedes Bit schützt mehrere Seiten auf einmal. Auch sie sind nicht umkehrbar."
+      "text": "Die Sperrbits in Seite 2 reichen nur bis Seite 15. Größere Karten haben weitere nach den Daten, zwischen den Bytes beleuchtet.\nSie funktionieren genauso, aber jedes Bit schützt mehrere Seiten auf einmal. Auch sie sind nicht umkehrbar."
     },
     "config": {
       "title": "Die Einstellungen der Karte",
@@ -190,7 +190,7 @@
     },
     "threeCounters": {
       "title": "Drei Zähler",
-      "text": "Diese Karte hat drei 24-Bit-Zähler, die nur steigen können, bis 16.777.215. Ideal zum Zählen von Fahrten, denn niemand kann sie zurückdrehen.\nSie stehen in keiner Seite: Ein eigener Befehl liest sie. Deshalb finden Sie sie links nicht, sondern nur, wenn das Dateiformat sie speichert, wie Flipper Zero und Proxmark3."
+      "text": "Diese Karte hat drei 24-Bit-Zähler, die nur steigen können, bis 16.777.215. Ideal zum Zählen von Fahrten, denn niemand kann sie zurückdrehen.\nSie stehen in keiner Seite: Ein eigener Befehl liest sie. Deshalb finden Sie sie nicht zwischen den Bytes, sondern nur, wenn das Dateiformat sie speichert, wie Flipper Zero und Proxmark3."
     },
     "authC": {
       "title": "3DES-Authentifizierung",
@@ -218,7 +218,7 @@
     },
     "ndef": {
       "title": "Die NDEF-Nachricht",
-      "text": "NDEF ist die gemeinsame Sprache der Tags: ein Link, ein Text, ein Kontakt, ein WLAN.\nDie Nachricht, links beleuchtet, steckt in einem Umschlag: 03 heißt, dass eine NDEF-Nachricht beginnt, dann folgen ihre Länge und der Inhalt, und FE markiert das Ende. Darin stehen ein oder mehrere Records mit eigenem Typ: U für einen Link, T für einen Text, Sp für ein Smart Poster.\nBei Links ist der Anfang gekürzt, um Platz zu sparen: Ein einziges Byte, 04, steht für https://. Auf der Seite Inhalt sehen Sie alles übersetzt."
+      "text": "NDEF ist die gemeinsame Sprache der Tags: ein Link, ein Text, ein Kontakt, ein WLAN.\nDie Nachricht, zwischen den Bytes beleuchtet, steckt in einem Umschlag: 03 heißt, dass eine NDEF-Nachricht beginnt, dann folgen ihre Länge und der Inhalt, und FE markiert das Ende. Darin stehen ein oder mehrere Records mit eigenem Typ: U für einen Link, T für einen Text, Sp für ein Smart Poster.\nBei Links ist der Anfang gekürzt, um Platz zu sparen: Ein einziges Byte, 04, steht für https://. Auf der Seite Inhalt sehen Sie alles übersetzt."
     },
     "readCounter": {
       "title": "Der Lesezähler",
@@ -230,7 +230,7 @@
     },
     "srixMap": {
       "title": "Der Plan: Blöcke zu 4 Bytes",
-      "text": "Das ist ein ST-Chip, eine andere Familie als MIFARE. Der Speicher hat {count} Blöcke zu 4 Bytes, und jede Zeile links ist ein Block.\nDie ersten sieben, jetzt beleuchtet, haben eigene Regeln. Die Daten beginnen bei Block 7. Die letzte Zeile ist Block 255 mit den Sperren.\nEs gibt keine Schlüssel: Jeder kann alles lesen."
+      "text": "Das ist ein ST-Chip, eine andere Familie als MIFARE. Der Speicher hat {count} Blöcke zu 4 Bytes, und jede Zeile mit Bytes ist ein Block.\nDie ersten sieben, jetzt beleuchtet, haben eigene Regeln. Die Daten beginnen bei Block 7. Die letzte Zeile ist Block 255 mit den Sperren.\nEs gibt keine Schlüssel: Jeder kann alles lesen."
     },
     "srixUid": {
       "title": "Die UID steht nicht im Speicher",

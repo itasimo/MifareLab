@@ -64,7 +64,7 @@
       "diff": "Vergleichen",
       "project": "Projekt",
       "audit": "Prüfung",
-      "access": "Zugriffsbits",
+      "access": "Rechte",
       "simulate": "Simulieren",
       "scripts": "Skripte",
       "more": "Hilfe und Einstellungen"
@@ -305,6 +305,10 @@
       "limits": {
         "title": "Was die Prüfung nicht wissen kann",
         "text": "Sie beurteilt nur, was im Dump zu sehen ist. Sie probiert keine Schlüssel aus und weiß nicht, was die Leser oder das zentrale System kontrollieren.\nEine Karte ohne Befund kann trotzdem zu einem schwachen System gehören, und umgekehrt."
+      },
+      "who": {
+        "title": "Wer darf was",
+        "text": "Die Tabelle fasst die Rechte der ganzen Karte zusammen: welcher Schlüssel in jedem Sektor lesen, schreiben, erhöhen oder verringern darf. Der Stift öffnet unten die Rechte dieses Sektors.\nDas geht mit jeder Karte: Bei NTAG und Ultralight sehen Sie schreibgeschützte Seiten und das Passwort, bei SRIX die geschützten Blöcke."
       },
       "bytes": {
         "title": "Zugriffsbits: der Rechner",

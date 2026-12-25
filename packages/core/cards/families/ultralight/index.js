@@ -2,6 +2,7 @@ import { isKnown } from '../../../src/bytes';
 import { ultralightBccValid } from '../../../src/dump';
 import { configPages, lockPages } from '../../../src/ultralight';
 import { audit } from './audit';
+import { controlsOf } from './controls';
 import { describe } from './describe';
 import { edit } from './edit';
 import { createTag, ndefArea, ndefRoom, tagRoom } from './ndef';
@@ -22,6 +23,7 @@ export default {
     id: 'ultralight',
     order: 20,
     topic: 'ultralight',
+    accessTopic: 'lock',
     familyLesson: 'ultralight',
     unitSize: 4,
     userStart: 4,
@@ -111,6 +113,7 @@ export default {
     },
 
     rulesOf,
+    controlsOf,
     actorsOf: ({ card }) => (card.config ? ['any', 'password'] : ['any']),
     audit,
     edit,

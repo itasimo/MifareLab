@@ -11,7 +11,7 @@ import { countEdits, setByte, setBytes } from '@mifarelab/core/edit';
 import { unitOfInfo } from '../guide';
 import { useApp } from '../state/useApp';
 import { useBack } from '../state/useBack';
-import { usePhone } from '../state/usePhone';
+import { usePhone, useTouch } from '../state/usePhone';
 import { useStage } from '../state/useStage';
 
 const nothing = () => {};
@@ -25,7 +25,8 @@ export default function View({ dump }) {
     const [fix, setFix] = useState(settings.fix);
     const [isHistory, setIsHistory] = useStage('history', false);
     const grid = useRef(null);
-    const phone = usePhone();
+    const [phone, touch] = [usePhone(), useTouch()];
+    const hasPad = phone || touch;
     const size = unitSize(dump);
     const edits = useMemo(() => countEdits(dump), [dump]);
     const original = useMemo(() => {
@@ -49,7 +50,7 @@ export default function View({ dump }) {
         if (cursor !== null) grid.current.querySelector(`[data-byte="${cursor}"]`)?.scrollIntoView({ block: 'nearest' });
     }, [cursor]);
 
-    useBack(phone && cursor !== null ? () => { setCursor(null); setDigit(''); } : null);
+    useBack(hasPad && cursor !== null ? () => { setCursor(null); setDigit(''); } : null);
 
     const onKeyDown = (event) => {
         if (event.ctrlKey || event.metaKey) {
@@ -93,9 +94,9 @@ export default function View({ dump }) {
     return (
         <div className="flex h-full flex-col">
             <div data-tour="edit-bar" className="bar @container flex h-12 shrink-0 items-center gap-x-4 border-b border-line px-5">
-                <span className="min-w-0 flex-1 truncate text-muted max-phone:hidden">{edits ? t('edit.count', { count: edits }) : t('edit.hint')}</span>
-                <label className="flex shrink-0 items-center gap-2 whitespace-nowrap" title={t('edit.fixHint')}>
-                    <input type="checkbox" checked={fix} onChange={(event) => setFix(event.target.checked)} /><span>{t('edit.fix')}</span>
+                <span className="min-w-0 flex-1 truncate text-muted max-phone:hidden low:invisible">{edits ? t('edit.count', { count: edits }) : t('edit.hint')}</span>
+                <label className="flex shrink-0 items-center gap-2 whitespace-nowrap max-phone:mr-auto max-phone:min-w-0 max-phone:shrink! max-phone:leading-tight max-phone:whitespace-normal" title={t('edit.fixHint')}>
+                    <input type="checkbox" className="shrink-0" checked={fix} onChange={(event) => setFix(event.target.checked)} /><span>{t('edit.fix')}</span>
                 </label>
                 <button className="button flex items-center gap-1.5" aria-label={t('edit.undo')} title={t('edit.undo')} disabled={!dump.previous} onClick={() => { setDigit(''); undoEdit(dump); }}><Icon name="undo" className="h-4 w-4" /><span className="hidden @3xl:inline">{t('edit.undo')}</span></button>
                 <button className="button" aria-label={t('edit.redo')} title={t('edit.redo')} disabled={!dump.future} onClick={() => { setDigit(''); redoEdit(dump); }}><Icon name="redo" className="h-4 w-4" /></button>
@@ -130,7 +131,7 @@ export default function View({ dump }) {
                     })}
                 </Sections>
             </div>
-            {phone && cursor !== null && !guide.length && !tutorial && !isHistory && <HexPad onKey={(key) => onKeyDown({ key, preventDefault: nothing })} />}
+            {hasPad && cursor !== null && !guide.length && !tutorial && !isHistory && <HexPad onKey={(key) => onKeyDown({ key, preventDefault: nothing })} />}
             {isHistory && !guide.length && !tutorial && <HistoryPanel dump={dump} onClose={() => setIsHistory(false)} onShow={move} />}
             </div>
         </div>

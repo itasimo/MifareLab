@@ -30,10 +30,10 @@ function Topic({ id, title, icon, topic, children }) {
     return <section data-tour={`content-${id}`} className="flex flex-col gap-2"><h2 className="flex items-center gap-2 text-xl font-bold"><Icon name={icon} className="h-6 w-6 text-accent" />{title}<InfoButton topic={topic} /></h2>{children}</section>;
 }
 
-/** Label on the left, text on the right. */
+/** Label on the left, text on the right; on a phone, one above the other. */
 const Entry = ({ label, icon, topic, children }) => (
-    <div className="flex gap-4 border-b border-line py-1.5 last:border-0">
-        <dt className="flex w-52 shrink-0 items-start gap-2 text-muted">{icon && <Icon name={icon} className="mt-0.5 h-4 w-4" />}<span>{label}</span>{topic && <InfoButton topic={topic} />}</dt>
+    <div className="flex gap-4 border-b border-line py-1.5 last:border-0 max-phone:flex-col max-phone:gap-0.5">
+        <dt className="flex w-52 shrink-0 items-start max-phone:w-auto gap-2 text-muted">{icon && <Icon name={icon} className="mt-0.5 h-4 w-4" />}<span>{label}</span>{topic && <InfoButton topic={topic} />}</dt>
         <dd className="min-w-0 flex-1 break-words whitespace-pre-wrap select-text *:max-w-none">{children}</dd>
     </div>
 );

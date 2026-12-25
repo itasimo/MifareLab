@@ -54,11 +54,12 @@ export default function Reader() {
 
     const trouble = problem?.code ?? (status && !status.available ? 'noNfc' : status && !status.enabled ? 'nfcOff' : null);
     return (
-        <div className="flex h-full flex-col items-center gap-5 overflow-auto p-5 text-center">
-            <div className="relative my-4 flex h-44 w-44 shrink-0 items-center justify-center">
+        <div className="flex h-full flex-col items-center gap-5 overflow-auto p-5 text-center low:flex-row low:items-start low:justify-center low:gap-12 low:p-3">
+            <div className="relative my-4 low:my-auto flex h-44 w-44 shrink-0 items-center justify-center">
                 {!trouble && <div className="waves reader-waves" aria-hidden="true"><span /><span /><span /><span /></div>}
                 <Icon name={trouble ? 'warning' : 'card'} className={`relative h-20 w-20 ${trouble ? 'text-danger' : 'text-accent'}`} />
             </div>
+            <div className="contents low:my-auto low:flex low:max-w-md low:flex-col low:items-center low:gap-3">
             <div className="max-w-md" role="status">
                 <h1 className="text-2xl font-bold">{t(trouble ? `reader.problem.${trouble}.title` : progress ? 'reader.reading' : 'reader.title')}</h1>
                 <p className="mt-1 text-muted">{trouble ? t(`reader.problem.${trouble}.text`) : t(progress ? 'reader.hold' : 'reader.text')}</p>
@@ -71,6 +72,7 @@ export default function Reader() {
             {dumps.length > 0 && !trouble && <label className="flex items-center gap-2"><input type="checkbox" checked={compare} onChange={(event) => setCompare(event.target.checked)} />{t('reader.compare', { name: dumps[0].name })}</label>}
             <button className="button flex items-center gap-2" onClick={() => pickFiles()}><Icon name="folder" />{t('reader.import')}</button>
             {status?.classic && <Keys keys={keys} onSave={saveKeys} />}
+            </div>
         </div>
     );
 }

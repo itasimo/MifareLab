@@ -1,3 +1,4 @@
+import { textAt } from '@mifarelab/core/text';
 import { isKnown } from '@mifarelab/core/bytes';
 import { getFields, getValue } from '@mifarelab/core/dump';
 
@@ -60,9 +61,11 @@ export const placeOfUnit = (dump, unit) => dump.card.placeOf(dump, unit);
 
 /**
  * Short name for what a block or page holds. For data blocks it is a guess based on their bytes.
+ * @param {Object|null} [text] Text that passes through it, see findTexts
+ * @param {Object[]} [parts] Parts with a certain meaning, see locateParts: they tell what comes after their end
  * @returns {{key: string, vars?: Object}} Text key
  */
-export function typeOfUnit(dump, unit) {
+export function typeOfUnit(dump, unit, text = null, parts = []) {
     const { bytes, known, card } = dump;
     const topic = topicOfUnit(dump, unit);
     if (topic === 'manufacturer' || topic === 'trailer') return { key: `type.${topic}` };
@@ -75,7 +78,9 @@ export function typeOfUnit(dump, unit) {
     if (place === 'mad') return { key: 'type.mad' };
     const data = bytes.subarray(start, end);
     if (isKnown(known, start, end) && data.every((byte) => byte === 0)) return { key: 'type.empty' };
-    if (place === 'ndef') return { key: 'type.ndef' };
+    if (text && !text.ndef) return { key: 'type.text' };
+    if (place === 'ndef' && (!parts.some(({ kind }) => kind === 'ndef') || textAt(parts.filter(({ kind }) => kind === 'ndef'), start, end))) return { key: 'type.ndef' };
+    if (text) return { key: 'type.text' };
     // Text padded with zeros. A page is too short to tell.
     const used = data.filter(Boolean);
     const isText = size >= 16 && isKnown(known, start, end) && used.length >= 4 && used.every((byte) => byte >= 0x20 && byte < 0x7f);

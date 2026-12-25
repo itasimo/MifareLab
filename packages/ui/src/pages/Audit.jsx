@@ -34,13 +34,13 @@ export default function Audit({ dump, onNavigate }) {
             <div className="mb-4 flex flex-wrap items-center gap-2">
                 <h1 className="mr-4 text-2xl font-bold">{t('audit.title')}</h1>
                 <span data-tour="severities" className="flex flex-wrap gap-2">{SEVERITIES.filter(count).map((severity) => <span key={severity} className="severity" data-severity={severity}>{t(`audit.severity.${severity}`)}: {count(severity)}</span>)}</span>
-                <span data-tour="exports" className="ml-auto flex flex-wrap items-center gap-1"><span className="text-muted">{t('report.export')}</span>{exports.map(([id, icon, run]) => <button key={id} className="button flex items-center gap-1.5" onClick={() => attempt(run)}><Icon name={icon} className="h-4 w-4" />{t(`report.${id}`)}</button>)}</span>
+                <span data-tour="exports" className="ml-auto flex flex-wrap items-center gap-1 max-phone:ml-0 max-phone:w-full"><span className="text-muted">{t('report.export')}</span>{exports.map(([id, icon, run]) => <button key={id} className="button flex items-center gap-1.5" onClick={() => attempt(run)}><Icon name={icon} className="h-4 w-4" />{t(`report.${id}`)}</button>)}</span>
             </div>
             <ul className="flex max-w-5xl flex-col gap-2">
                 {findings.map(({ id, severity, sectors, at, vars }) => (
-                    <li key={id} data-tour={`finding-${id}`} className="flex items-start gap-4 rounded-lg border border-line p-3">
+                    <li key={id} data-tour={`finding-${id}`} className="flex items-start gap-4 rounded-lg max-phone:flex-wrap max-phone:items-center max-phone:justify-between max-phone:gap-2 border border-line p-3">
                         <span className="severity w-20 shrink-0 text-center" data-severity={severity}>{t(`audit.severity.${severity}`)}</span>
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 max-phone:order-last max-phone:basis-full">
                             <h2 className="font-bold">{t(`audit.${id}.title`, vars)}</h2>
                             <p>{t(`audit.${id}.text`, vars)}</p>
                             {sectors?.length > 0 && <p className="text-muted">{t('audit.sectors', { list: sectors.join(', ') })}</p>}
@@ -49,9 +49,9 @@ export default function Audit({ dump, onNavigate }) {
                     </li>
                 ))}
                 {plugins.checks.map(({ plugin, title, text, severity, at }, i) => (
-                    <li key={`plugin-${i}`} className="flex items-start gap-4 rounded-lg border border-line p-3">
+                    <li key={`plugin-${i}`} className="flex items-start gap-4 rounded-lg max-phone:flex-wrap max-phone:items-center max-phone:justify-between max-phone:gap-2 border border-line p-3">
                         <span className="severity w-20 shrink-0 text-center" data-severity={severity}>{t(`audit.severity.${severity}`)}</span>
-                        <div className="min-w-0 flex-1"><h2 className="font-bold">{title}</h2><p>{text}</p><p className="text-muted">{t('plugin.by', { name: plugin })}</p></div>
+                        <div className="min-w-0 flex-1 max-phone:order-last max-phone:basis-full"><h2 className="font-bold">{title}</h2><p>{text}</p><p className="text-muted">{t('plugin.by', { name: plugin })}</p></div>
                         {at !== null && <button className="button shrink-0" onClick={() => onNavigate('structure', at)}>{t('audit.show')}</button>}
                     </li>
                 ))}

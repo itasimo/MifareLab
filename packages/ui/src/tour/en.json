@@ -64,7 +64,7 @@
       "diff": "Diff",
       "project": "Project",
       "audit": "Audit",
-      "access": "Access bits",
+      "access": "Permissions",
       "simulate": "Simulate",
       "scripts": "Scripts",
       "more": "Help and settings"
@@ -305,6 +305,10 @@
       "limits": {
         "title": "What the audit cannot know",
         "text": "It only judges what can be seen in the dump. It does not try keys, and does not know what the readers or the central system check.\nA card without problems here can still be part of a weak system, and the other way round."
+      },
+      "who": {
+        "title": "Who can do what",
+        "text": "The table sums up the permissions of the whole card: for each sector, which key can read, write, increase or decrease. The pencil opens the permissions of that sector below.\nIt works with every card: NTAG and Ultralight show read-only pages and the password, SRIX the protected blocks."
       },
       "bytes": {
         "title": "Access bits: the calculator",

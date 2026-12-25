@@ -1,4 +1,5 @@
 import { hexRange } from '../../../src/bytes';
+import { setBytes } from '../../../src/edit';
 import { ultralightBccValid } from '../../../src/dump';
 import { audit, describe } from './describe';
 import { COUNTERS, SYSTEM_BLOCK, chipCode, protectedBlocks, systemUnit } from './memory';
@@ -21,6 +22,7 @@ export default {
     unit: 'block',
     topic: 'srix',
     settingsTopic: 'stLock',
+    accessTopic: 'stLock',
     dataTopic: 'stBlock',
     familyLesson: 'srix',
     unitSize: 4,
@@ -86,6 +88,18 @@ export default {
         if (unit > 15) return { state: 'ok', ops: { read: ['any'], write: ['any'] } };
         const blocks = protectedBlocks(dump);
         return blocks ? { state: 'ok', ops: { read: ['any'], write: blocks.includes(unit) ? [] : ['any'] } } : { state: 'unread' };
+    },
+    limitOf: ({ card }, unit) => (COUNTERS.includes(unit) ? 'stCounter' : card.reloads && unit < 5 ? 'stOtp' : null),
+    /** Lock bits of block 255. A bit at 0 protects its block; with 8 of them the first stands for blocks 7 and 8. */
+    controlsOf(dump) {
+        const { bytes, known, card } = dump;
+        const system = systemUnit(dump);
+        if (system === null) return [];
+        const bits = card.lockBits === 16 ? Array.from({ length: 16 }, (_, block) => [2 + (block >> 3), block & 7, block, block]) : Array.from({ length: 8 }, (_, bit) => [3, bit, bit ? 8 + bit : 7, 8 + bit]);
+        return bits.map(([byte, bit, first, last]) => {
+            const at = system * 4 + byte;
+            return { id: `lock-${first}`, group: 'lock', kind: 'toggle', range: [first, last], at, value: known[at] ? !((bytes[at] >> bit) & 1) : null, set: (on) => setBytes(dump, at, [on ? bytes[at] & ~(1 << bit) : bytes[at] | (1 << bit)], false) };
+        });
     },
     audit,
     operationsOf,

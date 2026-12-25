@@ -32,9 +32,9 @@ export default function Diff() {
     return (
         <div className="flex h-full flex-col">
             <div className="bar @container flex h-12 shrink-0 items-center gap-x-4 border-b border-line px-5 whitespace-nowrap">
-                <span className="min-w-0 flex-1 truncate">{!comparing ? t('diff.hint') : count ? t('diff.count', { count }) : t('diff.same')}</span>
-                <label data-tour="only" className="flex items-center gap-2">
-                    <input type="checkbox" checked={onlyDifferences} disabled={!comparing} onChange={(event) => setOnlyDifferences(event.target.checked)} />
+                <span className="min-w-0 flex-1 truncate max-phone:text-xs max-phone:leading-tight max-phone:whitespace-normal">{!comparing ? t('diff.hint') : count ? t('diff.count', { count }) : t('diff.same')}</span>
+                <label data-tour="only" className={`flex items-center gap-2 ${comparing ? '' : 'max-phone:hidden'} max-phone:min-w-0 max-phone:flex-1 max-phone:basis-0 max-phone:text-xs max-phone:leading-tight max-phone:whitespace-normal`}>
+                    <input type="checkbox" className="shrink-0" checked={onlyDifferences} disabled={!comparing} onChange={(event) => setOnlyDifferences(event.target.checked)} />
                     {t('diff.only')}
                 </label>
                 <button className={`button flex items-center gap-1.5 ${finding ? 'active' : ''}`} aria-label={t('finder.open')} title={t('finder.open')} aria-pressed={finding} onClick={() => setFinding(!finding)}><Icon name="target" className="h-4 w-4" /><span className="hidden @3xl:inline">{t('finder.open')}</span></button>

@@ -19,6 +19,7 @@ export const proxmarkJson = {
         } catch {
             throw new DumpError('invalidJson');
         }
+        if (json.FileType && !/^(mfc|mfu$|14b v2$)/.test(json.FileType)) throw new DumpError('unsupportedDevice', String(json.FileType));
         if (!json.blocks || typeof json.blocks !== 'object') throw new DumpError('noData');
         const units = new Map(Object.entries(json.blocks).map(([index, hex]) => {
             if (!/^\d+$/.test(index) || Number(index) > 1023) throw new DumpError('invalidBlock', index);
@@ -35,7 +36,7 @@ export const proxmarkJson = {
             const { bytes, known } = mergeUnits(units, Math.max(...units.keys()) + 1, 4);
             return withUid(fromMemory(bytes, known, name), meta);
         }
-        if (!/^mfc/.test(json.FileType ?? '')) throw new DumpError('unsupportedDevice', String(json.FileType));
+        if (!json.FileType) throw new DumpError('unsupportedDevice', '');
         return classicFromBlocks(units, meta);
     },
     serialize(dump) {

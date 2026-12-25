@@ -193,6 +193,23 @@ body {
     .byte.lit {
         background: color-mix(in srgb, var(--accent) var(--tint), transparent);
     }
+    /* Bytes of a text, in the color it has in the Structure page. The text that is pointed at stands out whole. */
+    .byte.text-byte:not(.selected) {
+        background-color: color-mix(in srgb, #2fb457 var(--tint), transparent);
+    }
+    .byte.text-byte.active:not(.selected) {
+        background-color: color-mix(in srgb, #2fb457 calc(var(--tint) + 30%), transparent);
+    }
+    /* Bytes with a certain meaning that are no text: NDEF data, application directory, copies of the UID. */
+    .byte.part-byte:not(.selected) {
+        background-color: color-mix(in srgb, #9b6bff var(--tint), transparent);
+    }
+    .byte.part-byte[data-part="uidCopy"]:not(.selected) {
+        background-color: color-mix(in srgb, #2f8fff var(--tint), transparent);
+    }
+    .byte:is(.text-byte, .part-byte).first { border-radius: 4px 0 0 4px; }
+    .byte:is(.text-byte, .part-byte).last { border-radius: 0 4px 4px 0; }
+    .byte:is(.text-byte, .part-byte).first.last { border-radius: 4px; }
     .byte.selected {
         background: var(--accent);
         color: var(--base);
@@ -296,12 +313,35 @@ body {
     .swatch:has(:checked) { box-shadow: 0 0 0 2px var(--base), 0 0 0 4px var(--ink); }
     .swatch:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 5px; }
 
+    /* The text box lies on its colored copy, so both need the same letters in the same places. */
+    .script :is(pre, textarea) { margin: 0; border: 0; font: inherit; line-height: 1.5; letter-spacing: normal; tab-size: 4; white-space: pre; }
+    .script-list {
+        --top: min(calc((var(--line-at) + 1) * 1.5em + var(--pad) - var(--y)), calc(100% - 8rem));
+        top: var(--top);
+        max-height: min(13rem, calc(100% - var(--top)));
+        left: clamp(0px, calc(var(--column-at) * 1ch + var(--pad) - var(--x)), calc(100% - 20rem));
+    }
+    .script-bar { scrollbar-width: none; }
+    .script-bar::-webkit-scrollbar { display: none; }
+    .suggestion {
+        flex-shrink: 0;
+        min-width: 2.25rem;
+        height: 2.25rem;
+        padding-inline: 0.6rem;
+        border-radius: 0.375rem;
+        background: var(--raised);
+    }
+    .suggestion:active { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+
     .hypothesis { border-radius: 0.25rem; padding-inline: 0.35rem; text-align: center; font-size: 0.875rem; }
     .hypothesis[data-strength="strong"] { background: color-mix(in srgb, #2fb457 45%, transparent); }
     .hypothesis[data-strength="fair"] { background: color-mix(in srgb, #ff9500 40%, transparent); }
     .hypothesis[data-strength="weak"] { background: var(--raised); }
 
     .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
         border: 1px solid var(--line);
         border-radius: 1rem;
         padding: 0 0.6rem;
@@ -381,6 +421,16 @@ body {
     .bar > * { flex-shrink: 0; }
     .bar::-webkit-scrollbar { display: none; }
 }
+/* Fingers are wider than a pointer. */
+@media (hover: none) and (pointer: coarse) {
+    .button, .chip, select, input:not([type="checkbox"], [type="radio"], [type="color"]) { min-height: 2.5rem; }
+    .button { padding-inline: 0.625rem; }
+    .chip { border-radius: 1.25rem; }
+    :is([type="checkbox"], [type="radio"]):not(.switch, .sr-only) { width: 1.25rem; height: 1.25rem; }
+    @media (max-height: 479px) {
+        .button, .chip, select, input:not([type="checkbox"], [type="radio"], [type="color"]) { min-height: 2.25rem; }
+    }
+}
 /* Fingers need no scrollbars to pull, and the space they take is precious. */
 @media (hover: none) {
     ::-webkit-scrollbar { width: 0.25rem; height: 0.25rem; }
@@ -433,6 +483,14 @@ body {
 }
 @keyframes tour-in {
     from { opacity: 0; translate: 0 0.5rem; }
+}
+
+/* While writing a script on a phone, the keyboard takes half of the screen: the code gets the rest. */
+@media (max-width: 639px), (max-height: 479px) {
+    body:has(.script textarea:focus) .script-run { display: none; }
+}
+@media (max-width: 639px) {
+    body:has(.script textarea:focus) nav { display: none; }
 }
 
 /* First start: waves like those on NFC readers, spreading from the center. */

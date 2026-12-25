@@ -64,7 +64,7 @@
       "diff": "Confronta",
       "project": "Progetto",
       "audit": "Verifica",
-      "access": "Bit di accesso",
+      "access": "Permessi",
       "simulate": "Simula",
       "scripts": "Script",
       "more": "Aiuto e impostazioni"
@@ -305,6 +305,10 @@
       "limits": {
         "title": "Che cosa la verifica non può sapere",
         "text": "Giudica solo quello che si vede nel dump. Non prova chiavi e non sa che cosa controllano i lettori o il sistema centrale.\nUna carta senza problemi qui può comunque far parte di un sistema debole, e viceversa."
+      },
+      "who": {
+        "title": "Chi può fare cosa",
+        "text": "La tabella riassume i permessi di tutta la carta: per ogni settore, quale chiave può leggere, scrivere, aumentare o diminuire. La matita apre i permessi di quel settore qui sotto.\nFunziona con ogni carta: su NTAG e Ultralight trovi le pagine in sola lettura e la password, sulle SRIX i blocchi protetti."
       },
       "bytes": {
         "title": "Bit di accesso: la calcolatrice",

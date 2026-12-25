@@ -24,6 +24,7 @@ export default {
     unit: 'block',
     topic: 'classic',
     settingsTopic: 'manufacturer',
+    accessTopic: 'access',
     dataTopic: 'dataBlock',
     familyLesson: 'classic',
     unitSize: 16,

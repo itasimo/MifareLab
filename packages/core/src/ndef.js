@@ -66,10 +66,19 @@ export function locateNdef(dump) {
         add('tlvType', at, at + 1);
         add('tlvLength', at + 1, start);
         if (type === 0x03) locateRecords(bytes, start, end, add);
-        else add('payload', start, end, { record: '0' });
+        else add('payload', start, end, { record: '0', block: dump.card.keyed ? null : CONTROL_TYPES[type] });
         at = end;
     }
     return parts;
+}
+
+/** @returns {number|null} First byte of old content left after the end of the NDEF data, which readers skip */
+export function findLeftover(dump) {
+    const end = locateNdef(dump).find(({ role }) => role === 'terminator')?.ranges[0][1];
+    if (!end) return null;
+    const { bytes, known, offsets } = dump.card.ndefArea(dump);
+    const used = Array.from(bytes, (byte, i) => (byte && known[i] ? (offsets ? offsets[i] : 16 + i) : -1)).filter((at) => at >= end);
+    return used.length >= 4 ? used[0] : null;
 }
 
 function locateRecords(bytes, start, end, add, prefix = '') {
@@ -229,4 +238,46 @@ function parseWifi(payload) {
             encryption: WIFI_ENCRYPTION[number(fields.get(WSC.encryption))] ?? '?',
         };
     });
+}
+
+/** What the types of the TLV blocks mean: NFC Forum Type 2 Tag, and AN1304 for MIFARE Classic, which has no control blocks. */
+const TLV_TYPES = { 0x03: 'message', 0xfd: 'private' };
+const CONTROL_TYPES = { 0x01: 'lockControl', 0x02: 'memoryControl' };
+
+/**
+ * Explains one byte of a part found by `locateNdef`.
+ * @returns {[string, Object]} Key of a text under `ndef.part`, and its values
+ */
+export function describePart(dump, { role, ranges, record, block }, at) {
+    const places = ranges.flatMap(([start, end]) => Array.from({ length: end - start }, (_, i) => start + i));
+    const bytes = Uint8Array.from(places, (place) => dump.bytes[place]);
+    const code = bytes[0].toString(16).padStart(2, '0').toUpperCase();
+    if (role === 'tlvType') return [TLV_TYPES[bytes[0]] || (!dump.card.keyed && CONTROL_TYPES[bytes[0]]) || 'unknownType', { code }];
+    if (role === 'tlvLength') return ['blockLength', { count: bytes.length > 1 ? (bytes[1] << 8) | bytes[2] : bytes[0] }];
+    if (role === 'uriPrefix') return URI_PREFIXES[bytes[0]] ? ['prefix', { code, prefix: URI_PREFIXES[bytes[0]] }] : ['noPrefix', { code }];
+    if (role === 'textHeader') return ['language', { language: utf8(bytes.subarray(1)) }];
+    if (role === 'payload' && block && bytes.length === 3) return describeControl(block, bytes, places.indexOf(at));
+    if (role === 'payload') return [record === '0' ? 'blockContent' : 'content', {}];
+    if (role === 'terminator') return ['end', { code }];
+    // Header of a record: flags, length of the type, length of the content, length of the ID, type, ID.
+    const index = places.indexOf(at);
+    const lengthEnd = bytes[0] & 0x10 ? 3 : 6;
+    const typeAt = lengthEnd + (bytes[0] & 8 ? 1 : 0);
+    if (index === 0) return ['flags', {}];
+    if (index === 1) return ['typeLength', { count: bytes[1] }];
+    if (index < lengthEnd) return ['contentLength', { count: lengthEnd === 3 ? bytes[2] : new DataView(bytes.buffer).getUint32(2) }];
+    if (index < typeAt) return ['idLength', { count: bytes[index] }];
+    if (index < typeAt + bytes[1]) return ['type', { type: utf8(bytes.subarray(typeAt, typeAt + bytes[1])) }];
+    return ['id', { id: utf8(bytes.subarray(typeAt + bytes[1])) }];
+}
+
+/**
+ * Lock and memory control blocks say where the dynamic lock bytes and the reserved bytes are (AN1303, 6.5.1.1):
+ * place, size, and two exponents of 2, for the bytes that a lock bit protects and for the unit that places count in.
+ */
+function describeControl(block, [position, size, control], index) {
+    const at = (position >> 4) * 2 ** (control & 15) + (position & 15);
+    if (index === 0) return [block === 'lockControl' ? 'lockPosition' : 'memoryPosition', { page: at >> 2, byte: at & 3 }];
+    if (index === 1) return [block === 'lockControl' ? 'lockSize' : 'memorySize', { count: size || 256 }];
+    return block === 'lockControl' ? ['lockUnit', { count: 2 ** (control >> 4), unit: 2 ** (control & 15) }] : ['memoryUnit', { unit: 2 ** (control & 15) }];
 }

@@ -82,6 +82,7 @@ Only for `ultralight`:
 | `page3` | `'otp'`, or `'cc'` on chips sold as NFC tags |
 | `locks` | Lock bits after page 15: `evenLocks` or `mixedLocks` |
 | `config` | Function that explains the configuration pages |
+| `login` | Where the settings of the password are, so that the Permissions page can change them |
 | `counters` | Number of counters outside the memory |
 | `blank` | Factory content of some pages, for new tags |
 | `ndef.size` | Third byte of the capability container |

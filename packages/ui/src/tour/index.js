@@ -124,9 +124,10 @@ export const TOUR = [
         { id: 'limits', demo: 'city', target: [part('audit-note')] },
     ] },
     { id: 'access', page: 'access', steps: [
+        { id: 'who', target: [part('access-table')], stage: purse },
         { id: 'bytes', target: [part('access-bar')], stage: purse },
-        { id: 'conditions', target: ['main section:nth-of-type(1)'], stage: purse },
-        { id: 'keys3', target: ['main section:nth-of-type(2)'], stage: purse },
+        { id: 'conditions', target: [part('access-data')], stage: purse },
+        { id: 'keys3', target: [part('access-trailer')], stage: purse },
         { id: 'apply', target: [part('access-load')], stage: purse },
     ] },
     { id: 'simulate', page: 'simulate', steps: [

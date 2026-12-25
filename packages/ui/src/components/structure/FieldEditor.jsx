@@ -57,7 +57,7 @@ export default function FieldEditor({ dump, selection, current, analysis, onShow
     };
     return (
         <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
-            <form className="grid w-80 grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5" onSubmit={save}>
+            <form className="grid w-80 max-phone:w-full grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5" onSubmit={save}>
                 <p className="col-span-2 truncate" title={hexRange(dump, start, end)}>
                     <span className="text-muted">{t(`finder.${dump.card.unit}`, { unit: unitNumber(dump, Math.floor(start / size)) })} +{start % size}, {end - start} byte </span>{hexRange(dump, start, Math.min(end, start + 12))}
                 </p>

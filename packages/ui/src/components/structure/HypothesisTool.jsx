@@ -2,12 +2,13 @@ import { useMemo } from 'react';
 import { TYPES, readField } from '@mifarelab/core/decoders';
 import { placeOfByte } from '@mifarelab/core/dump';
 import { findHypotheses, parseFacts } from '@mifarelab/core/hypotheses';
+import Icon from '../Icon';
 import { overlap } from '@mifarelab/core/structure';
 import { useApp } from '../../state/useApp';
 import { useStage } from '../../state/useStage';
 
 const MAX_SHOWN = 40;
-const NAMES = { amount: 'credit', time: 'time', date: 'date', number: 'number', text: 'label' };
+const NAMES = { amount: 'credit', time: 'time', date: 'date', number: 'number', text: 'label', link: 'link' };
 
 /** Cards keep time in UTC or as shown on the clock: tries both, and keeps the better of two equal ideas. */
 function search(dump, siblings, facts) {
@@ -48,16 +49,16 @@ export default function HypothesisTool({ dump, analysis, onSelect }) {
                 {facts.map((fact, i) => <span key={i} className="chip"><span className="text-muted">{t(`hypo.fact.${fact.kind}`)}</span> {fact.raw}</span>)}
             </div>
             <p className="text-sm text-muted" role="status">{!sentence.trim() ? t('hypo.hint') : !facts.length ? t('hypo.noFacts') : !found.length ? t('hypo.nothing') : t(siblings.length > 1 ? 'hypo.count' : 'hypo.countSingle', { count: found.length })}</p>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(26rem,1fr))] gap-x-3 gap-y-0.5">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(26rem,100%),1fr))] gap-x-3 gap-y-0.5">
                 {found.map((result, i) => (
                     <li key={i} className="flex items-center gap-1">
                         <button className="reading min-w-0" onClick={() => onSelect({ start: result.start, end: result.end })}>
                             <span className="hypothesis w-16 shrink-0" data-strength={result.strength}>{t(`hypo.strength.${result.strength}`)}</span>
                             <span className="w-14 shrink-0 text-muted">{placeOfByte(dump, result.start)}</span>
-                            <span className="shrink-0 font-bold">{result.before === undefined ? show(result) : `${show(result, result.before)} → ${show(result, result.after)}`}</span>
-                            <span className="truncate text-muted" title={t(`hypo.why.${result.why}`)}>{t(`hypo.why.${result.why}`)}</span>
+                            <span className="shrink-0 font-bold max-phone:min-w-0 max-phone:shrink max-phone:truncate">{result.before === undefined ? show(result) : `${show(result, result.before)} → ${show(result, result.after)}`}</span>
+                            <span className="truncate text-muted max-phone:hidden" title={t(`hypo.why.${result.why}`)}>{t(`hypo.why.${result.why}`)}</span>
                         </button>
-                        <button className="button shrink-0 py-0!" onClick={() => define(result)}>{t('checksum.apply')}</button>
+                        <button className="button shrink-0 py-0!" aria-label={t('checksum.apply')} title={t('checksum.apply')} onClick={() => define(result)}><Icon name="plus" className="h-5 w-5 sm:hidden" /><span className="max-phone:hidden">{t('checksum.apply')}</span></button>
                     </li>
                 ))}
             </ul>

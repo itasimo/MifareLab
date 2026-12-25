@@ -2,6 +2,7 @@ import { isKnown } from './bytes';
 import { isTrailer } from './classic';
 import { TYPES, readBits } from './decoders';
 import { getValue } from './dump';
+import { URI_PREFIXES, locateNdef } from './ndef';
 
 /**
  * Turns what the user remembers ("paid 1.50 at 8:15 on 3 December") into fields that could hold it. Nothing here
@@ -11,12 +12,16 @@ import { getValue } from './dump';
 const DAY = 86400;
 const DECREASE = /\b(pag\w*|spes\w*|spend\w*|paid|pay|spent|cost\w*|bezahl\w*|ausgegeben|scalat\w*)\b/i;
 const INCREASE = /\b(ricaric\w*|caric\w*|versat\w*|top(ped)?[ -]?up|recharg\w*|added|aufgeladen|eingezahlt)\b/i;
+const LINK_WORDS = /\b(links?|url|sit[oi]|web ?sites?|webseiten?|collegament[oi])\b/i;
+/** Addresses: with a scheme, an email, an IP address or a plain domain. */
+const ADDRESS = /(?:\b(?:[a-z][a-z\d+.-]*:\/\/|mailto:|tel:)[^\s"“”«»]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\b(?:\d{1,3}(?:\.\d{1,3}){3}|(?:[a-z\d-]+\.)+[a-z]{2,})(?![\w.]*\w)(?::\d+)?(?:\/[^\s"“”«»]*)?)/gi;
 
 /**
  * Reads facts out of a sentence in Italian, English or German.
  * @param {number} [now] Milliseconds, for "today" and "yesterday"
- * @returns {{kind: 'amount'|'time'|'date'|'number'|'text', raw: string, value: number|string, change?: -1|1}[]} Amounts in
- *   hundredths, times in minutes, dates in days since 1970
+ * @returns {{kind: 'amount'|'time'|'date'|'number'|'text'|'link', raw: string, value: number|string, change?: -1|1}[]} Amounts in
+ *   hundredths, times in minutes, dates in days since 1970. A `link` is any link, when the user
+ *   does not say which. Words with nothing else to look for are a text
  */
 export function parseFacts(sentence, now = Date.now()) {
     const facts = [];
@@ -35,6 +40,11 @@ export function parseFacts(sentence, now = Date.now()) {
         return new Date(time).getUTCDate() === day && month > 0 && month < 13 ? { kind: 'date', value: time / 1000 / DAY } : null;
     };
     take(/["“”«»]([^"“”«»]+)["“”«»]/g, (text) => ({ kind: 'text', value: text.trim() }));
+    rest = rest.replace(ADDRESS, (raw) => {
+        const value = raw.replace(/[.,;:!?)]+$/, '');
+        facts.push({ raw: value, kind: 'text', value });
+        return ' | ';
+    });
     take(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g, (year, month, day) => date(Number(year), Number(month), Number(day)));
     take(/\b(\d{1,2})[/.](\d{1,2})[/.](\d{4}|\d\d)\b/g, (day, month, year) => date(Number(year) + (year.length === 2 ? 2000 : 0), Number(month), Number(day)));
     const today = new Date(now);
@@ -46,6 +56,10 @@ export function parseFacts(sentence, now = Date.now()) {
     take(/(?<![\d.,])(\d{1,6})(?:[.,](\d{1,2}))?\s*(?:€|\$|£|euro?s?\b|eur\b)/gi, amount);
     take(/(?<![\d.,])(\d{1,6})[.,](\d{2})(?![\d.,])/g, amount);
     take(/(?<![\w.,])(\d{1,10})(?![\w.,]*\d)/g, (digits) => (Number(digits) <= 0xffffffff ? { kind: 'number', value: Number(digits) } : null));
+    const word = !facts.length && LINK_WORDS.exec(sentence);
+    if (word) facts.push({ raw: word[0], kind: 'link', value: word[0] });
+    const text = sentence.trim();
+    if (!facts.length && text.length > 2) facts.push({ raw: text, kind: 'text', value: text });
     return facts;
 }
 
@@ -89,15 +103,35 @@ export function findHypotheses(dump, siblings, facts, { offset = -new Date().get
     const times = facts.filter(({ kind }) => kind === 'time');
     for (const fact of facts) {
         if (fact.kind === 'text') {
-            const wanted = [...new TextEncoder().encode(fact.value.toLowerCase())];
-            for (let start = 0; wanted.length > 1 && start + wanted.length <= bytes.length; start++) {
-                const matches = wanted.every((char, i) => known[start + i] && (bytes[start + i] | (bytes[start + i] >= 65 && bytes[start + i] <= 90 ? 32 : 0)) === char);
-                if (matches) add(fact, { start, end: start + wanted.length, type: 'text' }, wanted.length * 7, 'equal');
-            }
+            const value = fact.value.toLowerCase();
+            text(fact, value);
+            // A tag keeps the start of a link, such as https://, as one byte before the rest.
+            URI_PREFIXES.forEach((prefix, code) => prefix && value.startsWith(prefix) && text(fact, value.slice(prefix.length), code));
         }
+        if (fact.kind === 'link') links(fact);
         if (fact.kind === 'number' || fact.kind === 'amount') numbers(fact);
         if (fact.kind === 'date') daysOf(fact);
         if (fact.kind === 'time') clock(fact);
+    }
+
+    function text(fact, value, before) {
+        const wanted = [...new TextEncoder().encode(value)];
+        for (let start = before === undefined ? 0 : 1; wanted.length > 1 && start + wanted.length <= bytes.length; start++) {
+            if (before !== undefined && !(known[start - 1] && bytes[start - 1] === before)) continue;
+            const matches = wanted.every((char, i) => known[start + i] && (bytes[start + i] | (bytes[start + i] >= 65 && bytes[start + i] <= 90 ? 32 : 0)) === char);
+            if (matches) add(fact, { start, end: start + wanted.length, type: 'text' }, wanted.length * 7, 'equal');
+        }
+    }
+
+    function links(fact) {
+        const parts = locateNdef(dump);
+        for (const { role, record, ranges } of parts) {
+            if (role !== 'payload' || !parts.some((part) => part.role === 'uriPrefix' && part.record === record)) continue;
+            for (const [start, end] of ranges) add(fact, { start, end, type: 'text' }, chance + 20, 'link');
+        }
+        // Links written as plain text, outside a message or in what an older one left
+        const memory = Array.from(bytes, (byte, i) => (known[i] ? String.fromCharCode(byte) : '\0')).join('');
+        for (const { 0: raw, index } of memory.matchAll(/(?:https?:\/\/|www\.)[\x21-\x7e]{3,}/gi)) add(fact, { start: index, end: index + raw.length, type: 'text' }, chance + 15, 'link');
     }
 
     function numbers(fact) {

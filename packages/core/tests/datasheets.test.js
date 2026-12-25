@@ -59,7 +59,7 @@ describe('MF1S50YYX_V1 and MF1S70YYX_V1', () => {
     it('reads the load modulation status from byte 11 (figure 14, table 19)', () => {
         expect(describeField(dumpWith(1024, { 0: 'E4A7A739DD880400C08E1C2051802012' }), 0, 'loadMod')).toEqual([['loadModStrong']]);
         expect(describeField(dumpWith(1024, { 0: 'E4A7A739DD880400C08E1C0051802012' }), 0, 'loadMod')).toEqual([['loadModNormal']]);
-        expect(describeField(dumpWith(1024, { 0: 'E4A7A739DD880400C08E1CD751802012' }), 0, 'loadMod')).toEqual([]);
+        expect(describeField(dumpWith(1024, { 0: 'E4A7A739DD880400C08E1CD751802012' }), 0, 'loadMod')).toEqual([['loadModOther']]);
     });
 });
 
@@ -143,7 +143,7 @@ describe('Ultralight and NTAG lock bytes', () => {
     });
     it('explains the byte that always reads BD', () => {
         expect(describeField(tag(45, { [page(40)]: '000000BD' }), 40, 'reserved')).toEqual([['alwaysBd']]);
-        expect(describeField(tag(60, { [page(40)]: '00000000' }), 40, 'reserved')).toEqual([]);
+        expect(describeField(tag(60, { [page(40)]: '00000000' }), 40, 'reserved')).toEqual([['reservedData']]);
     });
 });
 

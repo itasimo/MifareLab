@@ -318,7 +318,8 @@ function addChecksums(work) {
                 // A checksum right after the data, with only padding behind it
                 if (last < end) places.push(['used', last - width, start, last - width]);
                 for (const [place, at, from, to] of places) {
-                    if (to - from < 3 || bytes.subarray(from, to).filter(Boolean).length < 3) continue;
+                    // A whole sector is always the same place, so less content is enough to tell.
+                    if (to - from < 3 || bytes.subarray(from, to).filter(Boolean).length < (area === 'sector' ? 2 : 3)) continue;
                     const key = `${area}:${place}:${width}`;
                     if (!samples.has(key)) samples.set(key, new Map());
                     const content = bytes.subarray(start, end).join();
@@ -582,6 +583,9 @@ function findRecords(work, fields) {
     return [...layouts.values()].filter(({ length }) => length > 1).map((units, i) => ({ name: `record_${suffix(i)}`, units }));
 }
 
+const MAX_CREDIT = 1e8;
+const readValue = (bytes, at) => new DataView(bytes.buffer, bytes.byteOffset + at, 4).getInt32(0, true);
+
 /** Block 0 patterns from the Proxmark3 client (cmdhfmf.c). It confirms them with a login; a file can only show that they match. */
 const CHIP_PATTERNS = [
     { name: 'Fudan / clone', test: (hex) => hex.slice(16) === '6263646566676869' },
@@ -610,7 +614,8 @@ function describeCard(work, fields) {
     }
     if (keyed) {
         const purse = fields.find(({ role, start }) => {
-            if (role !== 'value') return false;
+            // Counters of what is left start near the highest number, which no credit reaches.
+            if (role !== 'value' || Math.abs(readValue(bytes, start)) >= MAX_CREDIT) return false;
             const unit = start / 16;
             const sector = sectorOfBlock(unit);
             const access = getAccess(dump, sector);
@@ -624,10 +629,11 @@ function describeCard(work, fields) {
         else if (first('value') !== null) kinds.push({ id: 'values', at: first('value') });
     } else {
         const otp = first('otp');
-        const counter = fields.find(({ role, start }) => role === 'counter' && start >= 160 && bytes[start]);
+        // In an NFC tag, what follows the message is what an older one left.
+        const counter = ndef === null && fields.find(({ role, start }) => role === 'counter' && start >= 160 && bytes[start]);
         // ST chips count down: a counter below its factory value was used.
         const down = fields.find(({ role, start }) => role === 'stCounter' && known[start + 3] && bytes[start + 3] !== 0xff);
-        if ((otp !== null && isKnown(known, otp, otp + 4) && !isBlank(bytes, otp, otp + 4) && ndef === null) || counter || down || dump.meta.counters?.some(({ value }) => value)) kinds.push({ id: 'ticket', at: counter?.start ?? down?.start ?? otp });
+        if ((otp !== null && isKnown(known, otp, otp + 4) && !isBlank(bytes, otp, otp + 4) && ndef === null) || counter || down || dump.meta.counters?.some(({ value }) => value)) kinds.push({ id: 'ticket', at: counter ? counter.start : down?.start ?? otp });
     }
     const records = fields.filter(({ base, role, name }) => role === 'counter' && (base ?? name)?.startsWith('sequence'));
     if (records.length) kinds.push({ id: 'log', at: records[0].start });

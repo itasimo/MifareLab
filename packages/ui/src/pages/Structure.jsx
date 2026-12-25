@@ -126,7 +126,10 @@ export default function Structure({ dump, at }) {
         // First the field, then the single byte, then nothing.
         const isWhole = field && selection?.field === field.id;
         const isByte = selection?.start === index && selection.end === index + 1;
+        const range = selection && !selection.field && selection;
         if (isByte) show(null);
+        // A finger cannot drag without scrolling: after a single byte, another one ends the range.
+        else if (event.type === 'click' && range && range.end - range.start === 1) show({ start: Math.min(range.start, index), end: Math.max(range.end, index + 1) }, 'listing');
         else if (field && !isWhole) show(select(field), 'listing');
         else show({ start: index, end: index + 1 }, 'listing');
     };
@@ -140,8 +143,8 @@ export default function Structure({ dump, at }) {
     const { kinds, chip } = program.profile;
     return (
         <div className="@container flex h-full flex-col">
-            <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4 whitespace-nowrap max-phone:h-auto max-phone:flex-wrap max-phone:px-3 max-phone:py-1">
-                <ul data-tour="kinds" className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto max-phone:basis-full [&::-webkit-scrollbar]:hidden" aria-label={t('structure.kinds')}>
+            <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4 whitespace-nowrap max-phone:h-auto max-phone:flex-wrap max-phone:gap-1 max-phone:px-2 max-phone:py-1">
+                <ul data-tour="kinds" className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto max-phone:basis-full [&::-webkit-scrollbar]:hidden" aria-label={t('structure.kinds')} hidden={phone && !kinds.length && !chip}>
                     {kinds.map(({ id, cluster, at: place }) => (
                         <li key={`${id}${cluster ?? ''}`} className="shrink-0">
                             <button className="chip" disabled={place === null} title={t(`structure.kindHint.${id}`)} onClick={() => { const field = fieldAt(place); if (field) show(select(field)); }}>{cluster ? t(`mad.cluster.${cluster}`) : t(`structure.kind.${id}`)}</button>
@@ -149,20 +152,20 @@ export default function Structure({ dump, at }) {
                     ))}
                     {chip && <li className="shrink-0"><span className="chip" title={t('structure.chipHint')}>{chip}</span></li>}
                 </ul>
+                {phone && (
+                    <div className="flex gap-0.5 rounded-lg bg-surface p-0.5" role="tablist">
+                        {[['bytes', 'grid'], ['code', 'code']].map(([id, icon]) => <button key={id} role="tab" aria-selected={side === id} className={`button flex items-center gap-1.5 ${side === id ? 'active' : ''}`} onClick={() => turn(id)}><Icon name={icon} className="h-4 w-4" />{t(`structure.side.${id}`)}</button>)}
+                    </div>
+                )}
                 {analysis.plugins.errors.map(({ name, error }) => <span key={name} className="max-w-60 truncate text-sm text-danger" title={error}>{t('plugin.failed', { name })}</span>)}
                 {analysis.siblings.length > 1 && <span data-tour="siblings" className="hidden text-sm text-muted @4xl:inline" title={t('structure.siblingsHint')}>{t('structure.siblings', { count: analysis.siblings.length })}</span>}
-                <select data-tour="actor" className="rounded-md border border-line bg-surface px-2 py-0.5" aria-label={t('structure.actor.label')} title={t('structure.actor.hint')} value={actor} onChange={(event) => setActor(event.target.value)}>
+                <select data-tour="actor" className="min-w-0 rounded-md max-phone:flex-1 max-phone:basis-16 border border-line bg-surface px-2 py-0.5" aria-label={t('structure.actor.label')} title={t('structure.actor.hint')} value={actor} onChange={(event) => setActor(event.target.value)}>
                     <option value="">{t('structure.actor.all')}</option>
                     {actorsOf(dump).map((id) => <option key={id} value={id}>{t(`structure.actor.${id}`)}</option>)}
                 </select>
                 <TemplateMenu dump={dump} analysis={analysis} />
                 <button data-tour="copy" className="button flex items-center gap-1.5" title={t('structure.copy')} aria-label={t('structure.copy')} onClick={() => navigator.clipboard.writeText(codeText(lines)).then(() => showInfo('structure.copied'))}><Icon name="copy" className="h-4 w-4" /></button>
             </div>
-            {phone && (
-                <div className="flex shrink-0 gap-1 border-b border-line p-1" role="tablist">
-                    {[['bytes', 'grid'], ['code', 'code']].map(([id, icon]) => <button key={id} role="tab" aria-selected={side === id} className={`button flex flex-1 items-center justify-center gap-1.5 ${side === id ? 'active' : ''}`} onClick={() => turn(id)}><Icon name={icon} className="h-4 w-4" />{t(`structure.side.${id}`)}</button>)}
-                </div>
-            )}
             <div className="flex min-h-0 flex-1">
                 <div data-tour="listing" className={`flex min-h-0 max-w-[66%] min-w-0 shrink-0 max-phone:w-full max-phone:max-w-none ${phone && side !== 'bytes' ? 'hidden!' : ''}`}>
                     <Strip kinds={map.kinds} dump={dump} onShow={(start) => { const field = fieldAt(start); if (field) show(select(field)); }} />
@@ -174,9 +177,9 @@ export default function Structure({ dump, at }) {
                     <Code lines={lines} current={current?.id} linked={linked} locked={locked} fields={byId} />
                 </div>
             </div>
-            <div data-tour="tools" className={`flex h-60 max-h-[45%] low:max-h-[35%] shrink-0 flex-col border-t border-line ${phone && guide.length ? 'hidden!' : ''}`}>
-                <div className="flex shrink-0 items-center gap-1 border-b border-line px-3 py-1 max-phone:overflow-x-auto max-phone:px-1 [&::-webkit-scrollbar]:hidden" role="tablist">
-                    {TABS.map(([id, icon]) => <button key={id} role="tab" aria-selected={tab === id} className={`button flex shrink-0 items-center gap-1.5 py-0.5! ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}><Icon name={icon} className="h-4 w-4" />{t(`structure.tab.${id}`)}</button>)}
+            <div data-tour="tools" className={`flex max-h-[45%] low:max-h-[35%] shrink-0 ${phone && tab === 'field' && !selection ? '' : 'h-60'} flex-col border-t border-line ${phone && guide.length ? 'hidden!' : ''}`}>
+                <div className="flex shrink-0 items-center gap-1 border-b border-line px-3 py-1 max-phone:px-1 [&::-webkit-scrollbar]:hidden" role="tablist">
+                    {TABS.map(([id, icon]) => <button key={id} role="tab" aria-selected={tab === id} className={`button flex shrink-0 items-center gap-1.5 py-0.5! max-phone:min-w-0 max-phone:flex-1 max-phone:flex-col max-phone:gap-0 max-phone:px-0! max-phone:text-xs ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}><Icon name={icon} className="h-4 w-4" />{t(`structure.tab.${id}`)}</button>)}
                 </div>
                 <div className="min-h-0 flex-1 overflow-auto px-4 py-2">
                     {tab === 'field' && <FieldEditor key={selection ? `${selection.start}-${selection.end}-${selection.field}-${current?.source}` : 'none'} dump={dump} selection={selection} current={current} analysis={analysis} onShow={showField} onSelect={show} />}
