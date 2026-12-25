@@ -1,0 +1,14 @@
+[package]
+name = "tauri-plugin-card-reader"
+version = "1.0.0"
+description = "Reads MIFARE and NTAG cards with the NFC of an Android phone"
+authors = ["Simone Palermo"]
+license = "GPL-3.0"
+edition = "2021"
+links = "tauri-plugin-card-reader"
+
+[dependencies]
+tauri = "2"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

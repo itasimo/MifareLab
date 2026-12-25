@@ -1,0 +1,3 @@
+# The Gradle wrapper runs on Linux too, where a script with CRLF does not start
+gradlew text eol=lf
+*.bat text eol=crlf

@@ -1,0 +1,17 @@
+{
+  "name": "@mifarelab/ui",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The interface shared by every app",
+  "type": "module",
+  "exports": {
+    ".": "./src/main.jsx",
+    "./lang": "./src/lang/index.js",
+    "./web": "./src/platform/web.js"
+  },
+  "dependencies": {
+    "@mifarelab/core": "*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

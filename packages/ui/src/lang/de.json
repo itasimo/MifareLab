@@ -1,0 +1,1423 @@
+{
+  "nav": {
+    "view": "Anzeigen",
+    "analyze": "Analysieren",
+    "diff": "Vergleichen",
+    "content": "Inhalt",
+    "access": "Zugriffsbits",
+    "guide": "Hilfe",
+    "settings": "Einstellungen",
+    "demos": "Beispiele",
+    "tutorial": "Tutorial",
+    "structure": "Struktur",
+    "project": "Projekt",
+    "audit": "Prüfung",
+    "create": "Tag erstellen",
+    "simulate": "Simulieren",
+    "scripts": "Skripte",
+    "learn": "Lernen",
+    "tools": "Werkzeuge",
+    "help": "Erklärung",
+    "narrow": "Nur Symbole zeigen",
+    "widen": "Namen zeigen",
+    "group": {
+      "read": "Lesen",
+      "compare": "Vergleichen",
+      "check": "Prüfen",
+      "make": "Erstellen"
+    },
+    "hint": {
+      "project": "Alle Dumps einer Karte im Zeitverlauf",
+      "audit": "Schwachstellen der Karte",
+      "access": "Zugriffsbits berechnen und lesen",
+      "simulate": "Befehle an einer Kopie ausprobieren",
+      "create": "Link, WLAN oder Kontakt auf einem Tag",
+      "scripts": "Eigene Regeln und Automatisierungen"
+    },
+    "reader": "Karte lesen",
+    "others": "Mehr"
+  },
+  "menu": {
+    "import": "Öffnen",
+    "export": "Exportieren"
+  },
+  "window": {
+    "minimize": "Minimieren",
+    "maximize": "Maximieren",
+    "close": "Schließen"
+  },
+  "empty": {
+    "title": "Keine Datei geöffnet",
+    "text": "Legen Sie einen Dump hier ab oder wählen Sie eine Datei.",
+    "open": "Datei wählen",
+    "learn": "Neu bei NFC? Beginnen Sie mit der Hilfe",
+    "demo": "Kein Dump? Probieren Sie eine Beispieldatei"
+  },
+  "sector": "Sektor",
+  "pages": "Seiten",
+  "summary": {
+    "card": "Karte",
+    "format": "Format",
+    "bccBad": "falsches BCC",
+    "unknown": "{count} ungelesene Bytes"
+  },
+  "field": {
+    "uid": "UID",
+    "bcc": "Prüfbyte (BCC)",
+    "sak": "SAK",
+    "atqa": "ATQA",
+    "manufacturer": "Herstellerdaten",
+    "keyA": "Schlüssel A",
+    "keyB": "Schlüssel B",
+    "access": "Zugriffsbits",
+    "userByte": "Benutzerbyte",
+    "data": "Daten",
+    "value": "Wert",
+    "valueInverted": "Invertierter Wert",
+    "address": "Adresse",
+    "addressInverted": "Invertierte Adresse",
+    "internal": "Intern",
+    "lock": "Sperrbits",
+    "otp": "OTP",
+    "config": "Konfiguration",
+    "counter": "Zähler",
+    "pwd": "Passwort",
+    "pack": "Passwortbestätigung",
+    "key": "Kartenschlüssel",
+    "reserved": "Reserviert",
+    "nuid": "NUID",
+    "cc": "Capability Container",
+    "loadMod": "Lastmodulation (EV1)"
+  },
+  "access": {
+    "invalid": "Ungültige Zugriffsbits: Auf eine Karte geschrieben, würden sie diesen Sektor sperren",
+    "keyBReadable": "Schlüssel B ist lesbar und zählt daher nur als Daten: Selbst wenn die Anmeldung gelingt, verweigert die Karte jeden Speicherzugriff.",
+    "block": "Block",
+    "read": "lesen",
+    "write": "schreiben",
+    "increment": "erhöhen",
+    "decrement": "verringern, übertragen, wiederherstellen",
+    "manufacturer": "Block 0 ist ab Werk schreibgeschützt, egal was die Zugriffsbits sagen.",
+    "permanent": "Endgültig: Mit dieser Bedingung lassen sich die Zugriffsbits nie wieder ändern.",
+    "bytes": "Trailer-Bytes 6–8",
+    "bytesInvalid": "3 gültige Hexadezimalbytes eingeben, in denen jedes Bit invertiert wiederholt wird.",
+    "data": "Datenblöcke",
+    "trailer": "Sektor-Trailer",
+    "condition": "Bedingung C1 C2 C3",
+    "large": "In Sektoren mit 16 Blöcken: 0–4, 5–9, 10–14",
+    "load": "Aus Sektor lesen",
+    "apply": "In Sektor schreiben",
+    "applied": "Zugriffsbits in Sektor {sector} geschrieben. Vergessen Sie nicht, die Datei zu exportieren.",
+    "readField": "{field}: lesen",
+    "writeField": "{field}: schreiben",
+    "short": {
+      "read": "les.",
+      "write": "schr.",
+      "increment": "erh.",
+      "decrement": "verr."
+    },
+    "decrementOnly": "verringern"
+  },
+  "marker": {
+    "title": "Markierungen",
+    "hint": "Ziehen Sie über Bytes, um sie auszuwählen, und benennen Sie die Auswahl, um eine Markierung für diese Karte zu speichern.",
+    "name": "Name der Markierung",
+    "save": "Markierung speichern",
+    "remove": "Markierung entfernen",
+    "offset": "Offset {start}–{end}",
+    "color": "Farbe",
+    "custom": "Andere Farbe wählen",
+    "change": "Farbe ändern",
+    "inside": "In {names}",
+    "here": "Markierung",
+    "nested": "Markierungen, von der kleinsten zur größten"
+  },
+  "diff": {
+    "add": "Datei hinzufügen",
+    "remove": "Datei entfernen",
+    "only": "Nur Unterschiede anzeigen",
+    "count": "{count} unterschiedliche Bytes",
+    "same": "Die Dateien sind identisch.",
+    "hint": "Fügen Sie bis zu 3 Dateien zum Vergleich hinzu."
+  },
+  "settings": {
+    "tour": "App-Tour",
+    "tourHint": "Jede Funktion, Schritt für Schritt, an einer Beispielkarte. Ihre offenen Dateien bleiben unverändert.",
+    "replay": "Tour wiederholen",
+    "section": {
+      "look": "Aussehen",
+      "bytes": "Bytes und Zeilen",
+      "values": "Daten und Zahlen",
+      "start": "Start und Menü",
+      "analysis": "Analyse",
+      "files": "Bearbeiten und Dateien",
+      "advanced": "Erweitert",
+      "data": "Tour, Sicherung und Zurücksetzen"
+    },
+    "search": "Einstellung suchen",
+    "sections": "Abschnitte",
+    "nothing": "Keine Einstellung gefunden.",
+    "setup": "Ersteinrichtung",
+    "setupHint": "Die ersten Fragen noch einmal durchgehen. Ihre Dateien bleiben offen.",
+    "setupAgain": "Wiederholen",
+    "move": "Kopie der Einstellungen",
+    "moveHint": "Speichern Sie sie in einer Datei für einen anderen Computer.",
+    "save": "Speichern",
+    "load": "Laden",
+    "read": "Einstellungen geladen.",
+    "reset": "Standardwerte",
+    "resetHint": "Setzt alle Einstellungen außer der Sprache zurück. Dateien, Projekt und Skripte bleiben.",
+    "resetNow": "Zurücksetzen",
+    "resetSure": "Bestätigen",
+    "theme": {
+      "name": "Design",
+      "hint": "Automatisch folgt dem System."
+    },
+    "accent": {
+      "name": "Hauptfarbe",
+      "hint": "Schlecht lesbare Farben werden aufgehellt oder abgedunkelt."
+    },
+    "scale": {
+      "name": "Größe",
+      "hint": "Vergrößert Text und Schaltflächen gemeinsam."
+    },
+    "density": {
+      "name": "Zeilenabstand",
+      "hint": "Kompakt zeigt mehr Blöcke auf einmal."
+    },
+    "font": {
+      "name": "Schrift",
+      "hint": "Die des Systems ist meist Cascadia oder Consolas."
+    },
+    "motion": {
+      "name": "Animationen",
+      "hint": "Automatisch folgt dem System."
+    },
+    "lang": {
+      "name": "Sprache",
+      "hint": "Gilt auch für Anleitung, Lektionen und Berichte."
+    },
+    "hexCase": {
+      "name": "Hexadezimalziffern",
+      "hint": "Ändert nur die Darstellung der Bytes."
+    },
+    "grouping": {
+      "name": "Bytes gruppieren",
+      "hint": "Ein Abstand nach je 2, 4 oder 8 Bytes."
+    },
+    "rows": {
+      "name": "Zeilenanfang",
+      "hint": "Blocknummer, dieselbe hexadezimal, oder Position in der Datei."
+    },
+    "ascii": {
+      "name": "Textspalte",
+      "hint": "Bytes als Zeichen neben den hexadezimalen."
+    },
+    "dates": {
+      "name": "Datumsformat",
+      "hint": "Für Anzeige und Eingabe."
+    },
+    "zone": {
+      "name": "Zeitzone",
+      "hint": "Für Unix-Zeiten, die Karten meist in UTC speichern."
+    },
+    "decimal": {
+      "name": "Dezimaltrennzeichen",
+      "hint": "Für Beträge und andere Kommazahlen."
+    },
+    "startPage": {
+      "name": "Startseite",
+      "hint": "Beim Start und beim Öffnen einer Datei."
+    },
+    "tutorial": {
+      "name": "Automatische Lektionen",
+      "hint": "Sie starten beim ersten Öffnen eines Formats."
+    },
+    "reopen": {
+      "name": "Letzte Dateien wieder öffnen",
+      "hint": "Mit noch nicht exportierten Änderungen. Die Daten bleiben auf diesem Computer."
+    },
+    "confirmClose": {
+      "name": "Vor dem Schließen warnen",
+      "hint": "Wenn Änderungen nicht exportiert sind."
+    },
+    "minTrust": {
+      "name": "Mindestsicherheit",
+      "hint": "Vermutungen darunter bleiben Bytes ohne Namen."
+    },
+    "siblings": {
+      "name": "Dumps derselben Karte vergleichen",
+      "hint": "Offene und die im Projekt machen die Analyse genauer."
+    },
+    "library": {
+      "name": "Bekannte Formate erkennen",
+      "hint": "Mitgelieferte Vorlagen für Systeme mit öffentlichem Aufbau."
+    },
+    "plugins": {
+      "name": "Skripte verwenden",
+      "hint": "Die auf der Seite Skripte eingeschalteten."
+    },
+    "fix": {
+      "name": "Prüfbytes korrigieren",
+      "hint": "Anfangswert des Kästchens in Anzeigen."
+    },
+    "follow": {
+      "name": "Kopien und Prüfsummen anpassen",
+      "hint": "Beim Schreiben eines Werts auf der Seite Struktur."
+    },
+    "exportFormat": {
+      "name": "Exportformat",
+      "hint": "Für Strg+S, wenn die Karte es zulässt."
+    },
+    "autoProject": {
+      "name": "Geöffnete Dateien ins Projekt",
+      "hint": "So bleibt jeder Dump im Verlauf seiner Karte."
+    },
+    "devTools": {
+      "name": "Entwicklerwerkzeuge",
+      "hint": "Öffnet die der Web-Engine."
+    },
+    "option": {
+      "theme": {
+        "system": "Automatisch",
+        "light": "Hell",
+        "dark": "Dunkel"
+      },
+      "accent": {
+        "blue": "Blau",
+        "teal": "Petrol",
+        "green": "Grün",
+        "orange": "Orange",
+        "pink": "Rosa",
+        "violet": "Violett",
+        "gray": "Grau",
+        "custom": "Andere Farbe"
+      },
+      "density": {
+        "compact": "Kompakt",
+        "normal": "Normal",
+        "roomy": "Weit"
+      },
+      "font": {
+        "inconsolata": "Inconsolata",
+        "system": "System"
+      },
+      "motion": {
+        "system": "Automatisch",
+        "on": "An",
+        "off": "Aus"
+      },
+      "hexCase": {
+        "upper": "FF",
+        "lower": "ff"
+      },
+      "grouping": {
+        "1": "Nein",
+        "2": "2",
+        "4": "4",
+        "8": "8"
+      },
+      "rows": {
+        "number": "Nummer",
+        "hex": "Hexadezimal",
+        "address": "Position"
+      },
+      "dates": {
+        "iso": "2026-12-31",
+        "dmy": "31/12/2026",
+        "mdy": "12/31/2026"
+      },
+      "zone": {
+        "utc": "UTC",
+        "local": "Lokal"
+      },
+      "decimal": {
+        "point": "12.50",
+        "comma": "12,50"
+      },
+      "startPage": {
+        "view": "Anzeigen",
+        "analyze": "Analysieren",
+        "structure": "Struktur",
+        "content": "Inhalt"
+      },
+      "minTrust": {
+        "guess": "Alle",
+        "likely": "Wahrscheinlich",
+        "certain": "Sicher"
+      },
+      "exportFormat": {
+        "same": "Wie die offene Datei"
+      },
+      "scale": {
+        "90": "90%",
+        "100": "100%",
+        "115": "115%",
+        "130": "130%",
+        "150": "150%"
+      },
+      "layout": {
+        "list": "Liste",
+        "icons": "Nur Symbole",
+        "short": "Kurze Leiste",
+        "tabs": "Oben"
+      }
+    },
+    "layout": {
+      "name": "Menü-Layout",
+      "hint": "Wo die Seiten stehen und wie viel Platz sie brauchen."
+    }
+  },
+  "saved": "Datei gespeichert.",
+  "savedLossy": "Datei gespeichert. Dieses Format kann ungelesene Bytes nicht kennzeichnen, daher wurden sie als 00 geschrieben.",
+  "dismiss": "Schließen",
+  "error": {
+    "unsupportedSize": "Diese Größe entspricht keiner unterstützten Karte.",
+    "unsupportedDevice": "Dieser Kartentyp wird nicht unterstützt.",
+    "unsupportedExport": "Diese Karte kann nicht in diesem Format gespeichert werden.",
+    "missingUid": "Die UID wurde nicht gelesen, wird für dieses Format aber benötigt.",
+    "invalidHex": "Die Datei enthält ungültige Hexadezimaldaten.",
+    "invalidBlock": "Die Datei enthält einen ungültigen Block.",
+    "invalidJson": "Die JSON-Datei ist beschädigt.",
+    "noData": "Die Datei enthält keine Kartendaten.",
+    "emptyFile": "Die Datei ist leer.",
+    "fileTooLarge": "Die Datei ist zu groß für einen Dump.",
+    "typeMismatch": "Nur Dumps desselben Kartentyps können verglichen werden.",
+    "tooMany": "Sie können bis zu 4 Dateien vergleichen.",
+    "unexpected": "Etwas ist schiefgelaufen.",
+    "invalidTemplate": "Ungültige Vorlage",
+    "invalidProject": "Ungültiges Projekt",
+    "invalidValue": "Dieser Wert passt nicht zum Feld",
+    "ndefTooLong": "Der Inhalt passt nicht auf die Karte",
+    "ndefNotReady": "Diese Karte ist nicht für NDEF eingerichtet.",
+    "invalidSettings": "Die Einstellungsdatei ist ungültig.",
+    "pluginResult": "Das Skript lieferte ungültige Daten."
+  },
+  "edit": {
+    "hint": "Klicken Sie auf ein Byte und tippen Sie, um es zu ändern. Einfügen geht auch.",
+    "fix": "Prüfbytes korrigieren",
+    "fixHint": "Aktualisiert BCC, Kopien in Wertblöcken, invertierte Zugriffsbits und die Prüfsumme des Verzeichnisses",
+    "undo": "Rückgängig",
+    "count": "{count} geänderte Bytes",
+    "redo": "Wiederholen",
+    "pad": "Hex-Tastatur",
+    "previous": "Voriges Byte",
+    "next": "Nächstes Byte"
+  },
+  "unsaved": "Ihre Änderungen wurden nicht exportiert und gehen verloren.",
+  "discard": "Ohne Speichern fortfahren",
+  "content": {
+    "card": "Karte",
+    "keys": "Schlüssel",
+    "page": "Seite {page}",
+    "counter": "Zähler {index}",
+    "noNdef": "Keine NDEF-Daten auf dieser Karte.",
+    "noMad": "Kein Anwendungsverzeichnis auf dieser Karte, oder es wurde nicht gelesen.",
+    "saveKeys": "Schlüsselliste speichern ({count})",
+    "keysHint": "Eine Karte liefert Nullen anstelle nicht lesbarer Schlüssel: Sie erscheinen hier als --. Die Liste umfasst alle geöffneten Dateien und funktioniert mit Proxmark3 und MIFARE Classic Tool.",
+    "keyData": "nur Daten"
+  },
+  "mad": {
+    "title": "Anwendungsverzeichnis (MAD)",
+    "version": "Version {version}",
+    "crcOk": "Prüfsumme korrekt",
+    "crcBad": "falsche Prüfsumme",
+    "publisher": "Sektor des Kartenherausgebers: {sector}",
+    "publisherBad": "Der Zeiger auf den Kartenherausgeber ({sector}) ist nicht zulässig.",
+    "application": "Anwendung",
+    "group": "Kategorie",
+    "status": {
+      "free": "frei",
+      "defective": "defekt",
+      "reserved": "reserviert",
+      "directory": "weitere Verzeichnisdaten",
+      "cardHolder": "Karteninhaber",
+      "notApplicable": "oberhalb des Kartenspeichers",
+      "unknown": "nicht definierter Code"
+    },
+    "holder": {
+      "surname": "Nachname",
+      "givenName": "Vorname",
+      "sex": "Geschlecht",
+      "other": "Sonstiges"
+    },
+    "cluster": {
+      "c01": "verschiedene Anwendungen",
+      "c08": "Fluggesellschaften",
+      "c09": "Fährverkehr",
+      "c10": "Bahndienste",
+      "c12": "Transport",
+      "c14": "Sicherheitslösungen",
+      "c18": "Stadtverkehr",
+      "c19": "Tschechische Bahn",
+      "c20": "Busdienste",
+      "c21": "multimodaler Verkehr",
+      "c28": "Taxi",
+      "c30": "Straßenmaut",
+      "c31": "allgemeiner Transport",
+      "c38": "Firmendienste",
+      "c40": "Stadtkartendienste",
+      "c47": "Zutrittskontrolle und Sicherheit",
+      "c49": "VIGIK",
+      "c4A": "Verteidigungsministerium, Niederlande",
+      "c4B": "Bosch Telecom, Deutschland",
+      "c4C": "Institutionen der Europäischen Union",
+      "c50": "Skipässe",
+      "c55": "SOAA-Standard für Offline-Zutritt",
+      "c58": "akademische Dienste",
+      "c60": "Lebensmittel",
+      "c68": "Non-Food-Handel",
+      "c70": "Hotel",
+      "c71": "Kundenbindung",
+      "c75": "Flughafendienste",
+      "c78": "Autovermietung",
+      "c79": "niederländische Regierung",
+      "c80": "Verwaltungsdienste",
+      "c88": "elektronische Geldbörse",
+      "c90": "Fernsehen",
+      "c91": "Kreuzfahrtschiffe",
+      "c95": "IOPTA",
+      "c97": "Verbrauchsmessung",
+      "c98": "Telefon",
+      "cA0": "Gesundheitsdienste",
+      "cA8": "Lager",
+      "cB0": "elektronischer Handel",
+      "cB8": "Bankwesen",
+      "cC0": "Unterhaltung und Sport",
+      "cC8": "Parken",
+      "cC9": "Flottenmanagement",
+      "cD0": "Kraftstoff",
+      "cD8": "Informationsdienste",
+      "cE0": "Presse",
+      "cE1": "NFC Forum",
+      "cE8": "Computer",
+      "cF0": "Post",
+      "creserved": "reservierter Code"
+    }
+  },
+  "ndef": {
+    "state": {
+      "initialised": "Für NDEF-Daten vorbereitet, aber leer.",
+      "readWrite": "Kann gelesen und beschrieben werden.",
+      "readOnly": "Nur lesbar."
+    },
+    "problem": {
+      "version": "Nicht unterstützte NDEF-Mapping-Version.",
+      "notContiguous": "Die NDEF-Sektoren hängen nicht zusammen und müssen daher ignoriert werden.",
+      "noAccess": "Die NDEF-Zugriffsbedingungen sind ungültig.",
+      "noMessage": "Es gibt keine NDEF-Nachricht.",
+      "unread": "Ein Teil der NDEF-Daten wurde nicht gelesen.",
+      "damaged": "Die NDEF-Daten sind beschädigt."
+    },
+    "kind": {
+      "empty": "Leer",
+      "uri": "Link",
+      "text": "Text",
+      "poster": "Smart Poster",
+      "wifi": "WLAN",
+      "app": "Android-App",
+      "mime": "Daten",
+      "external": "App-Daten",
+      "other": "Sonstiges",
+      "invalid": "Ungültiger Datensatz",
+      "action": "Aktion",
+      "size": "Größe",
+      "linkType": "Inhaltstyp"
+    },
+    "password": "Passwort",
+    "security": "Sicherheit",
+    "invalidHint": "Der NFC-Forum-Standard verlangt, ihn zu verwerfen.",
+    "bytes": "{size} Bytes",
+    "action": {
+      "do": "sofort öffnen",
+      "save": "für später speichern",
+      "edit": "zum Bearbeiten öffnen"
+    }
+  },
+  "finder": {
+    "open": "Werte finden",
+    "text": "Unterschiede werden durch Vergleich der Dateien erklärt. Das sind Vermutungen: Prüfen Sie sie mit weiteren Dumps.",
+    "known": "Kennen Sie eine auf der Karte gespeicherte Zahl, etwa das Guthaben? Geben Sie sie für jede Datei ein (12,50 wird zu 1250).",
+    "noChanges": "Fügen Sie einen Dump derselben Karte von einem anderen Zeitpunkt hinzu, um zu sehen, was sich geändert hat.",
+    "nothing": "Keine Erklärung für die Unterschiede gefunden.",
+    "notFound": "Zahl nicht gefunden.",
+    "more": "und {count} weitere",
+    "at": "{place}, Bytes {start}–{end}",
+    "atOne": "{place}, Byte {start}",
+    "block": "Block {unit}",
+    "page": "Seite {unit}",
+    "type": {
+      "value": "Wertblock",
+      "counter": "Möglicher Zähler",
+      "date": "Mögliches Datum",
+      "checksum": "Mögliche Prüfsumme",
+      "little": "Niederwertigstes Byte zuerst",
+      "big": "Höchstwertiges Byte zuerst",
+      "bcd": "BCD-Ziffern",
+      "ascii": "Text"
+    }
+  },
+  "detail": {
+    "value": "Wert {value}, Adresse {address}",
+    "keyMasked": "Nullen: Die Karte gibt diesen Schlüssel nicht heraus, der echte steht also nicht in diesem Dump.",
+    "uidNxp": "Eindeutige 7-Byte-UID. Das erste Byte, 04, steht für NXP.",
+    "uidOther": "7-Byte-UID. Das erste Byte, {code}, ist der Hersteller, nicht NXP (04).",
+    "uidLogin": "Die normale Anmeldung verwendet die letzten 4 Bytes: {bytes}",
+    "uidNuid": "Ist die Karte auf eine 4-Byte-ID eingestellt, antwortet sie mit der NUID {nuid}",
+    "nuidFixed": "Feste, aber nicht eindeutige 4-Byte-ID (NUID): Mehrere Karten können dieselbe haben.",
+    "nuidReused": "4-Byte-ID (NUID). NXP verwendet diese Nummern mehrfach, sie ist also evtl. nicht eindeutig.",
+    "nuidRandom": "Eine 4-Byte-ID, die mit 08 beginnt, ist zufällig: Sie ändert sich bei jedem Einschalten der Karte.",
+    "nuidInvalid": "Eine 4-Byte-ID darf nicht mit 88 beginnen: Das ist längeren UIDs vorbehalten.",
+    "nuidReserved": "4-Byte-IDs, die mit F8 beginnen, sind für künftige Verwendung reserviert.",
+    "bccOk": "Korrekt.",
+    "bccBad": "Falsch: Es sollte {expected} sein.",
+    "sakPlain": "SAK, mit dem die Karte antwortet.",
+    "sakStored": "In Block 0 steht {stored}, die Karte antwortet aber mit {real}.",
+    "atqaOrder": "ATQA {real}, mit dem niederwertigsten Byte zuerst gespeichert.",
+    "atqaDiffers": "Der Wert hier weicht ab, die Karte antwortet aber mit ATQA {real}.",
+    "undocumented": "Datenblätter nennen diese Bytes nur „Herstellerdaten“: Die Bedeutung stammt von echten Karten.",
+    "loadModStrong": "Bei EV1-Karten: starke Modulation, die Werkseinstellung.",
+    "loadModNormal": "Bei EV1-Karten: normale Modulation.",
+    "userByteFactory": "69 ist der Werkswert: Der Sektor wurde nicht personalisiert.",
+    "madByte": "Zeigt an, dass die Karte ein Anwendungsverzeichnis hat (MAD{version}).",
+    "madMulti": "Karte für mehrere Anwendungen.",
+    "madMono": "Karte für eine Anwendung.",
+    "ndefByte": "NDEF-Sektor, Version {version}.",
+    "ndefReadOnly": "Die NDEF-Daten sind nur lesbar.",
+    "ndefWritable": "Die NDEF-Daten können überschrieben werden.",
+    "neverReadable": "Kann nie gelesen werden: Die Karte liefert Nullen oder einen Fehler.",
+    "keyOrder": "Die Bytes sind umgekehrt gespeichert. Schlüssel: {key}",
+    "counter": "Wert {value}. Er kann nur steigen.",
+    "alwaysBd": "Das letzte Byte dieser Seite wird immer als BD gelesen.",
+    "locked": "Schreibgeschützte Seiten: {pages}",
+    "lockedNone": "Keine schreibgeschützten Seiten.",
+    "frozen": "Schutz nicht mehr änderbar für Seiten: {pages}",
+    "cc": "NDEF-Container, Version {version}, {size} Byte.",
+    "otpUsed": "{count} von 32 Bits verwendet.",
+    "oneWay": "Ein auf 1 gesetztes Bit kann nie wieder 0 werden.",
+    "authOff": "Keine Seite ist durch eine Anmeldung geschützt.",
+    "authWrite": "Ab Seite {page} ist zum Schreiben eine Anmeldung nötig.",
+    "authReadWrite": "Ab Seite {page} ist zum Lesen und Schreiben eine Anmeldung nötig.",
+    "auth1Write": "Der Schutz gilt nur für das Schreiben.",
+    "auth1ReadWrite": "Der Schutz gilt für Lesen und Schreiben.",
+    "strongModulation": "Starke Modulation ein.",
+    "normalModulation": "Starke Modulation aus.",
+    "mirrorOff": "ASCII-Spiegelung aus.",
+    "mirrorUid": "Die UID erscheint als Text ab Seite {page}, Byte {byte}.",
+    "mirrorCounter": "Der NFC-Zähler erscheint als Text ab Seite {page}, Byte {byte}.",
+    "mirrorBoth": "UID und NFC-Zähler erscheinen als Text ab Seite {page}, Byte {byte}.",
+    "configLocked": "Konfiguration dauerhaft gesperrt.",
+    "configOpen": "Konfiguration änderbar.",
+    "authLimit": "Limit für fehlgeschlagene Anmeldungen: {count}",
+    "authNoLimit": "Kein Limit für fehlgeschlagene Anmeldungen.",
+    "nfcCounterOff": "NFC-Zähler aus.",
+    "nfcCounterOn": "NFC-Zähler ein.",
+    "nfcCounterProtected": "NFC-Zähler ein, nur mit Passwort lesbar.",
+    "vctid": "Kennung der virtuellen Karte (VCTID): {value}",
+    "randomIdOn": "Zufällige ID ein.",
+    "randomIdOff": "Zufällige ID aus.",
+    "secureMessagingOn": "Signierte Nachrichten (CMAC) ein.",
+    "secureMessagingOff": "Signierte Nachrichten (CMAC) aus.",
+    "counter2IncrementFree": "Zähler 2 kann ohne Anmeldung erhöht werden.",
+    "counter2IncrementAuth": "Zähler 2 kann nur nach Anmeldung erhöht werden.",
+    "counter2ReadFree": "Zähler 2 kann ohne Anmeldung gelesen werden.",
+    "counter2ReadAuth": "Zähler 2 kann nur nach Anmeldung gelesen werden.",
+    "key0Locked": "Datenschlüssel (AES 0) gesperrt.",
+    "key0Open": "Datenschlüssel (AES 0) änderbar.",
+    "key1Locked": "UID-Schlüssel (AES 1) gesperrt.",
+    "key1Open": "UID-Schlüssel (AES 1) änderbar.",
+    "keyLocksFrozen": "Die Schlüsselsperren sind nicht mehr änderbar.",
+    "valuePlain": "Normale Kopie. Das niederwertige Byte steht zuerst: {bytes} liest sich als {number}. Sie steht zweimal da, am Anfang und nach der invertierten Kopie.",
+    "valueInverted": "Invertierte Kopie: Jedes Bit ist umgekehrt. Aus {plain} wird {bytes}. Sie dient dazu, Schreibfehler zu erkennen.",
+    "addressPlain": "Normale Kopie der Adresse, in den Bytes 12 und 14.",
+    "addressInverted": "Invertierte Kopie der Adresse, in den Bytes 13 und 15: Aus {plain} wird {byte}.",
+    "accessByte6": "Byte 6 ({byte}): {high} = C2 invertiert, {low} = C1 invertiert",
+    "accessByte7": "Byte 7 ({byte}): {high} = C1 normal, {low} = C3 invertiert",
+    "accessByte8": "Byte 8 ({byte}): {high} = C3 normal, {low} = C2 normal",
+    "accessCopiesOk": "Die normalen und invertierten Kopien stimmen überein.",
+    "accessCopiesBad": "Die normalen und invertierten Kopien stimmen nicht überein."
+  },
+  "guide": {
+    "open": "Was ist das?",
+    "about": "Info: {name}",
+    "close": "Hilfe schließen",
+    "back": "Zurück",
+    "previous": "Vorheriger Block",
+    "next": "Nächster Block",
+    "block": "Block {unit}",
+    "page": "Seite {unit}",
+    "position": "Sektor {sector}, Block {index} von {count}",
+    "what": "Was es ist",
+    "defines": "Was es festlegt",
+    "detail": "Im Detail",
+    "note": "Gut zu wissen",
+    "layout": "Aufbau",
+    "fields": "In diesem Dump",
+    "related": "Siehe auch",
+    "bytes": "Bytes {start}–{end}",
+    "byte": "Byte {start}",
+    "rules": "Regeln des Sektors",
+    "search": "Hilfe durchsuchen",
+    "none": "Keine Themen gefunden.",
+    "belongs": {
+      "mad": "Dieser Block enthält das Anwendungsverzeichnis.",
+      "ndef": "Dieser Sektor enthält NDEF-Daten.",
+      "free": "Laut Verzeichnis ist dieser Sektor frei.",
+      "application": "Laut Verzeichnis gehört dieser Sektor zur Anwendung {aid} ({name})."
+    },
+    "empty": "Leer: Alle Bytes sind 00.",
+    "unread": "Dieser Block wurde nicht gelesen.",
+    "table": {
+      "card": "Karte",
+      "size": "Bytes",
+      "structure": "Aufbau",
+      "sectors": "{count} Sektoren",
+      "pages": "{count} Seiten"
+    },
+    "group": {
+      "start": "Erste Schritte",
+      "cards": "Die Karten",
+      "identity": "Identität der Karte",
+      "classic": "MIFARE Classic-Speicher",
+      "ultralight": "Ultralight- und NTAG-Speicher",
+      "content": "Standarddaten",
+      "app": "MifareLab benutzen"
+    }
+  },
+  "demo": {
+    "intro": "Dateien mit erfundenen Daten, um die App ohne Karte auszuprobieren. Klicken Sie zum Öffnen, oder speichern Sie sie zur weiteren Verwendung.",
+    "save": "Datei speichern: {name}",
+    "transit": {
+      "title": "Nahverkehr, vorher und nachher",
+      "text": "Zwei Dumps derselben Karte: eine Fahrt mehr, 1,50 weniger. Probieren Sie Werte finden."
+    },
+    "rules": {
+      "title": "Zugriffsregeln",
+      "text": "Jeder Sektor nutzt eine andere Bedingung: Zeigen Sie auf die Zugriffsbits."
+    },
+    "loyalty": {
+      "title": "Treuekarte",
+      "text": "Zähler, mit 3DES geschütztes Schreiben und nicht lesbare Schlüssel."
+    },
+    "poster": {
+      "title": "Smart Poster",
+      "text": "Ein Link mit Titel in zwei Sprachen und empfohlener Aktion."
+    },
+    "hotel": {
+      "title": "Hotelschlüssel",
+      "text": "Ein Anwendungsverzeichnis, verteilt auf die Sektoren 0 und 16."
+    },
+    "ticket": {
+      "title": "10-Fahrten-Ticket",
+      "text": "Fünf Fahrten verbraucht, markiert mit OTP-Bits ohne Rückweg."
+    },
+    "phone": {
+      "title": "Telefonnummer",
+      "text": "Ein Tag, das einen Anruf anbietet."
+    },
+    "badge": {
+      "title": "Teilweise gelesener Ausweis",
+      "text": "Sektor 3 wurde nicht gelesen, und in Sektor 1 fehlt Schlüssel B."
+    },
+    "link": {
+      "title": "Link auf einer Classic",
+      "text": "NDEF-Daten in zwei Sektoren, gefunden über das Verzeichnis."
+    },
+    "rides": {
+      "title": "Fahrtenzähler",
+      "text": "Drei Zähler, die nur steigen können, und ein Passwort."
+    },
+    "wifi": {
+      "title": "WLAN",
+      "text": "Name und Passwort eines Netzwerks, wie auf Gäste-Aufklebern."
+    },
+    "city": {
+      "title": "Stadtkarte",
+      "text": "Mehrere Anwendungen, Karteninhaber, 7-Byte-UID und Sektoren mit 16 Blöcken."
+    },
+    "event": {
+      "title": "Veranstaltungspass",
+      "text": "Gesperrte Seiten und passwortgeschütztes Lesen."
+    },
+    "secure": {
+      "title": "AES-Karte",
+      "text": "AES-Schutz, begrenzte Versuche und Zähler."
+    },
+    "contact": {
+      "title": "Visitenkarte",
+      "text": "Ein Kontakt und ein Gruß in drei Sprachen."
+    }
+  },
+  "type": {
+    "manufacturer": "Hersteller",
+    "trailer": "Trailer",
+    "value": "Wert {value}",
+    "mad": "MAD",
+    "ndef": "NDEF",
+    "text": "Text",
+    "data": "Daten",
+    "empty": "Leer",
+    "unread": "Ungelesen",
+    "madHint": "Enthält das Anwendungsverzeichnis.",
+    "ndefHint": "Teil der NDEF-Daten, entschlüsselt auf der Seite Inhalt.",
+    "textHint": "Alle belegten Bytes sind lesbare Zeichen.",
+    "dataHint": "Weder Wertblock noch einfacher Text: Die Bedeutung hängt von der Anwendung ab.",
+    "emptyHint": "Alle Bytes sind 00.",
+    "unreadHint": "Kein Byte wurde gelesen."
+  },
+  "structure": {
+    "kinds": "Was die Karte ist",
+    "kind": {
+      "ndef": "NFC-Tag",
+      "application": "Anwendung",
+      "holder": "Inhaberdaten",
+      "purse": "Geldbörse",
+      "values": "Wertblöcke",
+      "ticket": "Mehrfahrtenkarte",
+      "log": "Protokoll",
+      "encrypted": "Verschlüsselte Daten",
+      "uidBound": "An die UID gebunden",
+      "data": "Eigene Daten",
+      "blank": "Leer"
+    },
+    "kindHint": {
+      "ndef": "Enthält NDEF-Daten, die ein Telefon lesen kann.",
+      "application": "Im Anwendungsverzeichnis (MAD) eingetragen.",
+      "holder": "Das Verzeichnis nennt einen Sektor mit Inhaberdaten.",
+      "purse": "Ein Wert, den Schlüssel A senken, aber nicht erhöhen kann.",
+      "values": "Enthält Zahlen im Format der Wertblöcke.",
+      "ticket": "Hat benutzte OTP-Bits oder einen Zähler, der nicht zurückgeht.",
+      "log": "Mehrere Blöcke hintereinander enthalten eine laufende Nummer.",
+      "encrypted": "Mindestens ein Sektor ist so vielfältig wie Zufallsbytes: verschlüsselt oder komprimiert.",
+      "uidBound": "Die Daten enthalten eine Kopie der UID.",
+      "data": "Enthält Daten ohne Standardstruktur.",
+      "blank": "Es gibt nur die Daten ab Werk."
+    },
+    "chipHint": "Block 0 passt zu diesem kompatiblen Chip. Eine Datei allein kann das nicht bestätigen.",
+    "siblings": "{count} Dumps der Karte",
+    "siblingsHint": "Die Analyse vergleicht auch die anderen Dumps dieser Karte, geöffnet oder im Projekt: Sie findet mehr Felder mit mehr Sicherheit.",
+    "copy": "Code kopieren",
+    "copied": "Code kopiert.",
+    "bytes": "Bytes",
+    "code": "Dekompiliert",
+    "actor": {
+      "label": "Wer ändern darf",
+      "hint": "Blendet Felder ab, die nicht geändert werden dürfen",
+      "all": "Alle Felder",
+      "A": "Schlüssel A",
+      "B": "Schlüssel B",
+      "any": "Ohne Passwort",
+      "password": "Mit dem Passwort"
+    },
+    "tab": {
+      "field": "Feld",
+      "search": "Suche",
+      "checksum": "Prüfsumme",
+      "map": "Karte",
+      "hypothesis": "Hypothesen"
+    },
+    "hint": "Klicken Sie auf ein Byte oder einen Namen, um das Feld auszuwählen, noch einmal für das einzelne Byte, und ziehen Sie für einen Bereich. L benennt um, T ändert den Typ, Esc hebt die Auswahl auf. Gepunktet unterstrichene Namen sind schwache Vermutungen.",
+    "name": "Name",
+    "type": "Typ",
+    "bits": "Nur einige Bits",
+    "bitFrom": "Erstes Bit",
+    "bitCount": "Anzahl der Bits",
+    "lsbHint": "Bits vom niederwertigsten an zählen",
+    "scale": "Geteilt durch",
+    "scaleHint": "100 zeigt 1250 als 12.50",
+    "unit": "Einheit",
+    "comment": "Kommentar",
+    "save": "Feld festlegen",
+    "reset": "Zurücksetzen",
+    "resetHint": "Zurück zur automatischen Analyse",
+    "readings": "Deutungen",
+    "group": {
+      "number": "Zahlen",
+      "date": "Datum und Zeit",
+      "text": "Text",
+      "raw": "Bytes und Bits"
+    },
+    "types": {
+      "u8": "8-Bit-Zahl",
+      "i8": "8 Bit mit Vorz.",
+      "u16le": "16 Bit LE",
+      "i16le": "16 Bit LE ±",
+      "u16be": "16 Bit BE",
+      "i16be": "16 Bit BE ±",
+      "u24le": "24 Bit LE",
+      "u24be": "24 Bit BE",
+      "u32le": "32 Bit LE",
+      "i32le": "32 Bit LE ±",
+      "u32be": "32 Bit BE",
+      "i32be": "32 Bit BE ±",
+      "x16le": "Hex 16 LE",
+      "unixle": "Unix LE",
+      "dosle": "DOS LE",
+      "dosdatele": "DOS-Datum LE",
+      "x16be": "Hex 16 BE",
+      "unixbe": "Unix BE",
+      "dosbe": "DOS BE",
+      "dosdatebe": "DOS-Datum BE",
+      "bcd": "BCD",
+      "bool": "Ja/nein",
+      "ymd8": "JJJJMMTT",
+      "dmy8": "TTMMJJJJ",
+      "ymd6": "JJMMTT",
+      "dmy6": "TTMMJJ",
+      "days1970": "Tage seit 1970",
+      "days1997": "Tage seit 1997",
+      "days2000": "Tage seit 2000",
+      "minutes": "Minuten (Zeit)",
+      "text": "Text",
+      "hex": "Hex",
+      "bits": "Binär",
+      "f32le": "Float 32 LE",
+      "f32be": "Float 32 BE"
+    },
+    "ref": {
+      "copyOf": "Kopie von",
+      "copyOfBy": "kopiert nach",
+      "covers": "prüft",
+      "coversBy": "geprüft von",
+      "sector": "Sektor",
+      "sectorBy": "genannt von",
+      "sameKey": "gleicher Schlüssel wie",
+      "sameKeyBy": "wiederverwendet in",
+      "uid": "UID",
+      "uidBy": "wiederholt in"
+    },
+    "map": {
+      "text": "Text",
+      "plain": "Daten",
+      "dense": "Verschlüsselt/komprimiert",
+      "fixed": "Wiederholtes Byte",
+      "empty": "Leer",
+      "trailer": "Trailer",
+      "unread": "Nicht gelesen"
+    },
+    "entropy": "Entropie je Sektor: 100 % entspricht Zufallsbytes",
+    "duplicates": "Gleiche Blöcke",
+    "trust": {
+      "certain": "sicher",
+      "likely": "wahrscheinlich",
+      "guess": "Vermutung"
+    },
+    "value": "Wert",
+    "write": "Schreiben",
+    "valueHint": "Neuen Wert eingeben und Enter drücken. Kopien, Sicherungen und bekannte Prüfsummen folgen von selbst.",
+    "followed": "Wert geschrieben. Kopien aktualisiert: {copies}. Prüfsummen berechnet: {checksums}.",
+    "side": {
+      "bytes": "Bytes",
+      "code": "Code"
+    }
+  },
+  "template": {
+    "title": "Vorlage",
+    "hint": "Eine Vorlage beschreibt die Felder einer Kartenart: hier gespeichert, wird sie auf andere Dumps dieser Art angewendet.",
+    "none": "Keine Vorlage",
+    "auto": "automatisch erkannt",
+    "manual": "von Hand zu wählen",
+    "export": "Als Datei speichern",
+    "remove": "Vorlage löschen",
+    "name": "Name der Vorlage",
+    "save": "Speichern",
+    "import": "Vorlage öffnen",
+    "read": "Vorlage hinzugefügt: {name}",
+    "library": "Bekannte Formate",
+    "source": "Quelle:"
+  },
+  "search": {
+    "kind": "Art der Suche",
+    "query": "Suchbegriff",
+    "hex": "Bytes",
+    "text": "Text",
+    "number": "Zahl",
+    "regex": "Regex",
+    "everywhere": "Auch in den anderen Dateien und im Projekt",
+    "invalid": "Ungültige Suche",
+    "count": "Treffer: {count}",
+    "hint": {
+      "hex": "? steht für eine beliebige Ziffer",
+      "text": "Groß- und Kleinschreibung ist egal",
+      "number": "Probiert jede Kodierung; 12,50 wird 1250 geschrieben",
+      "regex": "Jedes Byte ist ein Zeichen, etwa \\x00"
+    }
+  },
+  "checksum": {
+    "hint": "Wählen Sie 1 oder 2 Bytes, die eine Prüfsumme sein könnten: Die App sucht die Regel dahinter, auch bei eigenen CRCs und solchen mit der UID.",
+    "target": "Prüfsumme bei {place}: {bytes}",
+    "run": "Regel suchen",
+    "samples": "Nutzbare Dumps: {count}",
+    "none": "Keine Regel mit genug Belegen. Fügen Sie weitere Dumps hinzu, in denen sich diese Daten ändern: mindestens 2 für bekannte Prüfsummen, 3 oder mehr für ein unbekanntes CRC.",
+    "constant": "Konstante {value}",
+    "odds": "Zufall: 1 zu {odds}",
+    "oddsHint": "Wahrscheinlichkeit, dass der Treffer Zufall ist",
+    "apply": "Feld festlegen"
+  },
+  "project": {
+    "count": "Dumps: {count}, Karten: {cards}",
+    "add": "Offene Dateien hinzufügen",
+    "open": "Datei oder Projekt öffnen",
+    "save": "Projekt speichern",
+    "clear": "Leeren",
+    "clearSure": "Bestätigen: alles löschen",
+    "empty": "Sammeln Sie hier Dumps einer Karte von verschiedenen Zeitpunkten oder mehrerer Karten desselben Systems. Sie sehen, wie sich jedes Feld ändert und welche Bytes von der Karte abhängen. Dumps bleiben in der App, bis Sie sie löschen.",
+    "added": "Dumps hinzugefügt: {count}",
+    "already": "Diese Dumps sind schon im Projekt.",
+    "read": "Dumps aus dem Projekt: {count}",
+    "compareLast": "Die letzten {count} vergleichen",
+    "date": "Datum",
+    "note": "Notiz",
+    "remove": "Aus dem Projekt entfernen",
+    "field": "Feld",
+    "trend": "Verlauf",
+    "changed": "Geänderte Bytes",
+    "cards": "Vergleich von {count} Karten ({card})",
+    "cardsHint": "Feste Bytes gehören zum System; die der Karte sind meist Seriennummern, Namen oder abgeleitete Schlüssel.",
+    "cardsFew": "Bei nur zwei Karten kann ein Byte zufällig gleich sein: Fügen Sie weitere hinzu.",
+    "showFixed": "Auch feste Blöcke zeigen",
+    "bytes": {
+      "fixed": "überall gleich",
+      "uid": "aus der UID",
+      "card": "je Karte",
+      "varying": "ändern sich",
+      "unknown": "nicht gelesen"
+    }
+  },
+  "audit": {
+    "title": "Prüfung der Konfiguration",
+    "show": "Zeigen",
+    "sectors": "Sektoren: {list}",
+    "note": "Die Prüfung beurteilt nur, was der Dump zeigt: Sie probiert keine Schlüssel und weiß nichts über Leser oder das Zentralsystem.",
+    "severity": {
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig",
+      "info": "Info"
+    },
+    "bcc": {
+      "title": "Falsches Prüfbyte",
+      "text": "Das BCC passt nicht zur UID. Eine echte Karte kann das nicht haben: Die Datei ist beschädigt oder geändert."
+    },
+    "incomplete": {
+      "title": "Unvollständiger Dump",
+      "text": "{count} Bytes wurden nicht gelesen, daher können weitere Probleme fehlen."
+    },
+    "publicKey": {
+      "title": "Daten hinter öffentlichen Schlüsseln",
+      "text": "Diese Sektoren enthalten Daten, nutzen aber Werks- oder allgemein bekannte Schlüssel. Vergeben Sie geheime, je Karte verschiedene Schlüssel."
+    },
+    "publicKeyEmpty": {
+      "title": "Leere Sektoren mit öffentlichen Schlüsseln",
+      "text": "Sie enthalten keine Daten, aber jeder kann hineinschreiben. Ändern Sie die Schlüssel oder sperren Sie das Schreiben."
+    },
+    "accessInvalid": {
+      "title": "Ungültige Zugriffsbits",
+      "text": "Die invertierten Kopien stimmen nicht überein: Auf einer echten Karte wäre der Sektor für immer gesperrt."
+    },
+    "keyBReadable": {
+      "title": "Lesbarer Schlüssel B",
+      "text": "Schlüssel B ist lesbar, schützt also nichts und wird abgelehnt. Schlüssel A allein entscheidet alles."
+    },
+    "trailerByA": {
+      "title": "Schlüssel A ändert Schlüssel und Rechte",
+      "text": "Wer Schlüssel A kennt, also jeder Leser, kann den ganzen Trailer neu schreiben. Behalten Sie Änderungen Schlüssel B vor."
+    },
+    "writeByA": {
+      "title": "Schlüssel A darf Daten schreiben",
+      "text": "Schlüssel A steckt meist in den Lesern vor Ort, die leichter angreifbar sind. Lassen Sie nur Schlüssel B schreiben."
+    },
+    "creditByA": {
+      "title": "Schlüssel A darf den Wert erhöhen",
+      "text": "Wer Schlüssel A kennt, kann die Karte aufladen. Lassen Sie nur Schlüssel B erhöhen."
+    },
+    "keyReused": {
+      "title": "Gleicher Schlüssel an mehreren Stellen",
+      "text": "Einmal gefunden, öffnet er auch die anderen Sektoren. Nutzen Sie je Sektor andere Schlüssel."
+    },
+    "madCrc": {
+      "title": "Falsche Prüfsumme des Verzeichnisses",
+      "text": "Leser können das Anwendungsverzeichnis ignorieren."
+    },
+    "personalData": {
+      "title": "Personendaten im Klartext",
+      "text": "Die Karte enthält Inhaberdaten ohne Verschlüsselung. Speichern Sie nur einen Code und den Rest im Zentralsystem."
+    },
+    "backupDiffers": {
+      "title": "Wert und Kopie verschieden",
+      "text": "Zwei Wertblöcke im selben Sektor haben verschiedene Zahlen: ein abgebrochener Vorgang oder zwei getrennte Werte."
+    },
+    "crypto1": {
+      "title": "Crypto1 ist nicht mehr sicher",
+      "text": "Die Verschlüsselung von MIFARE Classic wird von öffentlichen Werkzeugen in Minuten gebrochen. Nutzen Sie für neue Systeme Karten mit AES und prüfen Sie Werte im Zentralsystem."
+    },
+    "noPassword": {
+      "title": "Passwortschutz ist aus",
+      "text": "Der Chip kann vor dem Schreiben ein Passwort verlangen, das ist aber aus. Setzen Sie AUTH0 und das Passwort."
+    },
+    "noLimit": {
+      "title": "Unbegrenzte Passwortversuche",
+      "text": "Passwörter können endlos probiert werden. Setzen Sie ein Limit."
+    },
+    "configOpen": {
+      "title": "Konfiguration änderbar",
+      "text": "Die Konfigurationsseiten sind nicht gesperrt: Wer das Passwort hat, kann sie ändern."
+    },
+    "ndefWritable": {
+      "title": "Jeder kann den Tag überschreiben",
+      "text": "Fremde können den Inhalt ersetzen, etwa durch einen schädlichen Link. Sperren Sie das Schreiben, sobald der Tag fertig ist."
+    },
+    "noLocks": {
+      "title": "Daten nicht gesperrt",
+      "text": "Keine Seite ist schreibgeschützt, also kann jeder die Daten ändern."
+    },
+    "uidCopy": {
+      "title": "Die UID ist kein Echtheitsbeweis",
+      "text": "Es gibt Karten mit änderbarer UID: Verlassen Sie sich nicht allein auf die UID."
+    }
+  },
+  "report": {
+    "lang": "de",
+    "title": "Analysebericht",
+    "export": "Analyse exportieren:",
+    "html": "HTML",
+    "pdf": "Drucken / PDF",
+    "csv": "CSV",
+    "json": "JSON",
+    "file": "Datei",
+    "kinds": "Art",
+    "chip": "Kompatibler Chip",
+    "edits": "Änderungen",
+    "noEdits": "keine",
+    "date": "Berichtsdatum",
+    "fields": "Felder",
+    "place": "Position",
+    "value": "Wert",
+    "trust": "Sicherheit",
+    "user": "vom Nutzer festgelegt",
+    "bytes": "Gesamter Inhalt"
+  },
+  "history": {
+    "title": "Verlauf",
+    "original": "Original",
+    "note": "Notiz",
+    "hint": "Klicken Sie auf eine Version, um dorthin zurückzukehren: Die anderen bleiben, bis Sie von dort aus etwas Neues ändern.",
+    "bytes": "Bytes geändert",
+    "pasted": "{count} Bytes eingefügt",
+    "access": "Zugriffsbits, Sektor {sector}",
+    "value": "{name} = {value}",
+    "simulated": "Simulierte Vorgänge",
+    "ndef": "NDEF-Inhalt",
+    "restored": "Änderungen der letzten Sitzung"
+  },
+  "hypo": {
+    "label": "Was Sie über diese Karte wissen",
+    "placeholder": "1,50 € bezahlt am 3.12.2026 um 17:40",
+    "hint": "Schreiben Sie Beträge, Uhrzeiten, Daten (Tag/Monat/Jahr), Zahlen oder \"Text in Anführungszeichen\": Die App sucht passende Felder. Mit einem früheren Dump findet sie auch, was sich geändert hat.",
+    "noFacts": "Keine Beträge, Uhrzeiten, Daten oder Zahlen in diesem Satz.",
+    "nothing": "Kein Feld passt. Der Wert kann verschlüsselt, anders kodiert oder nur auf dem Server sein.",
+    "count": "{count} Hypothesen, die beste zuerst. Es bleiben Vermutungen: Prüfen Sie sie mit einem weiteren Dump.",
+    "countSingle": "{count} Hypothesen, die beste zuerst. Mit einem früheren Dump derselben Karte wären sie viel sicherer.",
+    "fact": {
+      "amount": "Betrag",
+      "time": "Uhrzeit",
+      "date": "Datum",
+      "number": "Zahl",
+      "text": "Text"
+    },
+    "strength": {
+      "strong": "stark",
+      "fair": "mittel",
+      "weak": "schwach"
+    },
+    "why": {
+      "equal": "enthält diesen Wert",
+      "delta": "hat sich genau um diesen Betrag geändert",
+      "date": "ist dieser Tag",
+      "dateTime": "Tag und Uhrzeit stimmen",
+      "packed": "Datum in 14 Bits und Minuten in 11, wie bei Fahrkarten",
+      "minutes": "Minuten seit Mitternacht",
+      "clockBcd": "Stunden und Minuten in BCD",
+      "clock": "ein Byte für Stunden, eins für Minuten",
+      "timeOfDay": "ein Datum mit dieser Uhrzeit"
+    }
+  },
+  "sim": {
+    "intro": "Vorgänge an einer Kopie der Karte ausprobieren: Geschrieben wird erst, wenn Sie es wollen.",
+    "idle": "Nicht angemeldet",
+    "logged": "Angemeldet",
+    "loggedSector": "Sektor {sector} offen, Schlüssel {key}",
+    "register": "Register: {value}",
+    "restart": "Neu beginnen",
+    "apply": "Auf Datei anwenden ({count} Bytes)",
+    "applyHint": "Übernimmt die Änderungen in die offene Datei. Das lässt sich rückgängig machen.",
+    "applied": "{count} geänderte Bytes übernommen. Denken Sie daran, die Datei zu exportieren.",
+    "operation": "Vorgang",
+    "page": "Seite",
+    "counter": "Zähler",
+    "key": "Schlüssel",
+    "secret": "Schlüssel (hexadezimal)",
+    "password": "Passwort (hexadezimal)",
+    "data": "Daten, {count} Bytes",
+    "amount": "Menge",
+    "run": "Ausführen",
+    "log": "Antworten der Karte",
+    "accepted": "angenommen",
+    "refused": "abgelehnt",
+    "sent": "Vom Leser gesendet",
+    "answer": "Antwort der Karte",
+    "empty": "Karte {uid} ist bereit. Wählen Sie einen Vorgang und führen Sie ihn aus: Sie sehen, ob die echte Karte ihn annähme, warum, und die ausgetauschten Bytes. Der Simulator folgt den NXP-Datenblättern; ein Klon kann sich anders verhalten.",
+    "op": {
+      "auth": "Authentifizieren",
+      "login": "Anmelden",
+      "read": "Lesen",
+      "write": "Schreiben",
+      "increment": "Erhöhen",
+      "decrement": "Verringern",
+      "restore": "Ins Register laden",
+      "transfer": "Aus Register übertragen",
+      "readCounter": "Zähler lesen",
+      "incrementCounter": "Zähler erhöhen",
+      "keyAWrite": "Schlüssel A schreiben",
+      "accessWrite": "Zugriffsbits schreiben",
+      "keyBWrite": "Schlüssel B schreiben"
+    },
+    "why": {
+      "loggedIn": "Schlüssel {key} stimmt: Sektor {sector} bleibt offen, bis Sie einen anderen wählen.",
+      "wrongKey": "Schlüssel {key} gehört nicht zu Sektor {sector}. Die Karte schweigt und wartet wieder.",
+      "keyAssumed": "Der Dump enthält Schlüssel {key} von Sektor {sector} nicht: Der Simulator nimmt Ihren als richtig an.",
+      "keyBReadable": "Achtung: Schlüssel B ist hier lesbar. Die Anmeldung klappt, aber jeder weitere Vorgang wird abgelehnt.",
+      "noLogin": "Zuerst ist eine Anmeldung an Sektor {sector} nötig, nach jeder Ablehnung erneut.",
+      "otherSector": "Sektor {logged} ist offen, aber dieser Block liegt in {sector}: Jeder Sektor braucht seine eigene Anmeldung.",
+      "accessUnread": "Die Zugriffsbits von Sektor {sector} fehlen im Dump: Was erlaubt ist, bleibt unbekannt.",
+      "accessInvalid": "Die Zugriffsbits von Sektor {sector} sind ungültig: Auf einer echten Karte ist er für immer gesperrt.",
+      "keyBUseless": "In Sektor {sector} ist Schlüssel B lesbar und damit nur ein Datum: Nach einer Anmeldung damit lehnt die Karte alles ab.",
+      "needsKey": "{operation}: Auf Block {unit} erlauben die Zugriffsbits das nur Schlüssel {keys}, benutzt wurde {key}.",
+      "never": "{operation}: Auf Block {unit} erlauben die Zugriffsbits das keinem Schlüssel.",
+      "allowed": "{operation}: Die Zugriffsbits von Block {unit} erlauben es Schlüssel {key}.",
+      "manufacturer": "Block 0 ist ab Werk geschützt: Kein Schlüssel kann ihn schreiben.",
+      "trailerValue": "Block {unit} ist ein Trailer: Wertvorgänge gehen nur bei Datenblöcken.",
+      "valueBroken": "Block {unit} war ein Wertblock und ist keiner mehr: Erhöhen und Verringern gehen nicht mehr.",
+      "noRegister": "Das Register ist leer: Zuerst erhöhen, verringern oder laden.",
+      "transferred": "Der Wert {value} ging vom Register in Block {unit}: Erst jetzt steht er im Speicher.",
+      "notValue": "Block {unit} ist kein Wertblock: Die Kopien der Zahl stimmen nicht überein.",
+      "overflow": "Das Ergebnis passt nicht in 32 Bit mit Vorzeichen. Das Datenblatt sagt nicht, was die Karte täte, also hält der Simulator an.",
+      "inRegister": "Das Ergebnis, {value}, steht im internen Register der Karte.",
+      "needsTransfer": "Es ist noch nicht im Speicher: Ohne Übertragung geht es verloren.",
+      "trailerRead": "Trailer von Sektor {sector}: Schlüssel A wird immer als Nullen gelesen.",
+      "keyBShown": "Schlüssel B ist dagegen lesbar: Mit diesen Zugriffsbits ist er ein gewöhnliches Datum.",
+      "keysHidden": "Auch Schlüssel B ist verborgen.",
+      "trailerWritten": "Trailer von Sektor {sector} geschrieben. Die neuen Schlüssel gelten ab der nächsten Anmeldung.",
+      "partsKept": "Teile, die dieser Schlüssel nicht ändern darf, blieben gleich: {parts}. Das Datenblatt sagt nicht, wie die Karte dann antwortet.",
+      "sectorLost": "Die neuen Zugriffsbits sind ungültig: Auf einer echten Karte wäre Sektor {sector} für immer verloren.",
+      "needsPassword": "Seite {unit} ist geschützt: Ab Seite {first} ist eine Anmeldung nötig.",
+      "noPage": "Seite {unit} gibt es nicht oder sie ist nicht lesbar.",
+      "fourPages": "Ein Lesevorgang liefert immer vier Seiten: {first} bis {last}.",
+      "pageRead": "Seite {unit} gelesen.",
+      "rollOver": "Nach Seite {limit} beginnt das Lesen wieder bei 0.",
+      "secretsHidden": "Passwörter und Schlüssel werden als Nullen gelesen.",
+      "uidPages": "Seite {unit} enthält die UID, ab Werk geschützt.",
+      "pageLocked": "Seite {unit} ist durch Lock-Bits gesperrt: Niemand kann sie mehr schreiben.",
+      "locksSet": "Lock-Bits in Seite {unit} geschrieben.",
+      "otpSet": "OTP-Bits geschrieben.",
+      "bitsOnlyUp": "Diese Bits gehen nur von 0 auf 1: Gesetzte bleiben gesetzt.",
+      "counterStep": "Nach dem ersten Schreiben nimmt dieser Zähler nur Schritte von 1 bis 15 an.",
+      "counterFull": "Der Zähler ist am Ende: Er würde das Maximum überschreiten.",
+      "counted": "Der Zähler steht jetzt auf {value}. Zurück geht es nicht.",
+      "configLocked": "Die Konfiguration ist für immer gesperrt (CFGLCK).",
+      "pageWritten": "Seite {unit} geschrieben.",
+      "wrongPassword": "Das Passwort stimmt nicht.",
+      "wrongSecretKey": "Der Schlüssel stimmt nicht.",
+      "authLimit": "Diese Karte zählt Fehler: Nach {count} falschen Versuchen in Folge nimmt sie keine Anmeldung mehr an.",
+      "passwordOk": "Anmeldung erfolgreich: Die geschützten Seiten sind offen.",
+      "secretAssumed": "Der Dump enthält Passwort oder Schlüssel nicht: Der Simulator nimmt Ihre Eingabe als richtig an.",
+      "counterRead": "Zähler {index} steht auf {value}.",
+      "counterAssumed": "Die Datei sagt nicht, wo dieser Zähler steht: Er beginnt bei 0.",
+      "counterLogin": "Für Zähler {index} verlangt diese Karte zuerst eine Anmeldung."
+    }
+  },
+  "create": {
+    "intro": "Füllen Sie die Formulare aus, um den Inhalt eines NFC-Tags zu erstellen.",
+    "target": "Ziel",
+    "openFile": "In die offene Datei: {name}",
+    "make": "Dump erstellen",
+    "write": "In Datei schreiben",
+    "written": "Inhalt geschrieben. Denken Sie daran, die Datei zu exportieren.",
+    "room": "Platz",
+    "used": "{size} von {room} Bytes",
+    "tooLong": "Es passt nicht: Entfernen Sie etwas oder wählen Sie eine größere Karte.",
+    "notReady": "{name} ist nicht für NDEF eingerichtet, daher geht nur ein neuer Dump.",
+    "add": "Hinzufügen:",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "remove": "Entfernen",
+    "preview": "Erste Bytes",
+    "uid": "In einem neuen Dump ist die UID ein Platzhalter: Ein echter Tag behält seine eigene, geschrieben wird nur dahinter.",
+    "kind": {
+      "link": "Link",
+      "text": "Text",
+      "wifi": "WLAN",
+      "contact": "Kontakt",
+      "phone": "Anruf",
+      "sms": "SMS",
+      "email": "E-Mail",
+      "place": "Ort",
+      "app": "Android-App"
+    },
+    "field": {
+      "url": "Adresse",
+      "text": "Text",
+      "language": "Sprache (Code)",
+      "ssid": "Netzwerkname",
+      "security": "Sicherheit",
+      "password": "Passwort",
+      "name": "Vollständiger Name",
+      "organization": "Firma",
+      "phone": "Telefon",
+      "email": "E-Mail",
+      "website": "Webseite",
+      "address": "Anschrift",
+      "number": "Nummer",
+      "to": "An",
+      "subject": "Betreff",
+      "latitude": "Breitengrad",
+      "longitude": "Längengrad",
+      "package": "Paketname"
+    },
+    "security": {
+      "wpa2": "WPA2",
+      "wpa": "WPA/WPA2",
+      "open": "Offen"
+    },
+    "wrong": {
+      "password": "Ein Netzwerkpasswort hat mindestens 8 Zeichen.",
+      "ssid": "Ein Netzwerkname hat höchstens 32 Bytes.",
+      "number": "Eine Telefonnummer ist nötig.",
+      "to": "Eine E-Mail-Adresse ist nötig.",
+      "latitude": "Eine Zahl von −90 bis 90.",
+      "longitude": "Eine Zahl von −180 bis 180.",
+      "package": "Ein Name wie com.example.app."
+    }
+  },
+  "plugin": {
+    "intro": "Kleine JavaScript-Programme, die Felder, Prüfungen und Dateiformate ergänzen.",
+    "fromExample": "Aus Beispiel",
+    "new": "Neu",
+    "untitled": "Ohne Namen",
+    "off": "Skripte sind in den Einstellungen ausgeschaltet.",
+    "empty": "Noch keine Skripte. Beginnen Sie mit einem Beispiel: lesen, ändern und an der offenen Datei testen. Skripte laufen abgeschottet, ohne Netz, Dateien oder App-Daten, und werden nach 3 Sekunden gestoppt.",
+    "enable": "Einschalten: {name}",
+    "test": "An offener Datei testen",
+    "check": "Prüfen",
+    "active": "Aktiv: Läuft bei jedem geöffneten Dump.",
+    "inactive": "Aus: Schalten Sie es in der Liste ein, wenn Sie ihm vertrauen.",
+    "export": "Als Datei speichern",
+    "remove": "Skript löschen",
+    "removeSure": "Bestätigen",
+    "code": "Skriptcode",
+    "output": "Ergebnis",
+    "testHint": "Hier erscheinen gefundene Felder und Prüfungen, Fehler und Ausgaben von console.log.",
+    "noFile": "Öffnen Sie einen Dump, um das Skript an seinen Daten zu testen.",
+    "timeout": "Gestoppt: Es dauerte länger als 3 Sekunden.",
+    "noMatch": "Das Skript gilt nicht für {name}.",
+    "found": "Felder: {fields}, Prüfungen: {checks}.",
+    "rejected": "Verworfen, weil ungültig: {count}.",
+    "valid": "Das Skript startet ohne Fehler.",
+    "by": "Vom Skript {name}",
+    "failed": "Fehler im Skript {name}",
+    "read": "Skript hinzugefügt, noch aus: {name}. Lesen Sie es, bevor Sie es einschalten.",
+    "example": {
+      "transit": "Beispiel-Fahrkarte",
+      "counter": "Textfinder",
+      "format": "Zeilenweises Dateiformat"
+    }
+  },
+  "group": {
+    "title": "Gruppenanalyse",
+    "run": "{count} Karten analysieren",
+    "few": "Mindestens drei Karten desselben Systems sind nötig, besser zehn oder mehr.",
+    "hint": "Ermittelt, was die Karten gemeinsam haben, und zeigt Ausreißer. Je mehr Karten, desto verlässlicher.",
+    "summary": "Karten: {cards}. Gemeinsame Felder: {fields}. Auffällige Karten: {odd}.",
+    "skipped": "Dumps anderer Art ausgelassen: {count}.",
+    "common": "Gemeinsame Felder",
+    "share": "Auf {percent}% der Karten gefunden",
+    "save": "Vorlage speichern",
+    "odd": {
+      "fixed": "{place}: {found} statt {expected} wie bei fast allen anderen",
+      "unusual": "{place}: enthält {found}, bei den anderen leer",
+      "keys": "Sektor {sector}: Schlüssel {key} anders als bei den anderen",
+      "access": "Sektor {sector}: Zugriffsbits {found} statt {expected}",
+      "checksum": "{name}: Prüfsumme hier falsch, sonst richtig. Von Hand geänderte oder falsch gelesene Daten",
+      "range": "{name}: {found} liegt weit außerhalb der anderen Karten",
+      "cloned": "Gleiche Daten wie {other}, aber andere UID: möglicherweise eine Kopie"
+    }
+  },
+  "watch": {
+    "title": "Überwachter Ordner",
+    "hint": "Neue Dumps, die ein anderes Programm hier ablegt, etwa der Proxmark3-Client, kommen von selbst ins Projekt.",
+    "desktopOnly": "Nur in der Desktop-App",
+    "choose": "Ordner wählen",
+    "change": "Ändern",
+    "stop": "Beenden",
+    "failed": "Nicht lesbar: {folder}",
+    "new": "Neuer Dump im Projekt: {name}.",
+    "changed": "Neuer Dump: {name}. Seit dem letzten Mal geänderte Bytes: {count}.",
+    "open": "Öffnen",
+    "compare": "Vergleichen"
+  },
+  "reader": {
+    "empty": "Lesen Sie eine Karte mit dem Telefon oder öffnen Sie einen gespeicherten Dump.",
+    "title": "Karte anlegen",
+    "text": "Legen Sie sie auf die Rückseite des Telefons, nahe der Kamera, und halten Sie sie still.",
+    "reading": "Karte wird gelesen…",
+    "hold": "Bewegen Sie die Karte nicht.",
+    "sectors": "Sektor {done} von {total}",
+    "pages": "{done} Seiten gelesen",
+    "turnOn": "NFC einschalten",
+    "again": "Erneut versuchen",
+    "import": "Oder eine Datei öffnen",
+    "compare": "Mit {name} vergleichen",
+    "noClassic": "Der NFC-Chip dieses Telefons kann MIFARE Classic nicht lesen. NTAG und Ultralight funktionieren; für Classic öffnen Sie einen Dump.",
+    "keys": "Ihre Schlüssel ({count})",
+    "keysText": "Sie werden für MIFARE Classic gebraucht, 12 Hex-Ziffern pro Zeile. Die {count} häufigsten öffentlichen Schlüssel sind schon dabei. Sie bleiben auf diesem Telefon.",
+    "keysLabel": "Schlüssel, einer pro Zeile",
+    "keysWrong": "Zeilen, die keine Schlüssel sind: {count}",
+    "keysMany": "Nur die ersten {count} werden verwendet.",
+    "keysSave": "Speichern",
+    "keysLoad": "Aus einer Datei hinzufügen",
+    "problem": {
+      "noNfc": {
+        "title": "Kein NFC",
+        "text": "Dieses Telefon kann keine Karten lesen, aber Sie können Dumps anderer Programme öffnen."
+      },
+      "nfcOff": {
+        "title": "NFC ist ausgeschaltet",
+        "text": "Schalten Sie es in den Android-Einstellungen ein und kommen Sie zurück."
+      },
+      "cardLost": {
+        "title": "Karte verloren",
+        "text": "Sie hat sich vor dem Ende bewegt. Legen Sie sie erneut an und halten Sie sie still."
+      },
+      "phoneWithoutClassic": {
+        "title": "Dieses Telefon kann die Karte nicht lesen",
+        "text": "Es ist eine MIFARE Classic, die einen NFC-Chip von NXP braucht. Lesen Sie sie mit einem anderen Telefon oder Lesegerät und öffnen Sie den Dump hier."
+      },
+      "unsupportedCard": {
+        "title": "Karte nicht unterstützt",
+        "text": "Es ist weder MIFARE Classic noch Ultralight noch NTAG und lässt sich nicht als Dump lesen."
+      },
+      "noKeys": {
+        "title": "Kein Schlüssel öffnet diese Karte",
+        "text": "Wenn es Ihre Karte ist und Sie die Schlüssel kennen, fügen Sie sie unten hinzu und versuchen Sie es erneut."
+      },
+      "unsupportedSize": {
+        "title": "Unbekannte Größe",
+        "text": "Die Karte antwortet, aber ihr Speicher passt zu keiner unterstützten Karte."
+      },
+      "unexpected": {
+        "title": "Lesen fehlgeschlagen",
+        "text": "Versuchen Sie es erneut. Falls es wieder passiert, hilft das Detail unten bei der Ursache."
+      }
+    }
+  }
+}

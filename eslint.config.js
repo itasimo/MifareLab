@@ -4,8 +4,8 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
-  { ignores: ['dist', 'dist-cli', 'src-tauri'] },
-  { files: ['cli/**'], languageOptions: { globals: globals.node } },
+  { ignores: ['**/dist', 'dist-cli', '**/src-tauri', 'plugins', 'target'] },
+  { files: ['packages/cli/**', 'scripts/**', '*.js'], languageOptions: { globals: globals.node } },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

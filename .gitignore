@@ -31,3 +31,5 @@ out-tsc
 
 
 # Lang files (still in review)
+# Rust, shared by the apps
+/target

@@ -1,0 +1,16 @@
+{
+  "name": "@mifarelab/cli",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "mifarelab": "../../dist-cli/index.js"
+  },
+  "scripts": {
+    "build": "vite build --ssr index.js --outDir ../../dist-cli --emptyOutDir"
+  },
+  "dependencies": {
+    "@mifarelab/core": "*",
+    "@mifarelab/ui": "*"
+  }
+}

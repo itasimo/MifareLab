@@ -1,0 +1,13 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Everything the app needs: reading cards, saving files and receiving them from other apps"
+permissions = [
+    "allow-status",
+    "allow-scan",
+    "allow-cancel",
+    "allow-open-settings",
+    "allow-save-file",
+    "allow-take-files",
+    "allow-set-colors",
+]

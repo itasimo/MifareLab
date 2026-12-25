@@ -1,0 +1,12 @@
+{
+  "name": "@mifarelab/core",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cards, file formats and analysis. No interface and no platform code",
+  "type": "module",
+  "sideEffects": true,
+  "exports": {
+    "./formats": "./src/formats/index.js",
+    "./*": "./src/*.js"
+  }
+}

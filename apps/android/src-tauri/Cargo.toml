@@ -1,0 +1,18 @@
+[package]
+name = "mifarelab-android"
+version = "1.0.0"
+description = "MifareLab for Android: reads cards with NFC"
+authors = ["Simone Palermo"]
+license = "GPL-3.0"
+edition = "2021"
+
+[lib]
+name = "mifarelab_android"
+crate-type = ["cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-card-reader = { path = "../../../plugins/tauri-plugin-card-reader" }

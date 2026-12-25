@@ -1,0 +1,15 @@
+[package]
+name = "mifarelab"
+version = "1.0.0"
+description = "Analyze and compare MIFARE card dumps"
+authors = ["Simone Palermo"]
+license = "GPL-3.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = ["devtools"] }
+tauri-plugin-dialog = "2"

@@ -1,0 +1,225 @@
+{
+  "nfc": {
+    "title": "Come funziona l'NFC",
+    "what": "Una carta NFC è un piccolo chip con memoria e un'antenna, senza batteria. Il lettore crea un campo magnetico a 13,56 MHz che alimenta il chip e trasporta i dati, a pochi centimetri di distanza.",
+    "detail": "Il dialogo segue sempre gli stessi passi: il lettore chiama le carte, la carta risponde con ATQA, invia il suo UID, il lettore la seleziona e la carta risponde con SAK. Solo allora si può leggere la memoria, di solito dopo aver dimostrato di conoscere una chiave."
+  },
+  "dump": {
+    "title": "Che cos'è un dump",
+    "what": "Un dump è una copia della memoria di una carta, byte per byte, salvata in un file. MifareLab apre questi file: non serve avere la carta vicino.",
+    "detail": "I dump si creano con un lettore, come un Proxmark3, un Flipper Zero o un telefono con MIFARE Classic Tool. I byte che il lettore non è riuscito a leggere appaiono come --.",
+    "note": "Alcuni formati non possono indicare i byte non letti e scrivono zeri al loro posto."
+  },
+  "hex": {
+    "title": "Leggere l'esadecimale",
+    "what": "La memoria è fatta di byte, numeri da 0 a 255. Si scrivono con due cifre esadecimali, da 00 a FF, dove le lettere da A a F valgono da 10 a 15.",
+    "detail": "Per convertire, moltiplica la prima cifra per 16 e somma la seconda: 2F = 2 × 16 + 15 = 47. La colonna a destra mostra gli stessi byte come testo, con un punto dove non c'è un carattere stampabile.",
+    "note": "I numeri più grandi occupano più byte e l'ordine può cambiare: 1250 è 04 E2 con il byte più significativo per primo, E2 04 con il meno significativo per primo."
+  },
+  "security": {
+    "title": "Quanto sono sicure queste carte",
+    "what": "Dipende dal tipo. MIFARE Classic usa CRYPTO1, un algoritmo violato pubblicamente nel 2008: le sue chiavi si possono recuperare. Ultralight e NTAG hanno al massimo una password corta. Ultralight C e AES usano una crittografia vera.",
+    "detail": "Per questo un sistema serio non si fida solo di ciò che è scritto sulla carta: controlla i dati anche su un server.",
+    "note": "Studia e modifica solo carte tue o per cui hai il permesso."
+  },
+  "cards": {
+    "title": "Confronto tra le carte",
+    "what": "Le carte supportate sono di due famiglie. MIFARE Classic divide la memoria in settori protetti da chiavi. Ultralight e NTAG hanno pagine da 4 byte, di solito leggibili da tutti.",
+    "note": "Per le Classic, ATQA è indicato con un ID a 4 byte. Con un UID a 7 byte, 00 04 diventa 00 44 e 00 02 diventa 00 42."
+  },
+  "classic": {
+    "title": "MIFARE Classic",
+    "what": "È la famiglia più diffusa per trasporti, badge e carte ricaricabili. La memoria è divisa in settori, e ogni settore ha due chiavi proprie: applicazioni diverse possono convivere sulla stessa carta senza leggersi a vicenda.",
+    "detail": "Mini: 5 settori, 320 byte. 1K: 16 settori, 1024 byte. 2K: 32 settori, 2048 byte. 4K: 40 settori, 4096 byte. Un blocco ha 16 byte. I settori da 0 a 31 hanno 4 blocchi; quelli da 32 a 39, solo sulla 4K, ne hanno 16.",
+    "note": "Togliendo il blocco 0 e i trailer, lo spazio per i dati è di 224 byte sulla Mini, 752 sulla 1K, 1520 sulla 2K e 3440 sulla 4K."
+  },
+  "plus": {
+    "title": "MIFARE Plus",
+    "what": "È l'evoluzione della Classic, con chiavi AES. Ha gli stessi settori e blocchi, così un impianto può passare alla nuova sicurezza senza cambiare tutte le carte insieme.",
+    "defines": "Il livello di sicurezza decide come si comporta: al livello 1 funziona come una Classic, al livello 3 accetta solo AES. Il livello può salire, mai scendere.",
+    "note": "Al livello 3 il byte 5 del trailer non fa più parte della chiave A: contiene bit di accesso non cifrati. MifareLab interpreta i dump come al livello 1."
+  },
+  "sector": {
+    "title": "Settore",
+    "what": "Un settore è un gruppo di blocchi che si aprono con le stesse chiavi, come un armadietto con la sua serratura. Per leggerlo o scriverlo bisogna prima autenticarsi con la chiave A o B di quel settore.",
+    "defines": "L'ultimo blocco, il trailer, contiene le chiavi e stabilisce cosa può fare ciascuna con ogni blocco del settore.",
+    "detail": "I settori da 0 a 31 hanno 3 blocchi dati e il trailer. I settori da 32 a 39 della 4K hanno 15 blocchi dati e il trailer: lì le regole valgono per gruppi di 5 blocchi.",
+    "note": "Se i bit di accesso non sono coerenti, la carta blocca per sempre tutto il settore."
+  },
+  "manufacturer": {
+    "title": "Blocco del produttore",
+    "what": "È il primo blocco della carta, il blocco 0. Il produttore ci scrive l'identificativo e i dati del chip, poi lo protegge: su una carta originale non si può cambiare.",
+    "defines": "Contiene l'identità della carta: l'ID con cui il lettore la riconosce.",
+    "detail": "Con un ID a 4 byte: byte 0–3 ID, byte 4 di controllo (BCC), il resto dati del produttore. Con un UID a 7 byte: byte 0–6 UID, senza BCC, il resto dati del produttore.",
+    "note": "Esistono carte compatibili, dette \"magic\", il cui blocco 0 è riscrivibile. NXP non le produce."
+  },
+  "dataBlock": {
+    "title": "Blocco dati",
+    "what": "16 byte liberi, dove l'applicazione scrive ciò che le serve: un nome, una data, un codice, un credito. La carta non sa cosa significano.",
+    "defines": "Il significato lo decide chi ha creato il sistema, e di solito non è pubblico. Per scoprirlo, confronta due dump fatti prima e dopo un'operazione.",
+    "detail": "Si legge e si scrive sempre un blocco intero. Chi può farlo lo dicono i bit di accesso nel trailer del settore."
+  },
+  "valueBlock": {
+    "title": "Blocco valore",
+    "what": "Un blocco in un formato speciale che contiene un numero, come un credito. La carta sa aumentarlo e diminuirlo da sola, senza che il lettore debba riscriverlo.",
+    "defines": "Il valore e un byte di indirizzo, che di solito indica dove si trova la copia di riserva.",
+    "detail": "Il valore ha 4 byte con segno, il meno significativo per primo, ed è scritto tre volte: normale, invertito, normale. L'indirizzo è scritto quattro volte: normale, invertito, normale, invertito. Se le copie non coincidono, non è un blocco valore.",
+    "note": "Con i bit di accesso si può permettere a una chiave di diminuire il valore ma non di aumentarlo: così un tornello può scalare le corse, ma solo la cassa può ricaricare."
+  },
+  "trailer": {
+    "title": "Trailer del settore",
+    "what": "L'ultimo blocco di ogni settore. Non contiene dati dell'applicazione ma la serratura: le due chiavi e le regole di accesso.",
+    "defines": "Chi può leggere, scrivere, aumentare o diminuire ogni blocco del settore, e chi può cambiare le chiavi stesse.",
+    "detail": "Byte 0–5 chiave A, 6–8 bit di accesso, 9 byte libero, 10–15 chiave B. Di fabbrica le chiavi sono FFFFFFFFFFFF e i byte 6–9 sono FF 07 80 69.",
+    "note": "Scrivere un trailer sbagliato può rendere il settore inutilizzabile per sempre. Controlla sempre i bit di accesso prima."
+  },
+  "keys": {
+    "title": "Chiave A e chiave B",
+    "what": "Due password da 6 byte, una coppia per settore. Il lettore deve dimostrare di conoscerne una prima di toccare i dati.",
+    "defines": "Servono a dare poteri diversi: spesso la chiave A legge e la chiave B può anche scrivere o ricaricare.",
+    "detail": "La chiave A non si può mai leggere: al suo posto la carta restituisce zeri. La chiave B si può leggere solo con alcune condizioni, e in quel caso vale come dato e non dà più accesso alla memoria.",
+    "note": "Se in un dump vedi le chiavi vere, è perché il lettore le conosceva già e le ha inserite al posto degli zeri."
+  },
+  "access": {
+    "title": "Bit di accesso",
+    "what": "Tre byte che contengono le regole del settore: per ogni blocco dicono quale chiave può leggere, scrivere, aumentare o diminuire.",
+    "defines": "Quattro condizioni, una per ognuno dei tre blocchi dati e una per il trailer. Ogni condizione ha 3 bit, C1 C2 C3, quindi 8 combinazioni possibili.",
+    "detail": "Ogni bit è salvato due volte, normale e invertito, per scoprire gli errori. Le 8 combinazioni hanno significati diversi per i blocchi dati e per il trailer: la pagina Bit di accesso le mostra tutte.",
+    "note": "Alcune condizioni del trailer sono definitive: dopo averle scritte nessuna chiave può più cambiare le regole."
+  },
+  "userByte": {
+    "title": "Byte 9 del trailer",
+    "what": "Un byte libero tra i bit di accesso e la chiave B. La carta non lo usa: di fabbrica vale 69.",
+    "defines": "Due standard gli danno un significato, e allora si chiama GPB. Nel settore 0 indica se la carta ha una directory MAD; nei settori NDEF indica la versione e se i dati sono riscrivibili.",
+    "detail": "Nel settore 0: bit 7 directory presente, bit 6 più applicazioni, bit 1–0 versione. Nei settori NDEF: bit 7–6 e 5–4 versione, bit 3–2 lettura, bit 1–0 scrittura."
+  },
+  "uid": {
+    "title": "UID e NUID",
+    "what": "Il numero con cui la carta si presenta al lettore, come una targa. Si legge sempre, senza chiavi.",
+    "defines": "Serve a distinguere le carte quando ce n'è più di una vicino al lettore. Non dimostra che una carta è autentica.",
+    "detail": "Con 7 byte è unico al mondo, e il primo byte indica il produttore: 04 è NXP. Con 4 byte si chiama NUID, perché i numeri non bastano più per tutti e vengono riutilizzati.",
+    "note": "Alcune carte possono mostrare un ID casuale, diverso a ogni lettura, per non essere tracciate."
+  },
+  "bcc": {
+    "title": "Byte di controllo (BCC)",
+    "what": "Un byte calcolato dagli altri, che permette di scoprire se l'ID è stato letto male.",
+    "detail": "È lo XOR dei 4 byte precedenti. Ultralight e NTAG ne hanno due: il primo è 88 XOR i primi 3 byte dell'UID, il secondo è lo XOR degli ultimi 4. Le Classic con UID a 7 byte non lo salvano in memoria.",
+    "note": "Su una carta con blocco 0 riscrivibile, un BCC sbagliato può impedire al lettore di riconoscerla."
+  },
+  "sak": {
+    "title": "SAK",
+    "what": "Un byte che la carta invia quando viene selezionata, per dire al lettore che tipo di carta è.",
+    "defines": "08 = Classic 1K, 09 = Mini, 18 = Classic 4K, 19 = Classic 2K, 00 = Ultralight e NTAG.",
+    "detail": "Non basta sempre: anche una MIFARE Plus al livello 1 risponde 08 o 18. Sulle Ultralight il tipo esatto si scopre con il comando GET_VERSION, se la carta lo supporta."
+  },
+  "atqa": {
+    "title": "ATQA",
+    "what": "I due byte con cui la carta risponde per prima quando il lettore chiede se c'è qualcuno.",
+    "defines": "Soprattutto la lunghezza dell'ID: 00 04 e 00 02 per 4 byte, 00 44 e 00 42 per 7 byte.",
+    "note": "Se ci sono più carte, le risposte si sovrappongono. NXP dice quindi di non usare mai ATQA per riconoscere il tipo di carta o la lunghezza dell'ID."
+  },
+  "loadMod": {
+    "title": "Modulazione di carico",
+    "what": "La carta risponde \"disturbando\" il campo del lettore. Questo byte, presente sulle Classic EV1, dice con quanta forza lo fa.",
+    "defines": "20 = forte, la scelta di fabbrica. 00 = normale."
+  },
+  "ultralight": {
+    "title": "MIFARE Ultralight",
+    "what": "Una famiglia semplice ed economica, nata per i biglietti usa e getta. La memoria è divisa in pagine da 4 byte e di solito chiunque può leggerla.",
+    "defines": "La protezione non sta nelle chiavi ma in bit che si possono usare una volta sola: bloccano la scrittura, contano le corse, segnano un biglietto come usato.",
+    "detail": "Ultralight: 48 byte per l'utente. EV1: 48 o 128, con password e tre contatori. Ultralight C: 144, con autenticazione 3DES. Ultralight AES: 144, con autenticazione AES."
+  },
+  "ntag": {
+    "title": "NTAG",
+    "what": "Le etichette NFC più comuni: adesivi, portachiavi, poster. Funzionano con qualsiasi telefono e contengono quasi sempre un messaggio NDEF, come un link.",
+    "detail": "Spazio per l'utente: NTAG203 e NTAG213 144 byte, NTAG215 504, NTAG216 888. La struttura è quella delle Ultralight. NTAG213, 215 e 216 hanno anche una password e un contatore di letture."
+  },
+  "userPage": {
+    "title": "Pagina dati",
+    "what": "4 byte a disposizione dell'applicazione. I dati lunghi continuano nelle pagine successive.",
+    "defines": "Il significato lo decide chi ha scritto la carta. Se la pagina 3 inizia con E1, qui c'è un messaggio NDEF, leggibile nella pagina Contenuto.",
+    "detail": "Si scrive una pagina alla volta, ma ogni lettura ne restituisce quattro."
+  },
+  "lock": {
+    "title": "Bit di blocco",
+    "what": "Interruttori che rendono una pagina di sola lettura. Funzionano in una sola direzione: una volta attivati non si torna indietro.",
+    "defines": "Quali pagine non si possono più modificare. Altri bit, detti di blocco del blocco, impediscono di cambiare gli interruttori stessi.",
+    "detail": "I byte 2 e 3 della pagina 2 proteggono le pagine da 3 a 15. Le carte più grandi hanno altri bit di blocco dopo i dati, dove ogni bit vale per più pagine.",
+    "note": "I nuovi bit di blocco valgono solo dopo che la carta è stata tolta e riavvicinata al lettore."
+  },
+  "otp": {
+    "title": "OTP",
+    "what": "\"One-time programmable\": 32 bit che possono passare da 0 a 1 ma mai tornare a 0.",
+    "defines": "Spesso il numero di corse usate: ogni timbratura accende un bit, e nessuno può spegnerlo.",
+    "detail": "Occupa la pagina 3. La carta combina con un OR i bit nuovi e quelli già presenti. Se la carta è usata per NDEF, qui c'è il capability container."
+  },
+  "cc": {
+    "title": "Capability container",
+    "what": "La pagina che dice ai telefoni: \"questa etichetta contiene dati NDEF, ecco quanto spazio c'è\".",
+    "detail": "Byte 0: E1, il segno di riconoscimento NDEF. Byte 1: versione, 10 = 1.0. Byte 2: spazio diviso per 8. Byte 3: 00 = riscrivibile, 0F = sola lettura.",
+    "note": "Sta nella stessa pagina degli OTP, quindi i suoi bit non possono tornare a 0."
+  },
+  "config": {
+    "title": "Pagine di configurazione",
+    "what": "Le impostazioni della carta.",
+    "defines": "Da quale pagina serve la password, se protegge anche la lettura, quanti tentativi sono permessi e, su NTAG, se inserire UID e contatore nel testo letto.",
+    "detail": "AUTH0 è la prima pagina protetta: un valore oltre l'ultima pagina disattiva la protezione.",
+    "note": "Se il limite di tentativi viene raggiunto, l'area protetta resta chiusa per sempre."
+  },
+  "counter": {
+    "title": "Contatore",
+    "what": "Un numero che può solo aumentare. Serve a contare le corse o le letture senza che si possa tornare indietro.",
+    "detail": "Ultralight C e NTAG203: 16 bit, in una pagina della memoria. Ultralight EV1 e AES: tre da 24 bit, fuori dalla memoria normale. NTAG213, 215 e 216: uno da 24 bit, che conta le letture se è attivato.",
+    "note": "Se un contatore è fuori dalla memoria, lo vedi solo se il file del dump lo include."
+  },
+  "password": {
+    "title": "Password e PACK",
+    "what": "Una password da 4 byte protegge una parte della memoria. PACK sono i 2 byte con cui la carta risponde quando la password è giusta, così il lettore sa di parlare con la carta giusta.",
+    "detail": "La carta non li restituisce mai: in un dump appaiono come zeri. Di fabbrica la password è FFFFFFFF e PACK è 0000.",
+    "note": "La password viaggia in chiaro: chi ascolta lo scambio radio può leggerla."
+  },
+  "cardKey": {
+    "title": "Chiavi 3DES e AES",
+    "what": "Le chiavi segrete di Ultralight C (3DES) e Ultralight AES, da 16 byte. Non viaggiano mai via radio: carta e lettore dimostrano di conoscerle senza dirle.",
+    "detail": "Si possono scrivere ma mai leggere. In memoria i byte sono al contrario: tutti e 16 su AES, a gruppi di 8 su Ultralight C."
+  },
+  "reserved": {
+    "title": "Byte riservati",
+    "what": "Byte che il produttore tiene per sé o per usi futuri.",
+    "defines": "Niente di utile per l'applicazione. I documenti NXP non spiegano i dati interni e chiedono di non cambiare quelli riservati."
+  },
+  "mad": {
+    "title": "Directory delle applicazioni (MAD)",
+    "what": "L'indice di una MIFARE Classic: dice quale applicazione usa ogni settore. Un lettore trova subito i propri dati senza provare tutti i settori.",
+    "defines": "Per ogni settore un codice di 2 byte, l'AID: il primo indica la categoria, come trasporti o hotel, il secondo l'applicazione.",
+    "detail": "Sta nei blocchi 1 e 2 del settore 0. Sulle carte 2K e 4K continua nel settore 16. Un checksum protegge ogni parte. Si legge con la chiave pubblica A0A1A2A3A4A5.",
+    "note": "È facoltativa: molti sistemi non la usano."
+  },
+  "ndef": {
+    "title": "NDEF",
+    "what": "Il formato comune per scrivere su un'etichetta qualcosa che ogni telefono capisce: un link, un testo, una rete Wi-Fi, un contatto.",
+    "defines": "Un messaggio fatto di uno o più record. Ogni record dice il tipo e la lunghezza del suo contenuto.",
+    "detail": "In memoria il messaggio è preceduto da 03 e dalla lunghezza, e seguito da FE. Nei link il primo byte abbrevia l'inizio: 04 sta per https://.",
+    "note": "Su Ultralight e NTAG inizia a pagina 4. Su MIFARE Classic occupa i settori con AID 03E1, che si leggono con la chiave pubblica D3F7D3F7D3F7."
+  },
+  "editing": {
+    "title": "Modificare un dump",
+    "what": "In Visualizza, fai clic su un byte e digita due cifre esadecimali. Puoi anche incollare una sequenza. Ctrl+Z annulla.",
+    "detail": "Con \"Correggi i byte di controllo\" attivo, i byte che dipendono da quello modificato si aggiornano da soli: BCC, copie dei blocchi valore, bit di accesso invertiti e checksum della directory.",
+    "note": "Il file originale non cambia: usa Esporta per salvare."
+  },
+  "comparing": {
+    "title": "Confrontare i dump",
+    "what": "Confronta mostra fino a 4 dump dello stesso tipo di carta uno accanto all'altro. I byte con lo stesso colore hanno lo stesso valore.",
+    "detail": "Per capire dove sta un dato, fai un dump, usa la carta, poi fanne un altro. \"Trova valori\" cerca tra le differenze contatori, date e checksum, oppure un numero che conosci, come il credito.",
+    "note": "I byte non letti (--) non contano come differenze."
+  },
+  "colors": {
+    "title": "Colori dei campi",
+    "what": "In Analizza ogni campo ha un colore. Passaci sopra il mouse, o toccalo, per sapere cosa significa, o clicca il numero del blocco per la spiegazione completa."
+  },
+  "formats": {
+    "title": "File supportati",
+    "what": "Il formato si riconosce dal contenuto, quindi l'estensione del file non conta. Puoi aprire un formato ed esportare in un altro."
+  }
+}

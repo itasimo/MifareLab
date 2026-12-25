@@ -1,0 +1,463 @@
+@import "tailwindcss" source(none);
+@source "..";
+
+/* A phone held upright; the same width is in state/usePhone.js. */
+@custom-variant max-phone (@media (max-width: 639px));
+/* A phone on its side. */
+@custom-variant low (@media (max-height: 479px));
+
+@font-face {
+    font-family: Inconsolata;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url("../assets/Inconsolata.ttf") format("truetype");
+}
+
+/* Theme colors: each class on <html> sets the variables used below. */
+.light {
+    color-scheme: light;
+    --base: #f8f9fa;
+    --surface: #e9ecef;
+    --raised: #ced4da;
+    --line: #ced4da;
+    --ink: #101214;
+    --muted: #5c636a;
+    --accent: #0b5cad;
+    --danger: #b3261e;
+    --tint: 28%;
+    --code-keyword: #8a3ffc;
+    --code-type: #00707a;
+    --code-number: #9a4a00;
+    --code-string: #1e7a34;
+    --code-call: #a11b62;
+}
+.dark {
+    color-scheme: dark;
+    --base: #121212;
+    --surface: #202020;
+    --raised: #404040;
+    --line: #303030;
+    --ink: #ffffff;
+    --muted: #9a9a9a;
+    --accent: #6cb8ff;
+    --danger: #ff8a80;
+    --tint: 38%;
+    --code-keyword: #c79bff;
+    --code-type: #5fd0d8;
+    --code-number: #ffb870;
+    --code-string: #8fdc9f;
+    --code-call: #ff8ec7;
+}
+
+@theme inline {
+    --color-base: var(--base);
+    --color-surface: var(--surface);
+    --color-raised: var(--raised);
+    --color-line: var(--line);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-accent: var(--accent);
+    --color-danger: var(--danger);
+    --font-inconsolata: var(--app-font);
+}
+
+/* Only the areas inside the window scroll. `clip` also stops focus from moving the window itself. */
+html,
+body {
+    overflow: clip;
+}
+
+/* Thin rounded scrollbars in the theme colors. The transparent border leaves a margin around the thumb. */
+::-webkit-scrollbar {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    border: 3px solid transparent;
+    border-radius: 0.375rem;
+    background: color-mix(in srgb, var(--muted) 50%, transparent) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted);
+}
+::-webkit-scrollbar-thumb:active {
+    background-color: var(--accent);
+}
+/* Firefox, when the app runs in a browser. Elsewhere these would turn off the rules above. */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--muted) transparent;
+    }
+}
+
+@layer components {
+    .button {
+        border-radius: 0.5rem;
+        padding: 0.25rem 0.5rem;
+    }
+    /* On a touch screen the last button touched would stay gray. */
+    @media (hover: hover) {
+        .button:hover:not(:disabled) { background: var(--raised); }
+    }
+    .button:active:not(:disabled) { background: var(--raised); }
+    .button:disabled {
+        opacity: 0.45;
+    }
+    .button.active {
+        background: color-mix(in srgb, var(--accent) 25%, transparent);
+        color: var(--accent);
+    }
+
+    /* Names that explain themselves when clicked. Nothing is drawn until the pointer is there. */
+    :has(> .info) {
+        position: relative;
+        width: fit-content;
+    }
+    .info {
+        position: absolute;
+        inset: -0.125rem -0.375rem;
+        border-radius: 0.25rem;
+        cursor: help;
+    }
+    .info:hover {
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .row-info {
+        display: flex;
+        flex-shrink: 0;
+        border-radius: 0.25rem;
+        cursor: help;
+    }
+    .row-info > * {
+        pointer-events: none;
+    }
+    .row-info:hover > * {
+        color: var(--accent);
+    }
+
+    .color-picker {
+        flex-shrink: 0;
+        width: 1.75rem;
+        height: 1.5rem;
+        border: 1px solid var(--muted);
+        border-radius: 0.375rem;
+        padding: 2px;
+        background: transparent;
+        cursor: pointer;
+    }
+    .color-picker::-webkit-color-swatch-wrapper {
+        padding: 0;
+    }
+    .color-picker::-webkit-color-swatch {
+        border: 0;
+        border-radius: 0.2rem;
+    }
+
+    .row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border-radius: 0.25rem;
+    }
+    .row.explained {
+        background: var(--surface);
+        box-shadow: 0 0 0 0.25rem var(--surface);
+    }
+
+    .byte {
+        cursor: default;
+        padding-inline: 0.5ch;
+    }
+    /* Room for the marker lines below the bytes; colors stay behind the digits only. */
+    .row.has-lanes {
+        align-items: flex-start;
+    }
+    .row.has-lanes .byte {
+        padding-bottom: calc(var(--lanes) + 1px);
+    }
+    .byte.edited {
+        color: var(--accent);
+        font-weight: 700;
+    }
+    /* During a lesson, the bytes it talks about stand out from the others. */
+    .spotlight .byte:not(.lit, .selected) {
+        opacity: 0.35;
+    }
+    .byte.lit {
+        background: color-mix(in srgb, var(--accent) var(--tint), transparent);
+    }
+    .byte.selected {
+        background: var(--accent);
+        color: var(--base);
+    }
+
+    /* Fields of a block, colored by meaning. */
+    .field {
+        display: flex;
+        border-radius: 0.25rem;
+        background: color-mix(in srgb, var(--field, transparent) var(--tint), transparent);
+    }
+    /* In a row, fields leave no gaps, so each byte stays in its column. Trimming their color separates them. */
+    .row .field {
+        border-radius: 0;
+        clip-path: inset(0 1.5px round 4px);
+        --fill: color-mix(in srgb, var(--field, transparent) var(--tint), transparent);
+    }
+    .row .field {
+        background: var(--fill);
+    }
+    .row.has-lanes .field {
+        background: linear-gradient(var(--fill), var(--fill)) top / 100% calc(100% - var(--lanes) - 1px) no-repeat;
+    }
+    .row .field:hover {
+        --fill: color-mix(in srgb, var(--field, var(--muted)) calc(var(--tint) + 25%), transparent);
+    }
+    .field[data-kind="uid"] { --field: #2f8fff; }
+    .field[data-kind="bcc"], .field[data-kind="counter"] { --field: #00b8a9; }
+    .field[data-kind="sak"], .field[data-kind="config"], .field[data-kind="loadMod"] { --field: #9b6bff; }
+    .field[data-kind="atqa"], .field[data-kind="pack"] { --field: #e05fc4; }
+    .field[data-kind="keyA"], .field[data-kind="pwd"], .field[data-kind="key"] { --field: #2fb457; }
+    .field[data-kind="keyB"] { --field: #b5b500; }
+    .field[data-kind="access"], .field[data-kind="lock"] { --field: #ff5a4f; }
+    .field[data-kind="userByte"], .field[data-kind="otp"], .field[data-kind="cc"] { --field: #8a8f98; }
+    .field[data-kind="value"], .field[data-kind="valueInverted"] { --field: #ff9500; }
+    .field[data-kind="address"], .field[data-kind="addressInverted"] { --field: #c98a4b; }
+
+    /* Fields found by the automatic analysis. */
+    .field:is([data-kind="valueCopy"], [data-kind="valueAddress"]) { --field: #c98a4b; }
+    .field:is([data-kind="nuid"], [data-kind="uidCopy"]) { --field: #2f8fff; }
+    .field[data-kind="date"] { --field: #e05fc4; }
+    .field:is([data-kind="text"], [data-kind="holder"]) { --field: #2fb457; }
+    .field:is([data-kind="checksum"], [data-kind="madCrc"]) { --field: #ff5a4f; }
+    .field:is([data-kind="ndef"], [data-kind="madEntry"], [data-kind="madPublisher"], [data-kind="holderHeader"]) { --field: #9b6bff; }
+    .field[data-kind="number"] { --field: #00b8a9; }
+    .field:is([data-kind="unknown"], [data-kind="dense"]) { --field: #8a8f98; }
+    .field:is([data-source="user"], [data-source="plugin"]) { --field: var(--accent); }
+    .field[data-trust="guess"] { --fill: color-mix(in srgb, var(--field, transparent) calc(var(--tint) / 2), transparent); }
+    .field.linked { --fill: color-mix(in srgb, var(--accent) 60%, transparent); }
+
+    /* Decompiled view. */
+    .code { cursor: default; }
+    .code [data-field] { cursor: pointer; }
+    .code [data-token="keyword"] { color: var(--code-keyword); }
+    .code [data-token="type"] { color: var(--code-type); }
+    .code [data-token="number"] { color: var(--code-number); }
+    .code [data-token="string"] { color: var(--code-string); }
+    .code [data-token="call"] { color: var(--code-call); }
+    .code [data-token="comment"] { color: var(--muted); }
+    .code :is([data-token="keyA"], [data-token="keyB"]) { border-radius: 0.2rem; padding-inline: 0.2rem; font-weight: 700; }
+    .code [data-token="keyA"] { background: color-mix(in srgb, #2fb457 45%, transparent); }
+    .code [data-token="keyB"] { background: color-mix(in srgb, #b5b500 45%, transparent); }
+    .code :is([data-token="never"], [data-token="warning"]) { color: var(--danger); font-weight: 700; }
+    .dimmed { opacity: 0.35; }
+    .code .code-current { background: var(--surface); }
+    .code .token-current { background: var(--accent); color: var(--base); border-radius: 0.2rem; }
+    .code .token-linked { background: color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 0.2rem; }
+    .code .token-guess { text-decoration: underline dotted var(--muted); text-underline-offset: 0.2em; }
+
+    /* Switch for settings that are on or off. */
+    .switch {
+        appearance: none;
+        flex-shrink: 0;
+        width: 2.5rem;
+        height: 1.375rem;
+        border-radius: 1rem;
+        padding: 0.1875rem;
+        background: var(--raised);
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+    .switch::before {
+        content: "";
+        display: block;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: var(--ink);
+        transition: translate 0.15s;
+    }
+    .switch:checked { background: var(--accent); }
+    .switch:checked::before { translate: 1.125rem; background: var(--base); }
+    .swatch {
+        position: relative;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 50%;
+        background: var(--swatch);
+        cursor: pointer;
+    }
+    .swatch:has(:checked) { box-shadow: 0 0 0 2px var(--base), 0 0 0 4px var(--ink); }
+    .swatch:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 5px; }
+
+    .hypothesis { border-radius: 0.25rem; padding-inline: 0.35rem; text-align: center; font-size: 0.875rem; }
+    .hypothesis[data-strength="strong"] { background: color-mix(in srgb, #2fb457 45%, transparent); }
+    .hypothesis[data-strength="fair"] { background: color-mix(in srgb, #ff9500 40%, transparent); }
+    .hypothesis[data-strength="weak"] { background: var(--raised); }
+
+    .chip {
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        padding: 0 0.6rem;
+        background: var(--surface);
+    }
+    button.chip:hover:not(:disabled) { border-color: var(--accent); }
+    .reading {
+        display: flex;
+        width: 100%;
+        gap: 0.5rem;
+        border-radius: 0.25rem;
+        padding-inline: 0.25rem;
+        text-align: left;
+    }
+    .reading:hover { background: var(--raised); }
+    .reading.active { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+
+    .map-cell { background: var(--map, var(--surface)); }
+    .map-cell[data-map="text"] { --map: #2fb457; }
+    .map-cell[data-map="plain"] { --map: #2f8fff; }
+    .map-cell[data-map="dense"] { --map: #ff5a4f; }
+    .map-cell[data-map="fixed"] { --map: #c98a4b; }
+    .map-cell[data-map="trailer"] { --map: #8a8f98; }
+    .map-cell[data-map="unread"] { --map: repeating-linear-gradient(45deg, var(--muted) 0 1px, transparent 1px 3px); }
+
+    .severity {
+        border-radius: 0.4rem;
+        padding: 0 0.6rem;
+        background: color-mix(in srgb, var(--level) 25%, transparent);
+    }
+    .severity[data-severity="high"] { --level: #ff4b3e; }
+    .severity[data-severity="medium"] { --level: #ff9500; }
+    .severity[data-severity="low"] { --level: #d5c400; }
+    .severity[data-severity="info"] { --level: var(--muted); }
+
+    .timeline th, .timeline td {
+        padding: 0.1rem 0.75rem 0.1rem 0;
+        text-align: left;
+        white-space: nowrap;
+    }
+    [data-bytes] { background: color-mix(in srgb, var(--bytes, transparent) 45%, transparent); }
+    [data-bytes="fixed"] { --bytes: var(--muted); }
+    [data-bytes="uid"] { --bytes: #2f8fff; }
+    [data-bytes="card"] { --bytes: #ff9500; }
+    [data-bytes="varying"] { --bytes: #e05fc4; }
+
+    /* Diff: bytes in the same group have the same value. */
+    .byte[data-group] {
+        background: color-mix(in srgb, var(--group) calc(var(--tint) + 12%), transparent);
+    }
+    .byte[data-group="0"] { --group: #2f8fff; }
+    .byte[data-group="1"] { --group: #ff9500; }
+    .byte[data-group="2"] { --group: #2fb457; }
+    .byte[data-group="3"] { --group: #e05fc4; }
+}
+
+/* Phones held upright: 16 bytes still fit in a line, in smaller type, and side panels come from below. */
+@media (max-width: 639px) {
+    .row-16 {
+        --size: min(1rem, calc((100vw - var(--around, 1.75rem)) / 26.5));
+        gap: 0.5em;
+        font-size: var(--size);
+        line-height: 2;
+    }
+    .row-16 .row-info > *,
+    .row-16 > span:first-child:not([class~="flex"]) { width: 1.5em; }
+    .row-16 .ascii { display: none; }
+    [data-grouping]:not([data-grouping="1"]) .row-16 .byte { padding-inline: 0.42ch; margin-right: 0; }
+    .side-panel {
+        width: 100%;
+        max-height: 48%;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+    }
+    .button { padding-block: 0.4rem; }
+    .bar { gap: 0.25rem; overflow-x: auto; padding-inline: 0.75rem; font-size: 0.875rem; }
+    .bar > * { flex-shrink: 0; }
+    .bar::-webkit-scrollbar { display: none; }
+}
+/* Fingers need no scrollbars to pull, and the space they take is precious. */
+@media (hover: none) {
+    ::-webkit-scrollbar { width: 0.25rem; height: 0.25rem; }
+    ::-webkit-scrollbar-thumb { border-width: 0; }
+}
+
+/* Settings that only change how things look: attributes set on <html> by state/settings.js. */
+[data-density="compact"] :is(.row, .code) { line-height: 1.2; }
+[data-density="roomy"] :is(.row, .code) { line-height: 1.8; }
+:root { --app-font: "Inconsolata", monospace; }
+[data-font="system"] { --app-font: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; }
+[data-hex-case="lower"] .byte { text-transform: lowercase; }
+[data-grouping="2"] .group-2,
+[data-grouping="4"] .group-4,
+[data-grouping="8"] .group-8 { margin-right: 1ch; }
+[data-ascii="false"] .row .ascii { display: none; }
+[data-motion="off"] :is(*, *::before, *::after) { transition: none !important; animation: none !important; }
+[data-motion="off"] .waves { display: none; }
+
+/* Guided tour: a hole in a dark layer, and a dialog that moves next to it. */
+.tour-light {
+    position: fixed;
+    z-index: 40;
+    border: 2px solid var(--accent);
+    border-radius: 0.625rem;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.62);
+    pointer-events: none;
+    transition: left 0.3s, top 0.3s, width 0.3s, height 0.3s;
+}
+.tour-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 41;
+    display: flex;
+    flex-direction: column;
+    width: min(27rem, calc(100vw - 2rem));
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.5);
+    outline: none;
+    transition: transform 0.3s;
+}
+@media (max-height: 600px) {
+    .tour-dialog { width: min(42rem, calc(100vw - 2rem)); font-size: 0.875rem; }
+}
+.tour-text {
+    animation: tour-in 0.3s ease-out;
+}
+@keyframes tour-in {
+    from { opacity: 0; translate: 0 0.5rem; }
+}
+
+/* First start: waves like those on NFC readers, spreading from the center. */
+.waves span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 90vmax;
+    height: 90vmax;
+    margin: -45vmax;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+    animation: wave 8s linear infinite;
+}
+.reader-waves span { width: 11rem; height: 11rem; margin: -5.5rem; } /* Around the card to read */
+.waves span:nth-child(2) { animation-delay: -2s; }
+.waves span:nth-child(3) { animation-delay: -4s; }
+.waves span:nth-child(4) { animation-delay: -6s; }
+@keyframes wave {
+    from { scale: 0; opacity: 0.35; }
+    to { scale: 1; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="on"]) :is(.tour-light, .tour-dialog, .switch, .switch::before) { transition: none; }
+    :root:not([data-motion="on"]) .tour-text { animation: none; }
+    :root:not([data-motion="on"]) .waves { display: none; }
+}

@@ -2,24 +2,23 @@
   "name": "mifarelab",
   "private": true,
   "version": "1.0.0",
-  "bin": {
-    "mifarelab": "dist-cli/index.js"
-  },
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "build:cli": "vite build --ssr cli/index.js --outDir dist-cli",
-    "preview": "vite preview",
-    "lint": "eslint .",
+    "dev": "npm run dev -w @mifarelab/desktop",
     "test": "vitest run",
-    "tauri": "tauri",
-    "app:dev": "tauri dev",
-    "app:build": "tauri build"
-  },
-  "dependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "@tauri-apps/api": "^2.13.0"
+    "lint": "eslint .",
+    "check": "npm run lint && npm test",
+    "build:web": "npm run build -w @mifarelab/desktop && npm run build -w @mifarelab/android",
+    "build:cli": "npm run build -w @mifarelab/cli",
+    "desktop:dev": "npm run tauri -w @mifarelab/desktop -- dev",
+    "desktop:build": "npm run tauri -w @mifarelab/desktop -- build",
+    "android:dev": "npm run tauri -w @mifarelab/android -- android dev",
+    "android:build": "npm run tauri -w @mifarelab/android -- android build --apk",
+    "build": "node scripts/build.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.21.0",
@@ -35,6 +34,5 @@
     "tailwindcss": "^4.0.15",
     "vite": "^6.4.0",
     "vitest": "^5.1.2"
-  },
-  "type": "module"
+  }
 }
