@@ -1,14 +1,19 @@
 # MifareLab
 
-MifareLab is a desktop app for viewing, analyzing, comparing and converting MIFARE and NTAG card dumps. It is built with Tauri 2 and React.
+[![MifareLab turns the bytes of a card into code, then shows the 14 card types it knows](docs/trailer.webp)](docs/trailer.mp4)
 
-It works on files only: it does not read cards or recover keys.
+*Click the preview for the full trailer, with sound (77 seconds).*
+
+MifareLab is an app for Windows, Linux, macOS and Android for viewing, analyzing, comparing and converting MIFARE and NTAG card dumps. It is built with Tauri 2 and React.
+
+The Android app also reads cards with the phone. MifareLab does not recover keys and does not write to cards.
 
 ## Features
 
 - **Guide**: press **?** next to any block, field or title to learn what it is and what it defines. The Guide page covers everything from how NFC works to each lock bit, for beginners and as a refresher
 - **Examples**: 15 ready-made examples with invented data, covering every file format and every card
 - **Tutorial**: the first time you open a file format or a card type, a lesson explains it step by step on your own file
+- **Read card** (Android): hold a MIFARE Classic, Ultralight or NTAG to the phone and it opens as a dump. See [Android](#android)
 - **View**: hex and ASCII, sector by sector. Click a byte to edit it: check bytes, value block copies, inverted access bits and the directory checksum are updated for you
 - **Analyze**: colored fields that explain themselves, decoded value blocks, and what each key can do with every block. You can name byte ranges with colored markers, also one inside another, which are saved per card
 - **First start**: choose language, theme, size, menu layout, how much help you want and your habits, then a guided tour of 72 steps explains every feature on an example card. Take it again from the settings; your open files stay as they are
@@ -61,7 +66,7 @@ When a format cannot mark unread bytes, they are saved as `00` and the app says 
 
 ### Where the rules come from
 
-Memory maps, access conditions, lock bits and configuration bits follow the NXP documents, and `tests/datasheets.test.js` checks the code against the examples printed in them.
+Memory maps, access conditions, lock bits and configuration bits follow the NXP documents, and `packages/core/tests/datasheets.test.js` checks the code against the examples printed in them.
 
 | Subject | Document |
 | --- | --- |
@@ -102,49 +107,65 @@ node dist-cli/index.js audit dumps/ --lang it
 node dist-cli/index.js report dumps/ --out reports/
 ```
 
+## Android
+
+The Android app has the same pages as the desktop one, arranged for a phone. It needs Android 7.0 or later.
+
+- **Reading**: open *Read card* and hold the card to the back of the phone. The reading is added to the project, and can be compared at once with the dump that is open
+- **MIFARE Classic** needs a phone whose NFC chip is made by NXP; the app says so when it is not. Sectors open with the well-known public keys, or with keys you add yourself, by hand or from a `.dic` or `.keys` file. They are kept on the phone only. Sectors that no key opens stay marked as not read
+- **Ultralight and NTAG** work on every phone with NFC. Pages behind a password stay marked as not read
+- **Importing**: open a file from the app, or send it from another app with *Share* or *Open with*
+- Following a folder, printing to PDF and writing to a card are not available
+
 ## Development
 
-You need [Node.js](https://nodejs.org) 22.12 or later and the [Tauri prerequisites](https://tauri.app/start/prerequisites/) (Rust and a C++ toolchain).
+You need [Node.js](https://nodejs.org) 22.12 or later and the [Tauri prerequisites](https://tauri.app/start/prerequisites/) (Rust and a C++ toolchain). For Android you also need JDK 17, the Android SDK (platform 36, build tools 36.0.0), NDK 27.1.12297006, the variables `ANDROID_HOME` and `NDK_HOME`, and the Rust targets:
 
 ```sh
-npm install
-npm run app:dev     # run the desktop app with hot reload
-npm run app:build   # build the app and its installers
+rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
 ```
 
 | Script | Purpose |
 | --- | --- |
-| `npm run dev` | Run only the interface, at http://localhost:3000. No Rust needed |
-| `npm test` | Run the tests |
+| `npm run dev` | Run only the desktop interface, at http://localhost:3000. No Rust needed |
+| `npm run dev -w @mifarelab/android` | The same for the phone, at http://localhost:3001, with a pretend card |
+| `npm run desktop:dev`, `npm run android:dev` | Run the app with hot reload, on Android on a connected phone |
+| `npm run build` | Check the core, then build both apps. Add `desktop` or `android` for only one |
+| `npm run desktop:build`, `npm run android:build` | Build one app: installers, or an APK |
+| `npm run check` | ESLint and tests |
 | `npm run build:cli` | Build the command line into `dist-cli` |
-| `npm run lint` | Check the code with ESLint |
+
+### Pipeline
+
+`.github/workflows/build.yml` runs the checks once and, only if they pass, builds the desktop apps (Windows, Linux, macOS) and the APK from the same commit, so both always hold the same core. A tag like `v1.2.0` also prepares a draft release with all the files.
+
+Android installs an update only if it is signed with the same key as before. To sign the APK, add these repository secrets: `ANDROID_KEYSTORE` (the keystore in Base64), `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`. Without them the pipeline makes a test APK. To sign on your computer, write `storeFile`, `password` and `keyAlias` in `apps/android/src-tauri/gen/android/keystore.properties`, which Git ignores.
 
 ### Project structure
 
 ```
-├── cli/             # Command line
-├── design/          # Icon sources and unused font files (not shipped)
-├── src/
-│   ├── cards/       # One file per card, found by the program
-│   │   └── families/ # What cards of the same kind have in common
-│   ├── core/        # Card model, decoders, automatic analysis, editing. No UI code
-│   │   └── formats/ # One module per file format
-│   ├── components/  # Shared React components
-│   ├── pages/       # One file per page
-│   ├── state/       # App state, settings, markers, project and templates
-│   ├── demo/        # Example files
-│   ├── guide/       # Topics of the guide and their texts
-│   ├── tour/        # Guided tour of the app and its texts
-│   ├── tutorial/    # Lessons and their texts
-│   ├── lang/        # Translations of the interface
-│   └── platform.js  # File dialogs and window controls (Tauri or browser)
-├── src-tauri/       # Rust side: file dialogs and packaging
-└── tests/
+├── packages/
+│   ├── core/        # Shared by everything: card model, formats, analysis, reading. No UI code
+│   │   ├── cards/   # One file per card, found by the program
+│   │   ├── src/
+│   │   └── tests/
+│   ├── ui/          # Pages, components, texts, guide, tour. Shared by the two apps
+│   │   └── src/platform/ # What an app must offer: files, windows, card reader
+│   └── cli/         # Command line
+├── apps/
+│   ├── desktop/     # Tauri app for Windows, Linux and macOS
+│   └── android/     # Tauri app for Android
+├── plugins/
+│   └── tauri-plugin-card-reader/ # NFC, files and shared files on Android, in Kotlin
+├── scripts/         # Local pipeline
+└── design/          # Icon sources and unused font files (not shipped)
 ```
 
-- **To add a file format**, write a module like the ones in `src/core/formats` and list it in `index.js` there.
-- **To add a card**, add a file to `src/cards`. The program finds it by itself: nothing else has to change. See [how a card file works](src/cards/README.md).
-- **To add a language**, add a JSON file to `src/lang`, `src/guide`, `src/tutorial` and `src/tour`, and list them in `src/lang/index.js`.
+The apps are thin: each one gives the interface its own `platform.js` and nothing else. The Android plugin only talks to the card; what the answers mean is decided by `packages/core/src/reading.js`, which has tests.
+
+- **To add a file format**, write a module like the ones in `packages/core/src/formats` and list it in `index.js` there.
+- **To add a card**, add a file to `packages/core/cards`. The program finds it by itself: nothing else has to change. See [how a card file works](packages/core/cards/README.md).
+- **To add a language**, in `packages/ui/src` add a JSON file to `lang`, `guide`, `tutorial` and `tour`, and list them in `lang/index.js`.
 
 ## Contributing
 
