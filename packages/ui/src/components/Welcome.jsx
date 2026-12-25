@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { LANGUAGES } from '../lang';
 import { LEVELS, isOffered, levelOf, settingOf } from '../state/settings';
 import { useApp } from '../state/useApp';
-import { usePhone } from '../state/usePhone';
+import { useLow, usePhone } from '../state/usePhone';
 import Icon from './Icon';
+import Logo from './Logo';
 import { LayoutDrawing } from './Menu';
 import SettingInput from './SettingInput';
 
@@ -19,8 +20,8 @@ export default function Welcome({ onTour }) {
     const { t, settings, updateSettings } = useApp();
     const [index, setIndex] = useState(0);
     // A phone has a menu of its own.
-    const phone = usePhone();
-    const STEPS = phone ? ALL_STEPS.filter((id) => id !== 'layout') : ALL_STEPS;
+    const [phone, low] = [usePhone(), useLow()];
+    const STEPS = phone || low ? ALL_STEPS.filter((id) => id !== 'layout') : ALL_STEPS;
     const step = STEPS[index];
     const root = useRef(null);
     useEffect(() => (root.current.querySelector('input:checked') ?? root.current.querySelector('button.active')).focus(), [index]);
@@ -34,11 +35,11 @@ export default function Welcome({ onTour }) {
         }
     };
     return (
-        <main className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4">
+        <main className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4 low:p-2">
             <div className="waves" aria-hidden="true"><span /><span /><span /><span /></div>
-            <form ref={root} className="relative flex max-h-full w-full max-w-2xl flex-col items-center gap-4 p-2 text-center" onSubmit={next}>
-                <div className="flex shrink-0 items-center gap-3 text-3xl font-bold"><Icon name="waves" className="h-9 w-9 text-accent" />MifareLab</div>
-                <div key={step} className="tour-text flex min-h-0 w-full flex-col items-center gap-3 overflow-auto p-1">
+            <form ref={root} className="relative flex max-h-full w-full max-w-2xl flex-col items-center gap-4 p-2 text-center max-phone:h-full max-phone:p-0 low:gap-2 low:p-0" onSubmit={next}>
+                <div className="flex shrink-0 items-center gap-3 text-3xl font-bold max-phone:pt-4 low:hidden"><Logo bits className="h-14 w-14" />MifareLab</div>
+                <div key={step} className="tour-text flex min-h-0 w-full flex-col items-center gap-3 overflow-auto p-1 max-phone:flex-1 max-phone:before:m-auto max-phone:after:m-auto">
                     <h1 className="text-2xl">{t(`welcome.${step}.title`)}</h1>
                     <p className="max-w-lg text-muted">{t(`welcome.${step}.text`)}</p>
                     {step === 'lang' && (
@@ -93,10 +94,10 @@ export default function Welcome({ onTour }) {
                     )}
                     {step === 'comfort' && <div className="w-full rounded-xl border border-line bg-base p-3 text-left" aria-hidden="true">{SAMPLE_ROWS.map(([number, bytes]) => <div key={number} className="row row-16 max-phone:[--around:5rem]"><span className="w-8 text-right text-muted">{number}</span><span className="flex">{bytes.map((byte, i) => <span key={i} className="byte">{byte}</span>)}</span></div>)}</div>}
                 </div>
-                <div className="flex w-full shrink-0 items-center gap-2 max-phone:flex-wrap">
+                <div className="flex w-full shrink-0 items-center gap-2 max-phone:flex-wrap max-phone:justify-between">
                     {index > 0 && <button type="button" className="button flex items-center gap-1" onClick={() => setIndex(index - 1)}><Icon name="back" className="h-4 w-4" />{t('tutorial.back')}</button>}
                     {step === 'ready' && <button type="button" className="button ml-auto text-muted" onClick={finish}>{t('welcome.skip')}</button>}
-                    <button className={`button active flex items-center gap-1 px-5! py-2! text-lg ${step === 'ready' ? '' : 'ml-auto'}`}>{t(step === 'ready' ? 'welcome.tour' : 'tutorial.forward')}<Icon name="next" className="h-4 w-4" /></button>
+                    <button className={`button active flex items-center gap-1 px-5! py-2! text-lg ${step === 'ready' ? 'max-phone:order-first max-phone:w-full max-phone:justify-center' : 'ml-auto'}`}>{t(step === 'ready' ? 'welcome.tour' : 'tutorial.forward')}<Icon name="next" className="h-4 w-4" /></button>
                 </div>
                 <ol className="flex shrink-0 gap-2" aria-hidden="true">{STEPS.map((id, i) => <li key={id} className={`h-2 rounded-full transition-all ${i === index ? 'w-6 bg-accent' : 'w-2 bg-raised'}`} />)}</ol>
             </form>
@@ -110,7 +111,7 @@ const SAMPLE_ROWS = [[4, '44 45 4D 4F 20 54 52 41 4E 53 49 54 00 00 00 00'], [5,
 /** A few colored bytes, drawn in the colors of a theme. */
 function Preview({ theme }) {
     return (
-        <span className={`${theme} flex w-full flex-col gap-1 rounded-lg border border-line bg-base p-2 text-ink`} aria-hidden="true">
+        <span className={`${theme} flex w-full flex-col gap-1 rounded-lg border border-line bg-base p-2 text-ink max-phone:flex-row max-phone:justify-center max-phone:text-sm max-phone:whitespace-nowrap`} aria-hidden="true">
             {SAMPLE.map(([kind, bytes]) => <span key={kind} className="field w-fit px-1" data-kind={kind}>{bytes}</span>)}
         </span>
     );

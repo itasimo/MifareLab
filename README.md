@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="design/icon.png" alt="" width="96">
+<img src="design/icon.svg" alt="" width="96">
 
 # MifareLab
 
@@ -15,9 +15,11 @@ View, analyze, compare and convert MIFARE, NTAG and ST SRI/SRIX card dumps, on y
 
 [Get started](#get-started) · [Features](#features) · [Cards and files](#cards-and-files) · [Android](#android) · [Command line](#command-line) · [Development](#development)
 
-[![MifareLab turns the bytes of a card into code, then shows the MIFARE and NTAG cards it knows](docs/trailer.webp)](docs/trailer.mp4)
+[![MifareLab turns the bytes of a card into code, shows the MIFARE and NTAG cards it knows, then reads a card with a phone](docs/trailer.webp)](docs/trailer.mp4)
 
-*Click the preview for the full trailer, with sound (77 seconds).*
+*Click the preview for the full trailer, with sound (80 seconds).*
+
+<sub>Made with Claude</sub>
 
 </div>
 
@@ -84,7 +86,7 @@ Open a file and **Structure** lays it out like a decompiler: values and their ba
 | **View** | Hex and ASCII editor. Check bytes, value copies and access bits stay right while you type |
 | **Content** | Lock and configuration bits, NDEF data (links, text, Wi-Fi, contacts), application directory, key list |
 | **Audit** | Public or reused keys, rights that are too wide, missing locks. Reports in HTML and PDF, data in CSV and JSON |
-| **Access bits** | Choose what each key may do and get the bytes, or the other way round |
+| **Permissions** | Who may read and write each part of any card. Change access bits, lock bits and password settings without counting bits |
 | **Create tag** | Forms for links, Wi-Fi, contacts, places and more, written as NDEF into a dump |
 | **Export** | Save a dump in any supported format that can hold the card |
 | **Markers** | Name byte ranges with your colors, also one inside another |
