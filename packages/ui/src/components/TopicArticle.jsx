@@ -4,7 +4,7 @@ import { FORMATS } from '@mifarelab/core/formats';
 import { LAYOUTS, RELATED, TOPICS, topicOfField } from '../guide';
 import { useApp } from '../state/useApp';
 
-const COLORED = ['uid', 'bcc', 'sak', 'atqa', 'loadMod', 'keyA', 'access', 'userByte', 'keyB', 'value', 'address', 'lock', 'otp', 'cc', 'config', 'counter', 'pwd', 'pack', 'key'];
+const COLORED = ['uid', 'bcc', 'sak', 'atqa', 'loadMod', 'keyA', 'access', 'userByte', 'keyB', 'value', 'address', 'lock', 'otp', 'cc', 'config', 'counter', 'pwd', 'pack', 'key', 'stOtp', 'stCounter', 'stLock', 'chipId'];
 
 /** Explanation of a guide topic. `onOpen` shows another topic. */
 export default function TopicArticle({ topic, onOpen }) {
@@ -69,8 +69,8 @@ function Layout({ fields, onOpen, current }) {
 
 function CardTable() {
     const { t } = useApp();
-    const rows = CARDS.map(({ id, name, units, unitSize, sectors, sak, atqa }) => [
-        id, name, units * unitSize, t(sectors ? 'guide.table.sectors' : 'guide.table.pages', { count: sectors ?? units }),
+    const rows = CARDS.map((card) => [card, card.memoryUnits(card)]).map(([{ id, name, unit, unitSize, sectors, sak, atqa }, units]) => [
+        id, name, units * unitSize, t(`guide.table.${sectors ? 'sector' : unit}s`, { count: sectors ?? units }),
         sak?.map(toHex).join('/') ?? '–', atqa ? `00 ${toHex(atqa)}` : '–',
     ]);
     return (

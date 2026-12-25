@@ -4,7 +4,7 @@ import Icon from '../components/Icon';
 import InfoButton from '../components/InfoButton';
 import { toHex } from '@mifarelab/core/bytes';
 import { describeField, fieldLabel } from '@mifarelab/core/details';
-import { getFields, unitCount } from '@mifarelab/core/dump';
+import { getFields, unitCount, unitNumber } from '@mifarelab/core/dump';
 import { collectKeys, getSectorKeys, serializeKeys } from '@mifarelab/core/keys';
 import { clusterKey, decodeCardHolder, decodeMad, isPublisherAllowed } from '@mifarelab/core/mad';
 import { decodeNdef } from '@mifarelab/core/ndef';
@@ -49,7 +49,7 @@ function CardSettings({ dump }) {
         <Topic id="card" title={t('content.card')} icon="card" topic={card.settingsTopic ?? card.topic}>
             <dl>
                 {entries.map(({ page, kind, lines }) => (
-                    <Entry key={`${page}${kind}`} label={`${t(`field.${fieldLabel(dump, kind)}`)}${card.unit === 'block' ? '' : `, ${t('content.page', { page })}`}`} topic={topicOfField(kind)}>
+                    <Entry key={`${page}${kind}`} label={`${t(`field.${fieldLabel(dump, kind)}`)}${card.keyed ? '' : `, ${t(`content.${card.unit}`, { page: unitNumber(dump, page) })}`}`} topic={topicOfField(kind)}>
                         <Details lines={lines} />
                     </Entry>
                 ))}

@@ -73,14 +73,14 @@ export function findCard(family, memory) {
 }
 
 /**
- * Recognizes a file that is nothing but memory.
+ * Recognizes a file that is nothing but memory. Some programs put the UID in the name of the file.
  * @returns {{family: string, bytes: Uint8Array, known: Uint8Array, meta: Object, card?: Object}|null}
  */
-export function recognizeMemory(bytes, known) {
+export function recognizeMemory(bytes, known, name) {
     const card = CARDS.find((candidate) => candidate.recognize?.({ bytes, known, meta: {} }));
     if (card) return { family: card.family, bytes, known, meta: {}, card };
     for (const [id, family] of FAMILIES) {
-        const found = family.open(bytes, known, plainCards(id));
+        const found = family.open(bytes, known, plainCards(id), name);
         if (found) return { family: id, ...found };
     }
     return null;

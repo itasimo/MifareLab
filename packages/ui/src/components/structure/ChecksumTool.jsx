@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { hexRange } from '@mifarelab/core/bytes';
 import { solveChecksum } from '@mifarelab/core/checksums';
-import { getUid, unitSize } from '@mifarelab/core/dump';
+import { getUid, placeOfByte, unitNumber, unitSize } from '@mifarelab/core/dump';
 import { useApp } from '../../state/useApp';
 
 /** Ranges a checksum may cover, the usual ones first: its block, the blocks before it, any part of its block, what follows. */
@@ -32,7 +32,7 @@ export default function ChecksumTool({ dump, selection, analysis, fieldAt, onSel
     const key = `${at}-${width}`;
     const run = () => attempt(() => setResult({ key, found: solve() }));
     const size = unitSize(dump);
-    const place = (byte) => `${Math.floor(byte / size)}+${byte % size}`;
+    const place = (byte) => placeOfByte(dump, byte);
     const found = stage?.solving ? solve() : result?.key === key ? result.found : null;
     return (
         <div className="flex flex-col gap-2">
@@ -51,7 +51,7 @@ export default function ChecksumTool({ dump, selection, analysis, fieldAt, onSel
                         <span className="text-muted" title={t('checksum.oddsHint')}>{t('checksum.odds', { odds: Math.round(2 ** Math.min(evidence, 40)).toLocaleString() })}</span>
                         <button className="button ml-auto py-0!" onClick={() => attempt(() => {
                             const field = fieldAt(at);
-                            analysis.setField({ start: at, end: at + width, name: field?.role === 'checksum' ? field.name : `checksum_${Math.floor(at / size)}`, type: width === 1 ? 'hex' : `x16${order}`, comment: `${name}, ${uid ? 'UID + ' : ''}${place(start)}..${place(end - 1)}` });
+                            analysis.setField({ start: at, end: at + width, name: field?.role === 'checksum' ? field.name : `checksum_${unitNumber(dump, Math.floor(at / size))}`, type: width === 1 ? 'hex' : `x16${order}`, comment: `${name}, ${uid ? 'UID + ' : ''}${place(start)}..${place(end - 1)}` });
                             onSelect({ start: at, end: at + width, field: `${at}` });
                         })}>{t('checksum.apply')}</button>
                     </li>

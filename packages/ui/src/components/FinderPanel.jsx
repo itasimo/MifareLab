@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { unitSize } from '@mifarelab/core/dump';
+import { unitNumber, unitSize } from '@mifarelab/core/dump';
 import { findChanges, findNumbers } from '@mifarelab/core/finder';
 import { useApp } from '../state/useApp';
 
@@ -53,7 +53,7 @@ function Results({ results, dump }) {
     const size = unitSize(dump);
     const place = ({ start, end }) => {
         const unit = Math.floor(start / size);
-        const vars = { place: t(`finder.${dump.card.unit}`, { unit }), start: start % size, end: (start % size) + end - start - 1 };
+        const vars = { place: t(`finder.${dump.card.unit}`, { unit: unitNumber(dump, unit) }), start: start % size, end: (start % size) + end - start - 1 };
         return t(end - start === 1 ? 'finder.atOne' : 'finder.at', vars);
     };
     return (

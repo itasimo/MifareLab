@@ -33,7 +33,9 @@ describe.each(CARDS.map((card) => [card.id, card]))('%s', (id, card) => {
     });
     it('is recognized by its size and by its version', () => {
         const bytes = new Uint8Array(card.units * card.unitSize);
-        expect(createDump(card.family, bytes, full(bytes.length)).card.id).toBe(id);
+        // ST chips of the same size differ only in the UID, which is not in the memory.
+        const meta = card.codes ? { uid: Uint8Array.from([0xd0, 0x02, card.codes[0] << 2, 0, 0, 0, 0, 1]) } : {};
+        expect(createDump(card.family, bytes, full(bytes.length), meta).card.id).toBe(id);
         // The version is worth more than the size, which some readers cut short.
         if (card.version) expect(createDump(card.family, bytes.slice(0, 32), full(32), { version: Uint8Array.from(card.version) }).card.id).toBe(id);
     });

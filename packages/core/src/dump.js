@@ -64,6 +64,13 @@ export function mergeUnits(units, count, size) {
 export const unitSize = (dump) => dump.card.unitSize;
 export const unitCount = (dump) => dump.bytes.length / unitSize(dump);
 
+/** Number of a block or page as the data sheet of the card gives it, which is not always its place in the file. */
+export const unitNumber = (dump, unit) => dump.card.numberOf(dump, unit);
+/** The unit with a number, or -1. */
+export const unitByNumber = (dump, number) => Array.from({ length: unitCount(dump) }, (_, unit) => unitNumber(dump, unit)).indexOf(number);
+/** Where a byte is, as "block+byte". */
+export const placeOfByte = (dump, at) => `${unitNumber(dump, Math.floor(at / unitSize(dump)))}+${at % unitSize(dump)}`;
+
 /** UID as bytes, or null when it was not read. */
 export const getUid = (dump) => dump.meta.uid ?? dump.card.readUid(dump);
 

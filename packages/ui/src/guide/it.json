@@ -24,7 +24,7 @@
   },
   "cards": {
     "title": "Confronto tra le carte",
-    "what": "Le carte supportate sono di due famiglie. MIFARE Classic divide la memoria in settori protetti da chiavi. Ultralight e NTAG hanno pagine da 4 byte, di solito leggibili da tutti.",
+    "what": "Le carte supportate sono di tre famiglie. MIFARE Classic divide la memoria in settori protetti da chiavi. Ultralight e NTAG hanno pagine da 4 byte, di solito leggibili da tutti. I chip ST SRI, SRIX e ST25TB hanno blocchi da 4 byte, con bit e contatori che possono solo scendere.",
     "note": "Per le Classic, ATQA è indicato con un ID a 4 byte. Con un UID a 7 byte, 00 04 diventa 00 44 e 00 02 diventa 00 42."
   },
   "classic": {
@@ -221,5 +221,35 @@
   "formats": {
     "title": "File supportati",
     "what": "Il formato si riconosce dal contenuto, quindi l'estensione del file non conta. Puoi aprire un formato ed esportare in un altro."
+  },
+  "srix": {
+    "title": "ST SRI, SRIX e ST25TB",
+    "what": "Chip di memoria di STMicroelectronics per biglietti, accessi e carte fedeltà. Usano ISO 14443 tipo B, quindi non hanno ATQA né SAK, e molti telefoni non riescono a leggerli.",
+    "defines": "Non ci sono chiavi né password: chiunque può leggere tutto. La protezione viene da bit che passano solo da 1 a 0, contatori che possono solo scendere e bit di blocco.",
+    "detail": "SRIX4K e SRI4K: 128 blocchi da 4 byte. SRI2K: 64. SRI512, SRIX512 e SRT512: 16. Gli ST25TB hanno preso il posto di SRI e SRT. La X indica una funzione anti-clonazione, di cui ST non pubblica i dettagli. L'UID da 64 bit non è nella memoria: inizia con D0 02, e i 6 bit seguenti dicono di quale chip si tratta."
+  },
+  "stBlock": {
+    "title": "Blocco dati ST",
+    "what": "4 byte che l'applicazione usa come vuole.",
+    "defines": "Di solito nomi, date, crediti o codici. Ogni scrittura sostituisce tutto il blocco.",
+    "detail": "I dati iniziano dal blocco 7. I blocchi 7–15 si possono proteggere per sempre; quelli dal 16 in poi no. Su SRT512 e ST25TB512-AT anche i blocchi 0–4 sono blocchi dati."
+  },
+  "stOtp": {
+    "title": "Bit a senso unico",
+    "what": "I blocchi 0–4: cinque gruppi di 32 bit che una scrittura può solo portare da 1 a 0.",
+    "defines": "Spesso le corse o i pasti usati: ognuno spegne un bit.",
+    "detail": "La carta combina con un AND i bit nuovi e quelli già presenti. I bit si possono ricaricare solo dopo aver abbassato gli 11 bit più alti del contatore 6, al massimo 2.047 volte."
+  },
+  "stCounter": {
+    "title": "Contatori a scalare",
+    "what": "I blocchi 5 e 6: due numeri da 32 bit che possono solo scendere.",
+    "defines": "Quanti utilizzi restano. La carta rifiuta un numero che non sia più basso di quello attuale.",
+    "detail": "Di fabbrica contengono FFFFFFFE e FFFFFFFF. In un dump il byte meno significativo viene per primo. A 0 un contatore è esaurito per sempre. Se manca l'alimentazione durante una scrittura, resta il valore di prima."
+  },
+  "stLock": {
+    "title": "Bit di blocco del blocco 255",
+    "what": "Un blocco a parte che protegge gli altri. Nei file viene dopo l'ultimo blocco della memoria.",
+    "defines": "Un bit a 0 rende il suo blocco di sola lettura per sempre.",
+    "detail": "SRIX4K, SRI4K, SRI2K e SRIX512 hanno 8 bit, nell'ultimo byte: il più basso vale per i blocchi 7 e 8, gli altri per i blocchi da 9 a 15. SRI512 e SRT512 ne hanno 16, negli ultimi due byte, uno per ogni blocco da 0 a 15. Il primo byte può contenere un Chip_ID fisso, il numero che serve a scegliere una carta tra più carte vicine."
   }
 }

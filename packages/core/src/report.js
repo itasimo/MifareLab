@@ -1,7 +1,7 @@
 import { hexRange, toHex } from './bytes';
 import { audit } from './audit';
 import { codeText, decompile } from './decompile';
-import { getSections, getSummary, unitSize } from './dump';
+import { getSections, getSummary, placeOfByte, unitNumber, unitSize } from './dump';
 import { countEdits } from './edit';
 import { listFields } from './export';
 import { readField } from './decoders';
@@ -23,7 +23,7 @@ export function buildReport(t, dump, program, { hash, markers = [], date }) {
     const { uid, atqa, sak } = getSummary(dump);
     const size = unitSize(dump);
     const hex = (bytes) => (bytes ? Array.from(bytes, toHex).join(' ') : '--');
-    const place = (at) => `${Math.floor(at / size)}+${at % size}`;
+    const place = (at) => placeOfByte(dump, at);
     const edits = countEdits(dump);
     const facts = [
         [t('report.file'), dump.name], ['SHA-256', hash], [t('summary.card'), dump.card.name], ['UID', hex(uid)], ['ATQA', hex(atqa)], ['SAK', sak === null ? '--' : toHex(sak)],
@@ -31,7 +31,7 @@ export function buildReport(t, dump, program, { hash, markers = [], date }) {
         ...(program.profile.chip ? [[t('report.chip'), program.profile.chip]] : []), [t('report.edits'), edits ? t('edit.count', { count: edits }) : t('report.noEdits')], [t('report.date'), date],
     ];
     const findings = audit(dump);
-    const bytes = getSections(dump).map(({ sector, first, count }) => `${sector === null ? t('pages') : `${t('sector')} ${sector}`}\n${Array.from({ length: count }, (_, i) => `${String(first + i).padStart(4)}  ${hexRange(dump, (first + i) * size, (first + i + 1) * size)}`).join('\n')}`).join('\n\n');
+    const bytes = getSections(dump).map(({ sector, first, count }) => `${sector === null ? t(`${dump.card.unit}s`) : `${t('sector')} ${sector}`}\n${Array.from({ length: count }, (_, i) => `${String(unitNumber(dump, first + i)).padStart(4)}  ${hexRange(dump, (first + i) * size, (first + i + 1) * size)}`).join('\n')}`).join('\n\n');
     return `<!DOCTYPE html>
 <html lang="${escape(t('report.lang'))}"><head><meta charset="utf-8"><title>${escape(`${t('report.title')} – ${dump.name}`)}</title><style>${STYLE}</style></head><body>
 <h1>${escape(t('report.title'))}</h1>

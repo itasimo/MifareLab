@@ -1,9 +1,10 @@
 import { DumpError, hexRange, parseHex, toHex } from '../bytes';
-import { classicFromBlocks, createUltralight, getSections, getSummary, mergeUnits, unitCount, unitSize } from '../dump';
+import { classicFromBlocks, createDump, createUltralight, getSections, getSummary, mergeUnits, unitCount, unitSize } from '../dump';
+import { fromMemory } from './binary';
 
 const compact = (bytes) => Array.from(bytes, toHex).join('');
 
-/** Proxmark3 JSON dumps ("mfcard", "mfc v2", "mfc v3" and "mfu"). */
+/** Proxmark3 JSON dumps ("mfcard", "mfc v2", "mfc v3", "mfu" and "14b v2"). */
 export const proxmarkJson = {
     id: 'pm3json',
     name: 'Proxmark3 JSON',
@@ -11,7 +12,7 @@ export const proxmarkJson = {
     keepsUnknown: () => false,
     supports: (dump) => Boolean(dump.card.proxmark),
     detect: (text) => text.trimStart().startsWith('{'),
-    parse(text) {
+    parse(text, _bytes, name) {
         let json;
         try {
             json = JSON.parse(text);
@@ -29,6 +30,11 @@ export const proxmarkJson = {
             const { bytes, known } = mergeUnits(units, Math.max(...units.keys()) + 1, 4);
             return createUltralight(bytes, known, meta);
         }
+        if (json.FileType === '14b v2') {
+            // Blocks of an ST chip and nothing else: the last one is block 255.
+            const { bytes, known } = mergeUnits(units, Math.max(...units.keys()) + 1, 4);
+            return withUid(fromMemory(bytes, known, name), meta);
+        }
         if (!/^mfc/.test(json.FileType ?? '')) throw new DumpError('unsupportedDevice', String(json.FileType));
         return classicFromBlocks(units, meta);
     },
@@ -36,10 +42,14 @@ export const proxmarkJson = {
         const size = unitSize(dump);
         const { uid, atqa, sak } = getSummary(dump);
         const classic = dump.card.keyed;
+        const isTypeB = dump.card.family === 'st25tb';
         const Card = { UID: uid ? compact(uid) : '' };
         const json = { Created: 'MifareLab', FileType: dump.card.proxmark, Card, blocks: {} };
         for (let i = 0; i < unitCount(dump); i++) json.blocks[i] = hexRange(dump, i * size, (i + 1) * size, '', '00');
-        if (classic) {
+        if (isTypeB) {
+            // Proxmark3 leaves the UID to the file name; here it is kept anyway.
+            if (!uid) delete json.Card;
+        } else if (classic) {
             // Proxmark3 keeps ATQA in transmission order, least significant byte first.
             Card.ATQA = atqa ? compact([atqa[1], atqa[0]]) : '';
             Card.SAK = sak === null ? '' : toHex(sak);
@@ -64,6 +74,8 @@ export const proxmarkJson = {
         return `${JSON.stringify(json, null, 2)}\n`;
     },
 };
+
+const withUid = (dump, { uid }) => (uid && !dump.meta.uid ? createDump(dump.family, dump.bytes, dump.known, { ...dump.meta, uid }) : dump);
 
 function readMeta(card) {
     const read = (key) => (typeof card[key] === 'string' && card[key] ? parseHex(card[key]).bytes : null);

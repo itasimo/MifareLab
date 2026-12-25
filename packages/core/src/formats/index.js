@@ -25,7 +25,7 @@ export function parseDump(name, bytes) {
     if (bytes.length > MAX_FILE_SIZE) throw new DumpError('fileTooLarge');
     const text = decodeText(bytes);
     const format = (text !== null && TEXT_FORMATS.find((candidate) => candidate.detect(text))) || binary;
-    return { ...format.parse(text, bytes), name, format: format.id };
+    return { ...format.parse(text, bytes, name), name, format: format.id };
 }
 
 /** @returns {Uint8Array} File content in the given format */

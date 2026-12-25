@@ -227,6 +227,34 @@
     "finish": {
       "title": "Jetzt sind Sie dran",
       "text": "Jetzt können Sie die Datei erkunden. Klicken Sie auf die Nummer einer Zeile für die Erklärung genau dieser Stelle, mit den Bytes Ihrer Karte.\nSie können diese Lektionen jederzeit unter Lernen, im Tab Tutorial wiederholen."
+    },
+    "srixMap": {
+      "title": "Der Plan: Blöcke zu 4 Bytes",
+      "text": "Das ist ein ST-Chip, eine andere Familie als MIFARE. Der Speicher hat {count} Blöcke zu 4 Bytes, und jede Zeile links ist ein Block.\nDie ersten sieben, jetzt beleuchtet, haben eigene Regeln. Die Daten beginnen bei Block 7. Die letzte Zeile ist Block 255 mit den Sperren.\nEs gibt keine Schlüssel: Jeder kann alles lesen."
+    },
+    "srixUid": {
+      "title": "Die UID steht nicht im Speicher",
+      "text": "Diese Chips haben eine 8-Byte-UID, die mit D0 02 beginnt, aber in keinem Block steht: Ein eigener Befehl liest sie.\nDeshalb schreibt Proxmark3 sie in den Dateinamen und Flipper Zero in eine eigene Zeile. Ohne sie bleibt nur die Größe, um den Chip zu erraten."
+    },
+    "srixOtp": {
+      "title": "Bits, die nur ausgehen",
+      "text": "Jeder dieser Blöcke hat 32 Bits, die bei 1 beginnen und 0 werden können. Beim Ultralight ist es umgekehrt: Dort beginnen sie bei 0.\nDenken Sie an eine Karte mit 32 Abreißmarken: Jede Nutzung entfernt eine. FF zu schreiben bringt sie nicht zurück, denn die Karte behält nur Bits, die in beiden 1 sind.\nEine Ausnahme gibt es: Zähler 6 kann ein Nachladen erlauben."
+    },
+    "srixCounters": {
+      "title": "Zähler, die nur sinken",
+      "text": "Die Blöcke 5 und 6 sind 32-Bit-Zahlen. Die Karte nimmt eine neue Zahl nur an, wenn sie kleiner ist.\nDie Bytes stehen rückwärts: 25 00 00 00 ist 37. Bei 0 ist der Zähler für immer zu Ende.\nZähler 6 hat eine zweite Aufgabe: Seine obersten 11 Bits zählen, wie oft sich die Einweg-Bits nachladen lassen."
+    },
+    "srixData": {
+      "title": "Die Daten",
+      "text": "Ab hier schreibt die Anwendung, was sie braucht. Jeder Schreibvorgang ersetzt einen ganzen Block zu 4 Bytes.\nNur die Blöcke bis 15 lassen sich sperren."
+    },
+    "srixLock": {
+      "title": "Block 255: die Sperren",
+      "text": "Hier sperrt ein Bit auf 0 einen Block für immer, und niemand kann es zurück auf 1 setzen.\nAuf der Karte liegt er nicht neben den anderen: Seine Nummer ist 255. Dateien stellen ihn ans Ende."
+    },
+    "flipperSt": {
+      "title": "UID, Blöcke und Block 255",
+      "text": "Die UID hat eine eigene Zeile, weil sie nicht im Speicher steht. „ST25TB Type“ nennt den Chip.\nJede „Block“-Zeile hat 4 Bytes, das niederwertigste zuerst. „System OTP Block“ ist Block 255 mit den Sperrbits."
     }
   },
   "chapter": {
@@ -289,6 +317,10 @@
     "ntag": {
       "title": "NTAG und NDEF-Tags",
       "text": "Wie ein Telefon einen Link findet, Einstellungen, Passwort und Zähler."
+    },
+    "srix": {
+      "title": "ST SRI, SRIX und ST25TB",
+      "text": "Einweg-Bits, Abwärtszähler und Sperrbits."
     }
   },
   "tutorial": {

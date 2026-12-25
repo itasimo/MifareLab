@@ -24,7 +24,7 @@
   },
   "cards": {
     "title": "Kartenvergleich",
-    "what": "Die unterstützten Karten gehören zu zwei Familien. MIFARE Classic teilt den Speicher in Sektoren, die durch Schlüssel geschützt sind. Ultralight und NTAG haben Seiten mit 4 Bytes, meist für alle lesbar.",
+    "what": "Die unterstützten Karten gehören zu drei Familien. MIFARE Classic teilt den Speicher in Sektoren, die durch Schlüssel geschützt sind. Ultralight und NTAG haben Seiten mit 4 Bytes, meist für alle lesbar. Die ST-Chips SRI, SRIX und ST25TB haben Blöcke mit 4 Bytes, deren Bits und Zähler nur sinken können.",
     "note": "Bei Classic-Karten gilt ATQA für eine 4-Byte-ID. Mit einer 7-Byte-UID wird 00 04 zu 00 44 und 00 02 zu 00 42."
   },
   "classic": {
@@ -221,5 +221,35 @@
   "formats": {
     "title": "Unterstützte Dateien",
     "what": "Das Format wird am Inhalt erkannt, die Dateiendung spielt keine Rolle. Sie können ein Format öffnen und in ein anderes exportieren."
+  },
+  "srix": {
+    "title": "ST SRI, SRIX und ST25TB",
+    "what": "Speicherchips von STMicroelectronics für Tickets, Zugang und Kundenkarten. Sie nutzen ISO 14443 Typ B, haben also weder ATQA noch SAK, und viele Handys können sie nicht lesen.",
+    "defines": "Es gibt keine Schlüssel oder Passwörter: Jeder kann alles lesen. Schutz bieten Bits, die nur von 1 auf 0 gehen, Zähler, die nur sinken, und Sperrbits.",
+    "detail": "SRIX4K und SRI4K: 128 Blöcke zu 4 Bytes. SRI2K: 64. SRI512, SRIX512 und SRT512: 16. ST25TB-Chips haben SRI und SRT abgelöst. Das X steht für eine Klonschutz-Funktion, deren Details ST nicht veröffentlicht. Die 64-Bit-UID steht nicht im Speicher: Sie beginnt mit D0 02, und die nächsten 6 Bits nennen den Chip."
+  },
+  "stBlock": {
+    "title": "ST-Datenblock",
+    "what": "4 Bytes, die die Anwendung frei nutzt.",
+    "defines": "Meist Namen, Daten, Guthaben oder Codes. Jeder Schreibvorgang ersetzt den ganzen Block.",
+    "detail": "Die Daten beginnen bei Block 7. Die Blöcke 7–15 lassen sich für immer sperren, die ab 16 nicht. Bei SRT512 und ST25TB512-AT sind auch die Blöcke 0–4 Datenblöcke."
+  },
+  "stOtp": {
+    "title": "Einweg-Bits",
+    "what": "Die Blöcke 0–4: fünf Gruppen zu 32 Bits, die ein Schreibvorgang nur von 1 auf 0 setzen kann.",
+    "defines": "Oft verbrauchte Fahrten oder Mahlzeiten: Jede löscht ein Bit.",
+    "detail": "Die Karte verknüpft neue und vorhandene Bits mit UND. Nachladen lassen sie sich nur, nachdem die obersten 11 Bits von Zähler 6 gesenkt wurden, höchstens 2.047 Mal."
+  },
+  "stCounter": {
+    "title": "Abwärtszähler",
+    "what": "Die Blöcke 5 und 6: zwei 32-Bit-Zahlen, die nur sinken können.",
+    "defines": "Wie viele Nutzungen übrig sind. Die Karte lehnt eine Zahl ab, die nicht kleiner als die aktuelle ist.",
+    "detail": "Ab Werk enthalten sie FFFFFFFE und FFFFFFFF. Im Dump kommt das niederwertigste Byte zuerst. Bei 0 ist ein Zähler für immer leer. Fällt beim Schreiben der Strom aus, bleibt der alte Wert."
+  },
+  "stLock": {
+    "title": "Sperrbits in Block 255",
+    "what": "Ein eigener Block, der andere schützt. In Dateien folgt er auf den letzten Block des Speichers.",
+    "defines": "Ein Bit auf 0 macht seinen Block für immer schreibgeschützt.",
+    "detail": "SRIX4K, SRI4K, SRI2K und SRIX512 haben 8 Bits im letzten Byte: Das niedrigste gilt für die Blöcke 7 und 8, die anderen für die Blöcke 9 bis 15. SRI512 und SRT512 haben 16 in den letzten zwei Bytes, eines für jeden Block von 0 bis 15. Das erste Byte kann eine feste Chip_ID enthalten, die Nummer zur Auswahl einer Karte unter mehreren."
   }
 }

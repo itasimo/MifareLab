@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { hexRange } from '@mifarelab/core/bytes';
-import { unitSize } from '@mifarelab/core/dump';
+import { placeOfByte } from '@mifarelab/core/dump';
 import { search } from '@mifarelab/core/search';
 import { useApp } from '../../state/useApp';
 import { useStage } from '../../state/useStage';
@@ -20,7 +20,6 @@ export default function SearchTool({ dump, onSelect }) {
         return everywhere ? [dump, ...dumps.filter((other) => other !== dump), ...stored] : [dump];
     }, [everywhere, dump, dumps, project.entries]);
     const found = useMemo(() => search(places, kind, query), [places, kind, query]);
-    const size = unitSize(dump);
     return (
         <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -33,7 +32,7 @@ export default function SearchTool({ dump, onSelect }) {
                 {found?.slice(0, MAX_SHOWN).map(({ dump: owner, start, end, type }) => (
                     <li key={`${owner.key ?? owner.name}${start}-${end}${type ?? ''}`} className="min-w-0">
                         <button className="reading" onClick={() => (owner === dump ? onSelect({ start, end }) : openDumps([owner]))}>
-                            <span className="shrink-0 text-muted">{Math.floor(start / unitSize(owner))}+{start % size}</span>
+                            <span className="shrink-0 text-muted">{placeOfByte(owner, start)}</span>
                             <span className="truncate">{hexRange(owner, start, Math.min(end, start + 10))}{type && ` (${t(`finder.type.${type}`)})`}</span>
                             {owner !== dump && <span className="ml-auto max-w-28 truncate text-muted" title={owner.name}>{owner.name}</span>}
                         </button>

@@ -89,7 +89,8 @@ const hexLines = ({ file }) => [0, 16, 32, 48].filter((start) => start < file.le
 });
 
 const isClassic = ({ card }) => card.keyed;
-const isUltralight = ({ card }) => !card.keyed;
+const isUltralight = ({ card }) => card.family === 'ultralight';
+const isSt = ({ card }) => card.family === 'st25tb';
 const size = (dump) => ({ size: dump.bytes.length, card: dump.card.name, count: unitCount(dump), sectors: dump.card.sectors });
 const perLine = (dump) => ({ digits: unitSize(dump) * 2, bytes: unitSize(dump) });
 
@@ -139,9 +140,10 @@ export const CHAPTERS = [
     ] },
     { id: 'flipper', group: 'files', icon: 'waves', demo: 'link', steps: [
         { id: 'flipperHeader', topic: 'formats', lines: lines(/^(Filetype|Version|Device type|Mifare Classic type|NTAG\/Ultralight type|Data format version):/) },
-        { id: 'flipperIdentity', topic: 'sak', lines: lines(/^(UID|ATQA|SAK):/), at: at(0, 'uid') },
+        { id: 'flipperIdentity', topic: 'sak', when: (dump) => !isSt(dump), lines: lines(/^(UID|ATQA|SAK):/), at: at(0, 'uid') },
         { id: 'flipperBlocks', topic: 'dump', when: isClassic, lines: lines(/^Block \d+:/, 4), at: units(0, 3) },
         { id: 'flipperPages', topic: 'dump', when: isUltralight, lines: lines(/^(Pages|Page \d+)/), at: units(0, 3) },
+        { id: 'flipperSt', topic: 'srix', when: isSt, lines: lines(/^(UID|ST25TB Type|Block [0-2]|System OTP Block):/), at: units(0, 2) },
         { id: 'flipperExtra', topic: 'counter', when: isUltralight, lines: lines(/^(Signature|Mifare version|Counter|Tearing)/, 8) },
     ] },
     { id: 'pm3json', group: 'files', icon: 'rows', demo: 'city', steps: [
@@ -212,6 +214,14 @@ export const CHAPTERS = [
         { ...SHARED.password, when: ({ card }) => Boolean(card.config) },
         { id: 'readCounter', topic: 'counter', when: ({ card }) => Boolean(card.config) },
         { id: 'memoryCounter', topic: 'counter', when: ({ card }) => !card.config, at: firstWith('counter') },
+    ] },
+    { id: 'srix', group: 'cards', icon: 'hash', demo: 'canteen', steps: [
+        { id: 'srixMap', topic: 'srix', at: units(0, 6), vars: ({ card }) => ({ count: card.memoryUnits(card) }) },
+        { id: 'srixUid', topic: 'uid' },
+        { id: 'srixOtp', topic: 'stOtp', when: ({ card }) => card.reloads, at: at(0) },
+        { id: 'srixCounters', topic: 'stCounter', at: units(5, 6) },
+        { id: 'srixData', topic: 'stBlock', at: units(7, 15) },
+        { id: 'srixLock', topic: 'stLock', at: (dump) => (dump.bytes.length === dump.card.units * 4 ? fields(dump, dump.card.units - 1, 'stLock') : null) },
     ] },
 ];
 

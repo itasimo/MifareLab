@@ -4,10 +4,11 @@ import { getFields, getValue } from '@mifarelab/core/dump';
 /** Guide contents. The texts are in the JSON files next to this one, under the same names. */
 export const GROUPS = [
     { id: 'start', icon: 'waves', topics: ['nfc', 'dump', 'hex', 'security'] },
-    { id: 'cards', icon: 'card', topics: ['cards', 'classic', 'plus', 'ultralight', 'ntag'] },
+    { id: 'cards', icon: 'card', topics: ['cards', 'classic', 'plus', 'ultralight', 'ntag', 'srix'] },
     { id: 'identity', icon: 'tag', topics: ['uid', 'bcc', 'atqa', 'sak'] },
     { id: 'classic', icon: 'grid', topics: ['sector', 'manufacturer', 'loadMod', 'dataBlock', 'valueBlock', 'trailer', 'keys', 'access', 'userByte'] },
     { id: 'ultralight', icon: 'rows', topics: ['userPage', 'lock', 'otp', 'cc', 'config', 'counter', 'password', 'cardKey', 'reserved'] },
+    { id: 'srix', icon: 'hash', topics: ['stBlock', 'stOtp', 'stCounter', 'stLock'] },
     { id: 'content', icon: 'file', topics: ['ndef', 'mad'] },
     { id: 'app', icon: 'pencil', topics: ['editing', 'comparing', 'colors', 'formats'] },
 ];
@@ -15,7 +16,7 @@ export const TOPICS = GROUPS.flatMap(({ topics }) => topics);
 
 export const RELATED = {
     nfc: ['uid', 'atqa', 'sak', 'cards'], dump: ['hex', 'formats'], hex: ['valueBlock', 'dataBlock'], security: ['keys', 'cardKey', 'password'],
-    cards: ['classic', 'plus', 'ultralight', 'ntag'], classic: ['sector', 'trailer', 'manufacturer', 'security'], plus: ['classic', 'cardKey', 'trailer'],
+    cards: ['classic', 'plus', 'ultralight', 'ntag', 'srix'], classic: ['sector', 'trailer', 'manufacturer', 'security'], plus: ['classic', 'cardKey', 'trailer'],
     ultralight: ['lock', 'otp', 'counter', 'ntag'], ntag: ['ndef', 'cc', 'password'],
     uid: ['bcc', 'manufacturer', 'atqa'], bcc: ['uid', 'editing'], atqa: ['sak', 'uid'], sak: ['atqa', 'cards'],
     sector: ['trailer', 'keys', 'dataBlock'], manufacturer: ['uid', 'bcc', 'sak', 'atqa'], loadMod: ['manufacturer', 'nfc'],
@@ -24,6 +25,7 @@ export const RELATED = {
     userPage: ['cc', 'ndef', 'lock'], lock: ['otp', 'userPage'], otp: ['cc', 'counter', 'lock'], cc: ['ndef', 'otp'],
     config: ['password', 'counter', 'lock'], counter: ['otp', 'config'], password: ['config', 'security'], cardKey: ['security', 'config'], reserved: ['config'],
     ndef: ['cc', 'mad', 'userByte'], mad: ['ndef', 'sector', 'userByte'],
+    srix: ['stOtp', 'stCounter', 'stLock', 'uid'], stBlock: ['stLock', 'comparing'], stOtp: ['stCounter', 'stLock'], stCounter: ['stOtp', 'comparing'], stLock: ['stBlock', 'security'],
     editing: ['bcc', 'valueBlock', 'access'], comparing: ['valueBlock', 'counter'], colors: ['trailer', 'manufacturer'], formats: ['dump'],
 };
 
@@ -37,7 +39,7 @@ export const LAYOUTS = {
 
 const TOPIC_BY_FIELD = {
     nuid: 'uid', keyA: 'keys', keyB: 'keys', data: 'dataBlock', value: 'valueBlock', valueInverted: 'valueBlock', address: 'valueBlock',
-    addressInverted: 'valueBlock', internal: 'reserved', pwd: 'password', pack: 'password', key: 'cardKey',
+    addressInverted: 'valueBlock', internal: 'reserved', pwd: 'password', pack: 'password', key: 'cardKey', chipId: 'stLock',
 };
 /** Guide topic that explains a field. Fields that only one card has lead to the comparison of the cards. */
 export const topicOfField = (kind) => TOPIC_BY_FIELD[kind] ?? (TOPICS.includes(kind) ? kind : 'cards');
@@ -48,7 +50,7 @@ export function topicOfUnit(dump, unit) {
     const kind = mainField(dump, unit);
     return card.topicOf(dump, unit) ?? (kind === 'data' ? card.dataTopic : topicOfField(kind));
 }
-const mainField = (dump, unit) => dump.card.mainField(unit) ?? getFields(dump, unit)[0].kind;
+const mainField = (dump, unit) => dump.card.mainField(unit, dump) ?? getFields(dump, unit)[0].kind;
 
 /**
  * What a standard says about the place of a block.
@@ -65,7 +67,7 @@ export function typeOfUnit(dump, unit) {
     const topic = topicOfUnit(dump, unit);
     if (topic === 'manufacturer' || topic === 'trailer') return { key: `type.${topic}` };
     if (topic === 'valueBlock') return { key: 'type.value', vars: { value: getValue(dump, unit).value } };
-    if (topic !== 'dataBlock' && topic !== 'userPage') return { key: `field.${mainField(dump, unit)}` };
+    if (!['dataBlock', 'userPage', 'stBlock'].includes(topic)) return { key: `field.${mainField(dump, unit)}` };
     const size = card.unitSize;
     const [start, end] = [unit * size, (unit + 1) * size];
     if (!known.subarray(start, end).some(Boolean)) return { key: 'type.unread' };

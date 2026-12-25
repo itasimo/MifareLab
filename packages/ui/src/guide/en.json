@@ -24,7 +24,7 @@
   },
   "cards": {
     "title": "Comparing the cards",
-    "what": "The supported cards come in two families. MIFARE Classic splits memory into sectors protected by keys. Ultralight and NTAG have pages of 4 bytes, usually readable by anyone.",
+    "what": "The supported cards come in three families. MIFARE Classic splits memory into sectors protected by keys. Ultralight and NTAG have pages of 4 bytes, usually readable by anyone. The ST SRI, SRIX and ST25TB chips have blocks of 4 bytes, with bits and counters that only go down.",
     "note": "For Classic cards, ATQA is given for a 4-byte ID. With a 7-byte UID, 00 04 becomes 00 44 and 00 02 becomes 00 42."
   },
   "classic": {
@@ -221,5 +221,35 @@
   "formats": {
     "title": "Supported files",
     "what": "The format is recognized from the content, so the file extension does not matter. You can open one format and export to another."
+  },
+  "srix": {
+    "title": "ST SRI, SRIX and ST25TB",
+    "what": "Memory chips by STMicroelectronics for tickets, access and loyalty cards. They use ISO 14443 type B, so they have no ATQA or SAK, and many phones cannot read them.",
+    "defines": "There are no keys or passwords: anyone can read everything. Protection comes from bits that only go from 1 to 0, counters that only go down, and lock bits.",
+    "detail": "SRIX4K and SRI4K: 128 blocks of 4 bytes. SRI2K: 64. SRI512, SRIX512 and SRT512: 16. ST25TB chips took the place of SRI and SRT. The X stands for an anti-clone function, whose details ST does not publish. The 64-bit UID is not in the memory: it starts with D0 02, and the next 6 bits say which chip it is."
+  },
+  "stBlock": {
+    "title": "ST data block",
+    "what": "4 bytes the application uses as it likes.",
+    "defines": "Usually names, dates, credits or codes. Each write replaces the whole block.",
+    "detail": "Data starts at block 7. Blocks 7–15 can be locked for ever; those from 16 on cannot. On SRT512 and ST25TB512-AT, blocks 0–4 are data blocks too."
+  },
+  "stOtp": {
+    "title": "One-way bits",
+    "what": "Blocks 0–4: five groups of 32 bits that a write can only turn from 1 to 0.",
+    "defines": "Often rides or meals used: each one turns off a bit.",
+    "detail": "The card combines new and existing bits with AND. The bits can be refilled only after lowering the top 11 bits of counter 6, at most 2,047 times."
+  },
+  "stCounter": {
+    "title": "Countdown counters",
+    "what": "Blocks 5 and 6: two 32-bit numbers that can only go down.",
+    "defines": "How many uses are left. The card refuses a number that is not lower than the current one.",
+    "detail": "From the factory they hold FFFFFFFE and FFFFFFFF. In a dump the least significant byte comes first. At 0 a counter is empty for ever. If power is lost during a write, the old value stays."
+  },
+  "stLock": {
+    "title": "Lock bits of block 255",
+    "what": "A block apart that protects others. In files it follows the last block of the memory.",
+    "defines": "A bit at 0 makes its block read-only for ever.",
+    "detail": "SRIX4K, SRI4K, SRI2K and SRIX512 have 8 bits, in the last byte: the lowest is for blocks 7 and 8, the others for blocks 9 to 15. SRI512 and SRT512 have 16, in the last two bytes, one for each block from 0 to 15. The first byte can hold a fixed Chip_ID, the number used to pick one card among several."
   }
 }

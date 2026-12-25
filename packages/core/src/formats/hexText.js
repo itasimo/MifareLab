@@ -10,9 +10,9 @@ export const hexText = {
     keepsUnknown: () => false,
     supports: () => true,
     detect: (text) => /^(?:[0-9a-f]{2}|--|\?\?|\s)+$/i.test(text),
-    parse(text) {
+    parse(text, _bytes, name) {
         const { bytes, known } = parseHex(text);
-        return fromMemory(bytes, known);
+        return fromMemory(bytes, known, name);
     },
     serialize(dump) {
         const size = unitSize(dump);

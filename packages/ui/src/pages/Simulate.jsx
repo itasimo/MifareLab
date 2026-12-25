@@ -3,7 +3,7 @@ import { ActionBar } from '../components/ActionBar';
 import Icon from '../components/Icon';
 import { parseHex, toHex } from '@mifarelab/core/bytes';
 import { blocksIn, firstBlockOf, isTrailer, sectorOfBlock } from '@mifarelab/core/classic';
-import { getUid, getValue, unitCount, unitSize } from '@mifarelab/core/dump';
+import { getUid, getValue, unitByNumber, unitCount, unitNumber, unitSize } from '@mifarelab/core/dump';
 import { getSectorKeys } from '@mifarelab/core/keys';
 import { operationsOf, runCommand, startCard } from '@mifarelab/core/simulate';
 import { changedRanges } from '@mifarelab/core/versions';
@@ -40,20 +40,20 @@ export default function Simulate({ dump }) {
     const { card, log } = staged ?? run;
     const size = unitSize(dump);
     const needs = NEEDS[form.op];
-    const unit = Number(form.unit);
+    const unit = unitByNumber(dump, Number(form.unit));
     const sector = keyed ? sectorOfBlock(unit) : null;
     const suggested = useMemo(() => {
-        if (form.op !== 'auth' || !(unit < unitCount(dump))) return '';
+        if (form.op !== 'auth' || unit < 0) return '';
         const keys = getSectorKeys(card.dump)[sectorOfBlock(unit)];
         return (form.key === 'A' ? keys.keyA : keys.keyB) ?? FACTORY;
-    }, [form.op, form.key, unit, card, dump]);
+    }, [form.op, form.key, unit, card]);
     const secretLength = keyed ? 6 : areas.some(([, , kind]) => kind === 'key') ? 16 : 4;
     const secret = hexOf(form.secret || suggested || '00'.repeat(secretLength), secretLength);
-    const current = unit < unitCount(dump) ? Array.from(card.dump.bytes.subarray(unit * size, (unit + 1) * size), toHex).join(' ') : '';
+    const current = unit >= 0 ? Array.from(card.dump.bytes.subarray(unit * size, (unit + 1) * size), toHex).join(' ') : '';
     const data = hexOf(form.data || current, size);
     const amount = Number(form.amount);
     const isValid = {
-        unit: Number.isInteger(unit) && unit >= 0 && unit < unitCount(dump), key: true, counter: true, secret: Boolean(secret), data: Boolean(data),
+        unit: unit >= 0, key: true, counter: true, secret: Boolean(secret), data: Boolean(data),
         amount: Number.isInteger(amount) && amount >= 0 && amount <= 0x7fffffff,
     };
     const change = (part) => setForm((old) => ({ ...old, ...part }));
@@ -81,7 +81,7 @@ export default function Simulate({ dump }) {
                 <label className="flex flex-col text-sm text-muted">{t('sim.operation')}
                     <select className={`${INPUT} text-base text-ink`} value={form.op} onChange={(event) => change({ op: event.target.value })}>{operationsOf(dump).map((op) => <option key={op} value={op}>{t(`sim.op.${op}`)}</option>)}</select>
                 </label>
-                {needs.includes('unit') && <label className="flex flex-col text-sm text-muted">{t(keyed ? 'access.block' : 'sim.page')}<input type="number" min={0} max={unitCount(dump) - 1} className={`${INPUT} w-20 text-base text-ink ${bad('unit')}`} value={form.unit} onChange={(event) => change({ unit: event.target.value, data: '', secret: '' })} /></label>}
+                {needs.includes('unit') && <label className="flex flex-col text-sm text-muted">{t(dump.card.unit === 'block' ? 'access.block' : 'sim.page')}<input type="number" min={0} max={unitNumber(dump, unitCount(dump) - 1)} className={`${INPUT} w-20 text-base text-ink ${bad('unit')}`} value={form.unit} onChange={(event) => change({ unit: event.target.value, data: '', secret: '' })} /></label>}
                 {needs.includes('counter') && <label className="flex flex-col text-sm text-muted">{t('sim.counter')}<select className={`${INPUT} text-base text-ink`} value={form.counter} onChange={(event) => change({ counter: event.target.value })}>{[0, 1, 2].map((index) => <option key={index}>{index}</option>)}</select></label>}
                 {needs.includes('key') && <label className="flex flex-col text-sm text-muted">{t('sim.key')}<select className={`${INPUT} text-base text-ink`} value={form.key} onChange={(event) => change({ key: event.target.value, secret: '' })}><option>A</option><option>B</option></select></label>}
                 {needs.includes('secret') && <label className="flex flex-col text-sm text-muted">{t(secretLength === 4 ? 'sim.password' : 'sim.secret')}<input className={`${INPUT} text-base text-ink ${secretLength > 6 ? 'w-80' : 'w-40'} ${bad('secret')}`} spellCheck={false} placeholder={suggested || '00'.repeat(secretLength)} value={form.secret} onChange={(event) => change({ secret: event.target.value })} /></label>}
@@ -96,7 +96,7 @@ export default function Simulate({ dump }) {
                     <li key={log.length - i} className={`flex max-w-5xl gap-3 rounded-lg border p-3 ${ok ? 'border-line' : 'border-danger'}`}>
                         <Icon name={ok ? 'check' : 'close'} className={`mt-0.5 h-5 w-5 shrink-0 ${ok ? 'text-accent' : 'text-danger'}`} />
                         <div className="min-w-0 flex-1">
-                            <p className="font-bold">{log.length - i}. {t(`sim.op.${command.op}`)} {command.op === 'login' ? '' : command.unit}{command.op === 'auth' ? ` (${command.key})` : ''}{NEEDS[command.op].includes('amount') ? `, ${command.amount}` : ''}<span className={`ml-2 font-normal ${ok ? 'text-accent' : 'text-danger'}`}>{t(ok ? 'sim.accepted' : 'sim.refused')}</span></p>
+                            <p className="font-bold">{log.length - i}. {t(`sim.op.${command.op}`)} {command.op === 'login' ? '' : command.op.includes('Counter') ? command.unit : unitNumber(dump, command.unit)}{command.op === 'auth' ? ` (${command.key})` : ''}{NEEDS[command.op].includes('amount') ? `, ${command.amount}` : ''}<span className={`ml-2 font-normal ${ok ? 'text-accent' : 'text-danger'}`}>{t(ok ? 'sim.accepted' : 'sim.refused')}</span></p>
                             <p>{text(reason)}</p>
                             {notes.map((note) => <p key={note.id} className="text-muted">{text(note)}</p>)}
                             <p className="mt-1 text-sm break-words text-muted"><span title={t('sim.sent')}>→ {sent}</span><br /><span title={t('sim.answer')}>← <span className="select-text text-ink">{answer}</span></span></p>

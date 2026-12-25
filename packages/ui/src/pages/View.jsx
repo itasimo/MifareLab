@@ -6,7 +6,7 @@ import Icon from '../components/Icon';
 import { RowInfo } from '../components/InfoButton';
 import Sections from '../components/Sections';
 import { parseHex } from '@mifarelab/core/bytes';
-import { unitSize } from '@mifarelab/core/dump';
+import { unitNumber, unitSize } from '@mifarelab/core/dump';
 import { countEdits, setByte, setBytes } from '@mifarelab/core/edit';
 import { unitOfInfo } from '../guide';
 import { useApp } from '../state/useApp';
@@ -155,7 +155,7 @@ const Row = memo(function Row({ dump, original, unit, size, cursor, digit, lit, 
     };
     return (
         <div data-tour={`row-${unit}`} className={`row ${size === 16 ? 'row-16' : ''} ${explained ? 'explained' : ''}`}>
-            <RowInfo unit={unit} size={size} label={infoLabel} />
+            <RowInfo unit={unit} number={unitNumber(dump, unit)} size={size} label={infoLabel} />
             <span className="flex"><HexBytes dump={dump} start={start} end={start + size} byteProps={byteProps} /></span>
             <AsciiBytes dump={dump} start={start} end={start + size} />
         </div>

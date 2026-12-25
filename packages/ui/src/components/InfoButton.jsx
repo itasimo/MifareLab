@@ -11,4 +11,4 @@ export default function InfoButton({ topic, name }) {
 /**
  * Number of a row that also explains it. Plain, so long lists stay fast: the list handles the click with `unitOfInfo`.
  */
-export const RowInfo = ({ unit, size, label }) => <button type="button" className="row-info" data-info={unit} aria-label={`${label}: ${unit}`} title={label}><RowNumber value={unit} size={size} /></button>;
+export const RowInfo = ({ unit, number = unit, size, label }) => <button type="button" className="row-info" data-info={unit} aria-label={`${label}: ${number}`} title={label}><RowNumber value={unit} number={number} size={size} /></button>;

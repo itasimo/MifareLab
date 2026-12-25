@@ -6,7 +6,7 @@ import MarkerPanel from '../components/MarkerPanel';
 import Sections from '../components/Sections';
 import { describeField, fieldLabel } from '@mifarelab/core/details';
 import { arrangeMarkers, markersAt } from '@mifarelab/core/markers';
-import { getAccess, getCardKey, getFields, unitSize } from '@mifarelab/core/dump';
+import { getAccess, getCardKey, getFields, unitNumber, unitSize } from '@mifarelab/core/dump';
 import { topicOfUnit, typeOfUnit, unitOfInfo } from '../guide';
 import { useApp } from '../state/useApp';
 import { useMarkers } from '../state/useMarkers';
@@ -194,7 +194,7 @@ const Row = memo(function Row({ dump, unit, selectedFrom, selectedTo, markers, e
     };
     return (
         <div className={`row ${size === 16 ? 'row-16' : ''} max-phone:flex-wrap ${explained ? 'explained' : ''} ${lanes ? 'has-lanes' : ''}`} style={lanes ? { '--lanes': `${lanes * LANE}px` } : undefined}>
-            <RowInfo unit={unit} size={size} label={infoLabel} />
+            <RowInfo unit={unit} number={unitNumber(dump, unit)} size={size} label={infoLabel} />
             <span className="flex">
                 {getFields(dump, unit).map(({ kind, start, end }) => (
                     <span key={start} className="field" data-kind={kind}>

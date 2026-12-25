@@ -51,7 +51,7 @@ export default {
 ## How a card is recognized
 
 1. A card with `recognize({ bytes, known, meta })` decides by itself, and has the last word: when it returns false, its size does not count.
-2. Otherwise its family decides. `ultralight` looks at `version` and then at the number of pages; `classic` and `memory` look at the size.
+2. Otherwise its family decides. `ultralight` looks at `version` and then at the number of pages; `st25tb` looks at the UID and then at the size; `classic` and `memory` look at the size.
 3. When several cards fit, the one with the lowest `order` wins. Cards without `order` come last, so a new card never takes files from the others.
 
 Flipper Zero files state the card: write its name there in `flipper`.
@@ -86,6 +86,15 @@ Only for `ultralight`:
 | `blank` | Factory content of some pages, for new tags |
 | `ndef.size` | Third byte of the capability container |
 | `hidesUid`, `orderKey` | When the UID is hidden, and the byte order of the key |
+
+Only for `st25tb` (ST SRI, SRIX, SRT and ST25TB), where `units` also counts block 255, which files keep after the last block:
+
+| Property | Meaning |
+| --- | --- |
+| `codes` | Codes in the UID (bits 42-47) that stand for this chip |
+| `lockBits` | Lock bits in block 255: 8 for blocks 7-15, or 16 for blocks 0-15 |
+| `reloads` | Whether blocks 0-4 are one-way bits that counter 6 can refill |
+| `selectsLocks` | Whether new lock bits count only after the card is selected again |
 
 Field kinds with a name, a color and a guide topic are under `field` in `packages/ui/src/lang/en.json`; any other needs its name in `texts`.
 

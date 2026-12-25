@@ -227,6 +227,34 @@
     "finish": {
       "title": "Now it's your turn",
       "text": "Now you can explore the file. Click the number of a row for an explanation of that exact spot, with the bytes of your card.\nYou can go through these lessons again whenever you like from Learn, in the Tutorial tab."
+    },
+    "srixMap": {
+      "title": "The map: blocks of 4 bytes",
+      "text": "This is an ST chip, a different family from MIFARE. The memory has {count} blocks of 4 bytes, and each row on the left is a block.\nThe first seven, now lit, have special rules. Data starts at block 7. The last row is block 255, which holds the protections.\nThere are no keys: anyone can read everything."
+    },
+    "srixUid": {
+      "title": "The UID is not in the memory",
+      "text": "These chips have an 8-byte UID that starts with D0 02, but it is not in any block: a dedicated command reads it.\nThat is why Proxmark3 writes it in the name of the file, and Flipper Zero in a line of its own. Without it, only the size is left to guess the chip."
+    },
+    "srixOtp": {
+      "title": "Bits that only turn off",
+      "text": "Each of these blocks has 32 bits that start at 1 and can become 0. It is the opposite of an Ultralight, where they start at 0.\nThink of a card with 32 stamps to tear off: each use removes one. Writing FF does not bring them back, because the card keeps only the bits that are 1 in both.\nThere is one exception: counter 6 can allow a refill."
+    },
+    "srixCounters": {
+      "title": "Counters that only go down",
+      "text": "Blocks 5 and 6 are 32-bit numbers. The card accepts a new number only if it is lower.\nThe bytes are stored backwards: 25 00 00 00 is 37. At 0 the counter is finished for ever.\nCounter 6 has a second job: its top 11 bits count how many times the one-way bits can be refilled."
+    },
+    "srixData": {
+      "title": "Data",
+      "text": "From here on the application writes what it needs. Each write replaces a whole block of 4 bytes.\nOnly blocks up to 15 can be locked."
+    },
+    "srixLock": {
+      "title": "Block 255: the protections",
+      "text": "Here a bit at 0 locks a block for ever, and nobody can set it back to 1.\nIt is not next to the others on the card: its number is 255. Files put it at the end."
+    },
+    "flipperSt": {
+      "title": "UID, blocks and block 255",
+      "text": "The UID has a line of its own, because it is not in the memory. \"ST25TB Type\" says which chip it is.\nEach \"Block\" line has 4 bytes, least significant first. \"System OTP Block\" is block 255, with the lock bits."
     }
   },
   "chapter": {
@@ -289,6 +317,10 @@
     "ntag": {
       "title": "NTAG and NDEF tags",
       "text": "How a phone finds a link, settings, password and counter."
+    },
+    "srix": {
+      "title": "ST SRI, SRIX and ST25TB",
+      "text": "One-way bits, countdown counters and lock bits."
     }
   },
   "tutorial": {

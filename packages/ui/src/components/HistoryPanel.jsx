@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { hexRange } from '@mifarelab/core/bytes';
-import { unitSize } from '@mifarelab/core/dump';
+import { placeOfByte } from '@mifarelab/core/dump';
 import { versionsOf } from '@mifarelab/core/versions';
 import { useApp } from '../state/useApp';
 import Icon from './Icon';
@@ -11,8 +11,7 @@ const MAX_RANGES = 3;
 export default function HistoryPanel({ dump, onClose, onShow }) {
     const { t, showVersion, noteVersion } = useApp();
     const versions = useMemo(() => versionsOf(dump), [dump]);
-    const size = unitSize(dump);
-    const place = ([start]) => `${Math.floor(start / size)}+${start % size}`;
+    const place = ([start]) => placeOfByte(dump, start);
     return (
         <aside data-tour="history" className="side-panel flex w-80 shrink-0 flex-col border-l border-line" aria-label={t('history.title')}>
             <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4">

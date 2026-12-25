@@ -28,6 +28,10 @@ export default {
     areas: [],
     /** Units with several fields: {unit: [[field kind, bytes], …]}. */
     layout: {},
+    /** Number of a unit for people, when it is not its place in the file. */
+    numberOf: (_dump, unit) => unit,
+    /** Units of memory, without what files add to them. */
+    memoryUnits: ({ units }) => units,
     /** Bytes of the UID, as [start, end] ranges. */
     uidAt: [],
     /** Whether the memory has sectors with a trailer: key A, access bits and key B, as on a MIFARE Classic. */
@@ -40,11 +44,13 @@ export default {
     /* Recognition */
     /** The card of a memory that no card recognized by itself. */
     findCard: (cards, { bytes }) => cards.find((card) => card.units * card.unitSize === bytes.length),
-    /** Makes sense of a file with nothing but memory, or returns null when it is not of this family. */
+    /** Makes sense of a file with nothing but memory, or returns null when it is not of this family. `name` is that of the file. */
     open(bytes, known, cards) {
         const card = this.findCard(cards, { bytes, known, meta: {} });
         return card ? { bytes, known, meta: {}, card } : null;
     },
+    /** Name for a saved file, without extension, when the format would lose something that only the name can keep. */
+    fileStem: () => null,
     /** Stands in for a card that is not listed. */
     unknownCard: (units, name) => ({ id: `memory-${units}`, name: name ?? `Memory (${units})`, units }),
 
@@ -63,7 +69,7 @@ export default {
         const kind = card.areas.find(([first, last]) => unit >= first && unit <= last)?.[2];
         return [[kind ?? (unit >= card.userStart && unit <= card.userEnd ? 'data' : 'reserved'), card.unitSize]];
     },
-    /** Field that says what a whole unit is, when it is not the first one. */
+    /** Field that says what a whole unit is, when it is not the first one. It gets the unit and the dump. */
     mainField: () => null,
     /** Guide topic of a unit, when its main field does not tell. */
     topicOf: () => null,

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { isKnown, toHex } from '@mifarelab/core/bytes';
 import { blocksIn, firstBlockOf, isTrailer, sectorOfBlock } from '@mifarelab/core/classic';
 import { describeField, fieldLabel } from '@mifarelab/core/details';
-import { getAccess, getFields, unitCount, unitSize } from '@mifarelab/core/dump';
+import { getAccess, getFields, unitCount, unitNumber, unitSize } from '@mifarelab/core/dump';
 import { clusterKey } from '@mifarelab/core/mad';
 import { RELATED, placeOfUnit, topicOfField, topicOfUnit } from '../guide';
 import { useApp } from '../state/useApp';
@@ -42,7 +42,7 @@ export default function GuidePanel() {
     );
 }
 
-const unitName = (t, dump, unit) => t(`guide.${dump.card.unit}`, { unit });
+const unitName = (t, dump, unit) => t(`guide.${dump.card.unit}`, { unit: unitNumber(dump, unit) });
 
 function BlockGuide({ dump, unit, onOpen }) {
     const { t, showGuide } = useApp();

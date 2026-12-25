@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { TYPES, readField } from '@mifarelab/core/decoders';
-import { unitSize } from '@mifarelab/core/dump';
+import { placeOfByte } from '@mifarelab/core/dump';
 import { findHypotheses, parseFacts } from '@mifarelab/core/hypotheses';
 import { overlap } from '@mifarelab/core/structure';
 import { useApp } from '../../state/useApp';
@@ -28,7 +28,6 @@ export default function HypothesisTool({ dump, analysis, onSelect }) {
     const [sentence, setSentence] = useStage('sentence', '');
     const facts = useMemo(() => parseFacts(sentence), [sentence]);
     const found = useMemo(() => (facts.length ? search(dump, siblings, facts) : []), [dump, siblings, facts]);
-    const size = unitSize(dump);
     const define = ({ fact, start, end, type, bits, scale, unit }) => attempt(() => {
         const base = NAMES[fact.kind];
         let name = base;
@@ -54,7 +53,7 @@ export default function HypothesisTool({ dump, analysis, onSelect }) {
                     <li key={i} className="flex items-center gap-1">
                         <button className="reading min-w-0" onClick={() => onSelect({ start: result.start, end: result.end })}>
                             <span className="hypothesis w-16 shrink-0" data-strength={result.strength}>{t(`hypo.strength.${result.strength}`)}</span>
-                            <span className="w-14 shrink-0 text-muted">{Math.floor(result.start / size)}+{result.start % size}</span>
+                            <span className="w-14 shrink-0 text-muted">{placeOfByte(dump, result.start)}</span>
                             <span className="shrink-0 font-bold">{result.before === undefined ? show(result) : `${show(result, result.before)} → ${show(result, result.after)}`}</span>
                             <span className="truncate text-muted" title={t(`hypo.why.${result.why}`)}>{t(`hypo.why.${result.why}`)}</span>
                         </button>

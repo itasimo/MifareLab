@@ -4,7 +4,7 @@ import FinderPanel from '../components/FinderPanel';
 import Icon from '../components/Icon';
 import { RowInfo } from '../components/InfoButton';
 import { MAX_DIFF, diffDumps } from '@mifarelab/core/diff';
-import { getSections, unitSize } from '@mifarelab/core/dump';
+import { getSections, unitSize, unitNumber } from '@mifarelab/core/dump';
 import { unitOfInfo } from '../guide';
 import { useApp } from '../state/useApp';
 import { useStage } from '../state/useStage';
@@ -64,10 +64,10 @@ export default function Diff() {
                     </thead>
                     {sections.map(({ sector, rows }) => (
                         <tbody key={sector ?? 'pages'}>
-                            <tr><th colSpan={dumps.length + 1} className="pt-4 pb-1 text-left text-xl font-bold">{sector === null ? t('pages') : `${t('sector')} ${sector}`}</th></tr>
+                            <tr><th colSpan={dumps.length + 1} className="pt-4 pb-1 text-left text-xl font-bold">{sector === null ? t(`${dumps[0].card.unit}s`) : `${t('sector')} ${sector}`}</th></tr>
                             {rows.map((unit) => (
                                 <tr key={unit} className={`has-info align-top ${size === 16 ? 'row-16 table-row!' : ''}`}>
-                                    <td><RowInfo unit={unit} size={size} label={t('guide.open')} /></td>
+                                    <td><RowInfo unit={unit} number={unitNumber(dumps[0], unit)} size={size} label={t('guide.open')} /></td>
                                     {dumps.map((dump, d) => (
                                         <td key={dump.key}>
                                             <span className={size === 16 && dumps.length > 1 ? `mb-1.5 grid w-max gap-y-px grid-cols-[repeat(8,max-content)] ${WIDE[dumps.length]} ${dumps.length > 2 ? 'max-phone:grid-cols-[repeat(4,max-content)]' : ''}` : 'flex'}>

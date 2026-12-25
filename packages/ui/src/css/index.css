@@ -220,13 +220,13 @@ body {
         --fill: color-mix(in srgb, var(--field, var(--muted)) calc(var(--tint) + 25%), transparent);
     }
     .field[data-kind="uid"] { --field: #2f8fff; }
-    .field[data-kind="bcc"], .field[data-kind="counter"] { --field: #00b8a9; }
-    .field[data-kind="sak"], .field[data-kind="config"], .field[data-kind="loadMod"] { --field: #9b6bff; }
+    .field[data-kind="bcc"], .field:is([data-kind="counter"], [data-kind="stCounter"]) { --field: #00b8a9; }
+    .field[data-kind="sak"], .field:is([data-kind="config"], [data-kind="chipId"]), .field[data-kind="loadMod"] { --field: #9b6bff; }
     .field[data-kind="atqa"], .field[data-kind="pack"] { --field: #e05fc4; }
     .field[data-kind="keyA"], .field[data-kind="pwd"], .field[data-kind="key"] { --field: #2fb457; }
     .field[data-kind="keyB"] { --field: #b5b500; }
-    .field[data-kind="access"], .field[data-kind="lock"] { --field: #ff5a4f; }
-    .field[data-kind="userByte"], .field[data-kind="otp"], .field[data-kind="cc"] { --field: #8a8f98; }
+    .field[data-kind="access"], .field:is([data-kind="lock"], [data-kind="stLock"]) { --field: #ff5a4f; }
+    .field[data-kind="userByte"], .field:is([data-kind="otp"], [data-kind="stOtp"]), .field[data-kind="cc"] { --field: #8a8f98; }
     .field[data-kind="value"], .field[data-kind="valueInverted"] { --field: #ff9500; }
     .field[data-kind="address"], .field[data-kind="addressInverted"] { --field: #c98a4b; }
 

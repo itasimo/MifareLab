@@ -55,6 +55,7 @@
   },
   "sector": "Sektor",
   "pages": "Seiten",
+  "blocks": "Blöcke",
   "summary": {
     "card": "Karte",
     "format": "Format",
@@ -87,7 +88,11 @@
     "reserved": "Reserviert",
     "nuid": "NUID",
     "cc": "Capability Container",
-    "loadMod": "Lastmodulation (EV1)"
+    "loadMod": "Lastmodulation (EV1)",
+    "stOtp": "Einweg-Bits (OTP)",
+    "stCounter": "Abwärtszähler",
+    "stLock": "Sperrbits",
+    "chipId": "Feste Chip_ID"
   },
   "access": {
     "invalid": "Ungültige Zugriffsbits: Auf eine Karte geschrieben, würden sie diesen Sektor sperren",
@@ -410,6 +415,7 @@
     "card": "Karte",
     "keys": "Schlüssel",
     "page": "Seite {page}",
+    "block": "Block {page}",
     "counter": "Zähler {index}",
     "noNdef": "Keine NDEF-Daten auf dieser Karte.",
     "noMad": "Kein Anwendungsverzeichnis auf dieser Karte, oder es wurde nicht gelesen.",
@@ -635,7 +641,16 @@
     "accessByte7": "Byte 7 ({byte}): {high} = C1 normal, {low} = C3 invertiert",
     "accessByte8": "Byte 8 ({byte}): {high} = C3 normal, {low} = C2 normal",
     "accessCopiesOk": "Die normalen und invertierten Kopien stimmen überein.",
-    "accessCopiesBad": "Die normalen und invertierten Kopien stimmen nicht überein."
+    "accessCopiesBad": "Die normalen und invertierten Kopien stimmen nicht überein.",
+    "stOtpLeft": "{count} von 32 Bits stehen noch auf 1.",
+    "stOtpEmpty": "Alle Bits stehen auf 0: Der Block ist leer.",
+    "stOneWay": "Ein Schreibvorgang kann Bits nur von 1 auf 0 setzen.",
+    "stCounter": "Wert {value}. Er kann nur sinken.",
+    "stCounterEmpty": "Der Zähler steht auf 0: Er ist für immer leer.",
+    "stReloads": "Seine obersten 11 Bits erlauben noch {count} Nachladungen der Blöcke 0–4.",
+    "stLocked": "Nur lesbare Blöcke: {blocks}",
+    "stLockedNone": "Keine nur lesbaren Blöcke.",
+    "stChipId": "Wert {value}. Manche SRI- und SRIX-Chips werden mit einer festen Chip_ID an dieser Stelle bestellt; bei ST25TB ist dieses Byte reserviert."
   },
   "guide": {
     "open": "Was ist das?",
@@ -672,7 +687,8 @@
       "size": "Bytes",
       "structure": "Aufbau",
       "sectors": "{count} Sektoren",
-      "pages": "{count} Seiten"
+      "pages": "{count} Seiten",
+      "blocks": "{count} Blöcke"
     },
     "group": {
       "start": "Erste Schritte",
@@ -680,6 +696,7 @@
       "identity": "Identität der Karte",
       "classic": "MIFARE Classic-Speicher",
       "ultralight": "Ultralight- und NTAG-Speicher",
+      "srix": "Speicher von ST SRI, SRIX und ST25TB",
       "content": "Standarddaten",
       "app": "MifareLab benutzen"
     }
@@ -746,6 +763,14 @@
     "contact": {
       "title": "Visitenkarte",
       "text": "Ein Kontakt und ein Gruß in drei Sprachen."
+    },
+    "canteen": {
+      "title": "Kantinenkarte",
+      "text": "Ein ST-Chip, der Mahlzeiten rückwärts zählt. Die UID steht im Dateinamen, wie Proxmark3 sie speichert."
+    },
+    "gate": {
+      "title": "Zugangskarte",
+      "text": "Ein SRI512 mit Einweg-Bits und drei gesperrten Blöcken."
     }
   },
   "type": {
@@ -1074,6 +1099,26 @@
     "uidCopy": {
       "title": "Die UID ist kein Echtheitsbeweis",
       "text": "Es gibt Karten mit änderbarer UID: Verlassen Sie sich nicht allein auf die UID."
+    },
+    "stNoLocks": {
+      "title": "Daten nicht gesperrt",
+      "text": "Kein Block ist schreibgeschützt. Diese Chips haben weder Schlüssel noch Passwörter: Jeder mit einem Lesegerät kann die Daten ändern."
+    },
+    "stNoSystem": {
+      "title": "Block 255 fehlt",
+      "text": "Die Datei enthält die Sperrbits nicht. Die Prüfung kann nicht sagen, welche Blöcke geschützt sind."
+    },
+    "stCounterEmpty": {
+      "title": "Ein Zähler ist aufgebraucht",
+      "text": "Ein Abwärtszähler in Block 5 oder 6 steht auf 0. Er lässt sich nie wieder aufladen: Ein System, das ihn braucht, funktioniert mit dieser Karte nicht mehr."
+    },
+    "stReload": {
+      "title": "Die Einweg-Bits lassen sich nachladen",
+      "text": "Wer die obersten Bits von Zähler 6 senkt, kann die Blöcke 0–4 neu schreiben, noch höchstens {count} Mal. Diese Bits nicht als endgültig ansehen, ohne auch Zähler 6 zu prüfen."
+    },
+    "stNoUid": {
+      "title": "Der genaue Chip ist eine Vermutung",
+      "text": "Die Datei enthält keine UID, und mehrere ST-Chips haben diese Größe: Angenommen wird {card}. Die UID im Dateinamen behalten, wie Proxmark3 es macht."
     }
   },
   "report": {
@@ -1166,7 +1211,7 @@
     "refused": "abgelehnt",
     "sent": "Vom Leser gesendet",
     "answer": "Antwort der Karte",
-    "empty": "Karte {uid} ist bereit. Wählen Sie einen Vorgang und führen Sie ihn aus: Sie sehen, ob die echte Karte ihn annähme, warum, und die ausgetauschten Bytes. Der Simulator folgt den NXP-Datenblättern; ein Klon kann sich anders verhalten.",
+    "empty": "Karte {uid} ist bereit. Wählen Sie einen Vorgang und führen Sie ihn aus: Sie sehen, ob die echte Karte ihn annähme, warum, und die ausgetauschten Bytes. Der Simulator folgt den NXP und ST-Datenblättern; ein Klon kann sich anders verhalten.",
     "op": {
       "auth": "Authentifizieren",
       "login": "Anmelden",
@@ -1233,7 +1278,20 @@
       "secretAssumed": "Der Dump enthält Passwort oder Schlüssel nicht: Der Simulator nimmt Ihre Eingabe als richtig an.",
       "counterRead": "Zähler {index} steht auf {value}.",
       "counterAssumed": "Die Datei sagt nicht, wo dieser Zähler steht: Er beginnt bei 0.",
-      "counterLogin": "Für Zähler {index} verlangt diese Karte zuerst eine Anmeldung."
+      "counterLogin": "Für Zähler {index} verlangt diese Karte zuerst eine Anmeldung.",
+      "stNoBlock": "Block {unit} gibt es in diesem Speicher nicht: Die Karte schweigt.",
+      "stRead": "Block {unit} gelesen. Das niederwertigste Byte kommt zuerst.",
+      "stProtected": "Das Sperrbit von Block {unit} steht auf 0: Der Block ist für immer geschützt und ändert sich nicht.",
+      "stNotLower": "Block {unit} ist ein Abwärtszähler mit dem Wert {value}: Er nimmt nur eine kleinere Zahl an.",
+      "stSystemWritten": "Block 255 geändert: Seine Bits gehen nur von 1 auf 0, ein Schutz lässt sich also nie aufheben.",
+      "stSelect": "Der neue Schutz gilt, sobald die Karte erneut ausgewählt wird.",
+      "stCounted": "Zähler {unit} steht jetzt auf {value}. Er kann nie wieder steigen.",
+      "stReloadOpen": "Die obersten 11 Bits haben sich geändert: Bis die Karte neu ausgewählt wird oder keinen Strom mehr hat, ersetzen Schreibvorgänge den Inhalt der Blöcke 0–4.",
+      "stReloaded": "Block {unit} nachgeladen: Zähler 6 hatte es gerade erlaubt.",
+      "stOtpWritten": "Block {unit}: Nur die Bits, die auf 1 standen und 0 werden sollten, haben sich geändert.",
+      "stWritten": "Block {unit} geschrieben.",
+      "stSilent": "Diese Chips antworten nie auf einen Schreibvorgang: Das Lesegerät muss den Block zur Sicherheit erneut lesen.",
+      "stLocksUnknown": "Die Datei enthält die Sperrbits nicht: Eine echte Karte könnte ablehnen."
     }
   },
   "create": {

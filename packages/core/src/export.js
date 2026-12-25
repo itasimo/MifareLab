@@ -1,5 +1,5 @@
 import { toHex } from './bytes';
-import { unitSize } from './dump';
+import { unitSize, unitNumber } from './dump';
 import { readField } from './decoders';
 
 /** @returns {Promise<string>} SHA-256 in hexadecimal */
@@ -17,7 +17,7 @@ export function describeAnalysis(dump, program) {
         file: dump.name, card: dump.card.name, format: dump.format, chip: program.profile.chip,
         kinds: program.profile.kinds.map(({ id, cluster, sectors }) => ({ id, ...(cluster && { cluster: cluster.slice(1), sectors }) })),
         fields: listFields(program).map((field) => ({
-            name: field.name, block: Math.floor(field.start / size), offset: field.start % size, length: field.end - field.start,
+            name: field.name, block: unitNumber(dump, Math.floor(field.start / size)), offset: field.start % size, length: field.end - field.start,
             type: field.type, source: field.source, trust: field.trust, value: readField(dump, field)?.text ?? null,
             ...(field.bits && { bits: field.bits }), ...(field.comment && { comment: field.comment }),
         })),

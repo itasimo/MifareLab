@@ -2,9 +2,9 @@ import { useApp } from '../state/useApp';
 import { toAscii, toHex } from '@mifarelab/core/bytes';
 
 /** Block or page number at the start of a row, or its place in the file, as the settings say. */
-export function RowNumber({ value, size }) {
+export function RowNumber({ value, number = value, size }) {
     const { settings: { rows } } = useApp();
-    const text = rows === 'number' ? value : rows === 'hex' ? toHex(value) : (value * size).toString(16).toUpperCase().padStart(4, '0');
+    const text = rows === 'number' ? number : rows === 'hex' ? toHex(number) : (value * size).toString(16).toUpperCase().padStart(4, '0');
     return <span className="w-8 shrink-0 text-right text-muted select-none">{text}</span>;
 }
 

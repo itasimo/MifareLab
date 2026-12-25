@@ -55,6 +55,7 @@
   },
   "sector": "Sector",
   "pages": "Pages",
+  "blocks": "Blocks",
   "summary": {
     "card": "Card",
     "format": "Format",
@@ -87,7 +88,11 @@
     "reserved": "Reserved",
     "nuid": "NUID",
     "cc": "Capability container",
-    "loadMod": "Load modulation (EV1)"
+    "loadMod": "Load modulation (EV1)",
+    "stOtp": "One-way bits (OTP)",
+    "stCounter": "Countdown counter",
+    "stLock": "Lock bits",
+    "chipId": "Fixed Chip_ID"
   },
   "access": {
     "invalid": "Invalid access bits: writing them to a card would lock this sector",
@@ -410,6 +415,7 @@
     "card": "Card",
     "keys": "Keys",
     "page": "page {page}",
+    "block": "block {page}",
     "counter": "Counter {index}",
     "noNdef": "No NDEF data on this card.",
     "noMad": "No application directory on this card, or it was not read.",
@@ -635,7 +641,16 @@
     "accessByte7": "Byte 7 ({byte}): {high} = C1 normal, {low} = C3 inverted",
     "accessByte8": "Byte 8 ({byte}): {high} = C3 normal, {low} = C2 normal",
     "accessCopiesOk": "The normal and inverted copies match.",
-    "accessCopiesBad": "The normal and inverted copies do not match."
+    "accessCopiesBad": "The normal and inverted copies do not match.",
+    "stOtpLeft": "{count} of 32 bits are still 1.",
+    "stOtpEmpty": "All bits are 0: the block is empty.",
+    "stOneWay": "A write can only turn bits from 1 to 0.",
+    "stCounter": "Value {value}. It can only go down.",
+    "stCounterEmpty": "The counter is at 0: it is empty for ever.",
+    "stReloads": "Its top 11 bits still allow blocks 0–4 to be refilled {count} times.",
+    "stLocked": "Read-only blocks: {blocks}",
+    "stLockedNone": "No read-only blocks.",
+    "stChipId": "Value {value}. Some SRI and SRIX chips are ordered with a fixed Chip_ID here; on ST25TB this byte is reserved."
   },
   "guide": {
     "open": "What is this?",
@@ -672,7 +687,8 @@
       "size": "Bytes",
       "structure": "Structure",
       "sectors": "{count} sectors",
-      "pages": "{count} pages"
+      "pages": "{count} pages",
+      "blocks": "{count} blocks"
     },
     "group": {
       "start": "Getting started",
@@ -680,6 +696,7 @@
       "identity": "Card identity",
       "classic": "MIFARE Classic memory",
       "ultralight": "Ultralight and NTAG memory",
+      "srix": "ST SRI, SRIX and ST25TB memory",
       "content": "Standard data",
       "app": "Using MifareLab"
     }
@@ -746,6 +763,14 @@
     "contact": {
       "title": "Contact card",
       "text": "A contact and a greeting in three languages."
+    },
+    "canteen": {
+      "title": "Canteen card",
+      "text": "An ST chip that counts meals down. The UID is in the file name, as Proxmark3 saves it."
+    },
+    "gate": {
+      "title": "Gate pass",
+      "text": "An SRI512 with one-way bits and three locked blocks."
     }
   },
   "type": {
@@ -1074,6 +1099,26 @@
     "uidCopy": {
       "title": "The UID proves nothing",
       "text": "There are cards whose UID can be changed: do not rely on the UID alone to recognize a card."
+    },
+    "stNoLocks": {
+      "title": "Data is not locked",
+      "text": "No block is read-only. These chips have no keys or passwords, so anyone with a reader can change the data."
+    },
+    "stNoSystem": {
+      "title": "Block 255 is missing",
+      "text": "The file does not hold the lock bits, so the audit cannot tell which blocks are protected."
+    },
+    "stCounterEmpty": {
+      "title": "A counter is used up",
+      "text": "A countdown counter in block 5 or 6 is at 0. It can never be reloaded: a system that relies on it no longer works with this card."
+    },
+    "stReload": {
+      "title": "The one-way bits can be refilled",
+      "text": "Lowering the top bits of counter 6 lets anyone rewrite blocks 0–4, up to {count} more times. Do not treat those bits as final without checking counter 6 too."
+    },
+    "stNoUid": {
+      "title": "The exact chip is a guess",
+      "text": "The file has no UID, and several ST chips have this size: {card} is assumed. Keep the UID in the file name, as Proxmark3 does."
     }
   },
   "report": {
@@ -1166,7 +1211,7 @@
     "refused": "refused",
     "sent": "Sent by the reader",
     "answer": "Answer of the card",
-    "empty": "Card {uid} is ready. Choose an operation and run it: you will see whether the real card would accept it, why, and the bytes exchanged. The simulator follows the NXP data sheets; a clone may behave differently.",
+    "empty": "Card {uid} is ready. Choose an operation and run it: you will see whether the real card would accept it, why, and the bytes exchanged. The simulator follows the NXP and ST data sheets; a clone may behave differently.",
     "op": {
       "auth": "Authenticate",
       "login": "Log in",
@@ -1233,7 +1278,20 @@
       "secretAssumed": "The dump does not hold the password or key: the simulator takes yours as right.",
       "counterRead": "Counter {index} reads {value}.",
       "counterAssumed": "The file does not say what this counter reads: it starts from 0.",
-      "counterLogin": "For counter {index} this card asks for a login first."
+      "counterLogin": "For counter {index} this card asks for a login first.",
+      "stNoBlock": "Block {unit} is not in this memory: the card stays silent.",
+      "stRead": "Block {unit} read. The least significant byte comes first.",
+      "stProtected": "The lock bit of block {unit} is 0: the block is protected for ever and does not change.",
+      "stNotLower": "Block {unit} is a countdown counter at {value}: it only accepts a lower number.",
+      "stSystemWritten": "Block 255 updated: its bits only go from 1 to 0, so a protection can never be removed.",
+      "stSelect": "The new protection counts after the card is selected again.",
+      "stCounted": "Counter {unit} is now {value}. It can never go back up.",
+      "stReloadOpen": "The top 11 bits changed: until the card is selected again or loses power, writes to blocks 0–4 replace their content.",
+      "stReloaded": "Block {unit} was refilled: counter 6 had just allowed it.",
+      "stOtpWritten": "Block {unit}: only the bits that were 1 and had to become 0 changed.",
+      "stWritten": "Block {unit} written.",
+      "stSilent": "These chips never answer a write: the reader has to read the block again to be sure.",
+      "stLocksUnknown": "The file does not hold the lock bits: a real card could refuse."
     }
   },
   "create": {

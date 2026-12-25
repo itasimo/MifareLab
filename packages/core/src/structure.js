@@ -158,7 +158,7 @@ class Workspace {
 }
 
 /** Fields fixed by the data sheets. */
-const SPEC_TYPES = { counter: 'u16le' };
+const SPEC_TYPES = { counter: 'u16le', stCounter: 'u32le' };
 const isBlank = (bytes, start, end) => bytes.subarray(start, end).every((byte) => byte === 0);
 
 function addSpecified(work) {
@@ -520,7 +520,7 @@ function addRest(work) {
     }
 }
 
-const SPEC_NAMES = { keyA: 'key_a', keyB: 'key_b', userByte: 'gpb', loadMod: 'load_mod', madCrc: 'mad_crc', madPublisher: 'mad_info', madEntry: 'aid', madUnused: 'aid_unused', holderHeader: 'holder_header' };
+const SPEC_NAMES = { keyA: 'key_a', keyB: 'key_b', userByte: 'gpb', loadMod: 'load_mod', madCrc: 'mad_crc', madPublisher: 'mad_info', madEntry: 'aid', madUnused: 'aid_unused', holderHeader: 'holder_header', stOtp: 'otp', stCounter: 'counter', stLock: 'lock', chipId: 'chip_id' };
 
 /** Gives every field a name of its own: what it is, then its block. */
 function nameFields(work) {
@@ -530,7 +530,7 @@ function nameFields(work) {
     for (const field of fields) if (!field.name) {
         const unit = Math.floor(field.start / work.size);
         const base = field.base ?? SPEC_NAMES[field.role] ?? field.role ?? 'data';
-        field.wish = field.role === 'madEntry' ? `aid_sector_${field.sector}` : `${base}_${unit}`;
+        field.wish = field.role === 'madEntry' ? `aid_sector_${field.sector}` : `${base}_${work.dump.card.numberOf(work.dump, unit)}`;
         bases.set(field.wish, (bases.get(field.wish) ?? 0) + 1);
     }
     const used = new Map();
@@ -625,7 +625,9 @@ function describeCard(work, fields) {
     } else {
         const otp = first('otp');
         const counter = fields.find(({ role, start }) => role === 'counter' && start >= 160 && bytes[start]);
-        if ((otp !== null && isKnown(known, otp, otp + 4) && !isBlank(bytes, otp, otp + 4) && ndef === null) || counter || dump.meta.counters?.some(({ value }) => value)) kinds.push({ id: 'ticket', at: counter?.start ?? otp });
+        // ST chips count down: a counter below its factory value was used.
+        const down = fields.find(({ role, start }) => role === 'stCounter' && known[start + 3] && bytes[start + 3] !== 0xff);
+        if ((otp !== null && isKnown(known, otp, otp + 4) && !isBlank(bytes, otp, otp + 4) && ndef === null) || counter || down || dump.meta.counters?.some(({ value }) => value)) kinds.push({ id: 'ticket', at: counter?.start ?? down?.start ?? otp });
     }
     const records = fields.filter(({ base, role, name }) => role === 'counter' && (base ?? name)?.startsWith('sequence'));
     if (records.length) kinds.push({ id: 'log', at: records[0].start });

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { hexRange } from '@mifarelab/core/bytes';
 import { TYPES, fits, interpret, readField } from '@mifarelab/core/decoders';
 import { DumpError } from '@mifarelab/core/bytes';
-import { unitSize } from '@mifarelab/core/dump';
+import { unitNumber, unitSize } from '@mifarelab/core/dump';
 import { overlap, referrersOf, toIdentifier } from '@mifarelab/core/structure';
 import { editableText, encodeField, writeField } from '@mifarelab/core/write';
 import { useApp } from '../../state/useApp';
@@ -59,7 +59,7 @@ export default function FieldEditor({ dump, selection, current, analysis, onShow
         <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
             <form className="grid w-80 grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5" onSubmit={save}>
                 <p className="col-span-2 truncate" title={hexRange(dump, start, end)}>
-                    <span className="text-muted">{t(`finder.${dump.card.unit}`, { unit: Math.floor(start / size) })} +{start % size}, {end - start} byte </span>{hexRange(dump, start, Math.min(end, start + 12))}
+                    <span className="text-muted">{t(`finder.${dump.card.unit}`, { unit: unitNumber(dump, Math.floor(start / size)) })} +{start % size}, {end - start} byte </span>{hexRange(dump, start, Math.min(end, start + 12))}
                 </p>
                 {current && <label className="contents"><span className="text-muted">{t('structure.value')}</span>
                     <span className="flex min-w-0 gap-1.5"><input data-input="value" className={`${INPUT} flex-1 ${typed !== null && value !== written && !canWrite ? 'border-danger!' : ''}`} title={t('structure.valueHint')} spellCheck={false} value={value} onChange={(event) => setTyped(event.target.value)} onKeyDown={(event) => {

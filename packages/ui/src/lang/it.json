@@ -55,6 +55,7 @@
   },
   "sector": "Settore",
   "pages": "Pagine",
+  "blocks": "Blocchi",
   "summary": {
     "card": "Carta",
     "format": "Formato",
@@ -87,7 +88,11 @@
     "reserved": "Riservato",
     "nuid": "NUID",
     "cc": "Capability container",
-    "loadMod": "Modulazione di carico (EV1)"
+    "loadMod": "Modulazione di carico (EV1)",
+    "stOtp": "Bit a senso unico (OTP)",
+    "stCounter": "Contatore a scalare",
+    "stLock": "Bit di blocco",
+    "chipId": "Chip_ID fisso"
   },
   "access": {
     "invalid": "Bit di accesso non validi: scriverli su una carta bloccherebbe questo settore",
@@ -410,6 +415,7 @@
     "card": "Carta",
     "keys": "Chiavi",
     "page": "pagina {page}",
+    "block": "blocco {page}",
     "counter": "Contatore {index}",
     "noNdef": "Nessun dato NDEF su questa carta.",
     "noMad": "Nessuna directory delle applicazioni su questa carta, oppure non è stata letta.",
@@ -635,7 +641,16 @@
     "accessByte7": "Byte 7 ({byte}): {high} = C1 normale, {low} = C3 invertito",
     "accessByte8": "Byte 8 ({byte}): {high} = C3 normale, {low} = C2 normale",
     "accessCopiesOk": "Le copie normali e invertite coincidono.",
-    "accessCopiesBad": "Le copie normali e invertite non coincidono."
+    "accessCopiesBad": "Le copie normali e invertite non coincidono.",
+    "stOtpLeft": "{count} bit su 32 sono ancora a 1.",
+    "stOtpEmpty": "Tutti i bit sono a 0: il blocco è esaurito.",
+    "stOneWay": "Una scrittura può solo portare i bit da 1 a 0.",
+    "stCounter": "Valore {value}. Può solo diminuire.",
+    "stCounterEmpty": "Il contatore è a 0: è esaurito per sempre.",
+    "stReloads": "I suoi 11 bit più alti permettono ancora di ricaricare i blocchi 0–4 {count} volte.",
+    "stLocked": "Blocchi in sola lettura: {blocks}",
+    "stLockedNone": "Nessun blocco in sola lettura.",
+    "stChipId": "Valore {value}. Alcuni chip SRI e SRIX sono ordinati con un Chip_ID fisso qui; sugli ST25TB questo byte è riservato."
   },
   "guide": {
     "open": "Che cos'è?",
@@ -672,7 +687,8 @@
       "size": "Byte",
       "structure": "Struttura",
       "sectors": "{count} settori",
-      "pages": "{count} pagine"
+      "pages": "{count} pagine",
+      "blocks": "{count} blocchi"
     },
     "group": {
       "start": "Per iniziare",
@@ -680,6 +696,7 @@
       "identity": "Identità della carta",
       "classic": "Memoria MIFARE Classic",
       "ultralight": "Memoria Ultralight e NTAG",
+      "srix": "Memoria ST SRI, SRIX e ST25TB",
       "content": "Dati standard",
       "app": "Usare MifareLab"
     }
@@ -746,6 +763,14 @@
     "contact": {
       "title": "Biglietto da visita",
       "text": "Un contatto e un saluto in tre lingue."
+    },
+    "canteen": {
+      "title": "Tessera mensa",
+      "text": "Un chip ST che conta i pasti alla rovescia. L'UID è nel nome del file, come lo salva Proxmark3."
+    },
+    "gate": {
+      "title": "Pass per il varco",
+      "text": "Un SRI512 con bit a senso unico e tre blocchi protetti."
     }
   },
   "type": {
@@ -1074,6 +1099,26 @@
     "uidCopy": {
       "title": "L'UID non è una prova di autenticità",
       "text": "Esistono carte con UID modificabile: non usare solo l'UID per riconoscere una carta."
+    },
+    "stNoLocks": {
+      "title": "Dati non bloccati",
+      "text": "Nessun blocco è in sola lettura. Questi chip non hanno chiavi né password, quindi chiunque abbia un lettore può cambiare i dati."
+    },
+    "stNoSystem": {
+      "title": "Manca il blocco 255",
+      "text": "Il file non contiene i bit di blocco, quindi la verifica non può dire quali blocchi sono protetti."
+    },
+    "stCounterEmpty": {
+      "title": "Un contatore è esaurito",
+      "text": "Un contatore a scalare nel blocco 5 o 6 è a 0. Non si può più ricaricare: un sistema che lo usa non funziona più con questa carta."
+    },
+    "stReload": {
+      "title": "I bit a senso unico si possono ricaricare",
+      "text": "Abbassando i bit più alti del contatore 6 chiunque può riscrivere i blocchi 0–4, ancora {count} volte al massimo. Non considerare definitivi quei bit senza controllare anche il contatore 6."
+    },
+    "stNoUid": {
+      "title": "Il chip esatto è un'ipotesi",
+      "text": "Il file non contiene l'UID e più chip ST hanno questa dimensione: si presume {card}. Tieni l'UID nel nome del file, come fa Proxmark3."
     }
   },
   "report": {
@@ -1166,7 +1211,7 @@
     "refused": "rifiutata",
     "sent": "Inviato dal lettore",
     "answer": "Risposta della carta",
-    "empty": "La carta {uid} è pronta. Scegli un’operazione ed eseguila: vedrai se la carta vera la accetterebbe, perché, e i byte scambiati. Il simulatore segue i datasheet NXP; un clone può comportarsi in modo diverso.",
+    "empty": "La carta {uid} è pronta. Scegli un’operazione ed eseguila: vedrai se la carta vera la accetterebbe, perché, e i byte scambiati. Il simulatore segue i datasheet NXP e ST; un clone può comportarsi in modo diverso.",
     "op": {
       "auth": "Autentica",
       "login": "Accedi",
@@ -1233,7 +1278,20 @@
       "secretAssumed": "Il dump non contiene la password o la chiave: il simulatore dà per buona quella che hai scritto.",
       "counterRead": "Il contatore {index} segna {value}.",
       "counterAssumed": "Il file non dice quanto segna questo contatore: si parte da 0.",
-      "counterLogin": "Per il contatore {index} questa carta chiede prima l’accesso."
+      "counterLogin": "Per il contatore {index} questa carta chiede prima l’accesso.",
+      "stNoBlock": "Il blocco {unit} non è in questa memoria: la carta resta in silenzio.",
+      "stRead": "Blocco {unit} letto. Il byte meno significativo arriva per primo.",
+      "stProtected": "Il bit di blocco del blocco {unit} è a 0: il blocco è protetto per sempre e non cambia.",
+      "stNotLower": "Il blocco {unit} è un contatore a scalare, ora a {value}: accetta solo un numero più basso.",
+      "stSystemWritten": "Blocco 255 aggiornato: i suoi bit passano solo da 1 a 0, quindi una protezione non si può togliere.",
+      "stSelect": "La nuova protezione vale dopo che la carta viene selezionata di nuovo.",
+      "stCounted": "Il contatore {unit} ora vale {value}. Non potrà più risalire.",
+      "stReloadOpen": "Gli 11 bit più alti sono cambiati: finché la carta non viene selezionata di nuovo o perde alimentazione, le scritture nei blocchi 0–4 ne sostituiscono il contenuto.",
+      "stReloaded": "Blocco {unit} ricaricato: il contatore 6 lo aveva appena permesso.",
+      "stOtpWritten": "Blocco {unit}: sono cambiati solo i bit che erano a 1 e dovevano diventare 0.",
+      "stWritten": "Blocco {unit} scritto.",
+      "stSilent": "Questi chip non rispondono mai a una scrittura: il lettore deve rileggere il blocco per esserne sicuro.",
+      "stLocksUnknown": "Il file non contiene i bit di blocco: una carta vera potrebbe rifiutare."
     }
   },
   "create": {

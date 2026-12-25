@@ -240,7 +240,7 @@ export default function AppProvider({ children }) {
     const exportDump = useCallback((dump, formatId) => attempt(async () => {
         const wanted = formatId ?? (settings.exportFormat === 'same' ? dump.format : settings.exportFormat);
         const format = FORMATS.find((entry) => entry.id === wanted && entry.supports(dump)) ?? bestFormat(dump);
-        const name = `${dump.name.replace(/\.[^.]*$/, '')}.${format.extensions[0]}`;
+        const name = `${dump.card.fileStem(dump, format.id) ?? dump.name.replace(/\.[^.]*$/, '')}.${format.extensions[0]}`;
         if (!await platform.saveFile(name, serializeDump(dump, format.id))) return;
         replaceDump({ ...dump, saved: true });
         const lossy = !format.keepsUnknown(dump) && dump.known.includes(0);

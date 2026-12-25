@@ -1,6 +1,6 @@
 import { cardById } from '@mifarelab/core/cards';
 import { CONDITIONS, blocksIn, encodeAccess, encodeValue, firstBlockOf } from '@mifarelab/core/classic';
-import { createClassic, createUltralight } from '@mifarelab/core/dump';
+import { createClassic, createDump, createUltralight } from '@mifarelab/core/dump';
 import { serializeDump } from '@mifarelab/core/formats';
 import { MAD_AREAS, NDEF_AID, madCrc } from '@mifarelab/core/mad';
 
@@ -66,6 +66,15 @@ function ultralight(id, serial, pages = {}, meta = {}) {
     for (const [page, data] of Object.entries(pages)) bytes.set(data, page * 4);
     if (card.version) meta = { version: Uint8Array.from(card.version), ...meta };
     return createUltralight(bytes, new Uint8Array(bytes.length).fill(1), meta, card);
+}
+
+/** An ST chip with its first blocks as from the factory and block 255 at the end. The UID is not in its memory. */
+function srix(id, uid, blocks) {
+    const card = cardById(id);
+    const bytes = new Uint8Array(card.units * 4).fill(0xff, 0, 7 * 4);
+    bytes[5 * 4] = 0xfe;
+    for (const [block, data] of Object.entries(blocks)) bytes.set(data, (block === '255' ? card.units - 1 : block) * 4);
+    return createDump(card.family, bytes, new Uint8Array(bytes.length).fill(1), { uid: Uint8Array.from(hex(uid)) }, card);
 }
 
 const counters = (...values) => values.map((value) => ({ value, tearing: 0xbd }));
@@ -174,6 +183,10 @@ export const DEMOS = [
     { id: 'poster', format: 'bin', card: 'ntag215', icon: 'bookmark', page: 'content', files: {
         'poster-ntag215.bin': () => tag('ntag215', 0x12, [['Sp', message([link(HTTPS, 'example.com/museum'), text('it', 'Museo demo'), text('en', 'Demo museum'), ['act', [0]]])]], { 131: OPEN }),
     } },
+    { id: 'canteen', format: 'bin', card: 'srix4k', icon: 'hash', page: 'analyze', files: {
+        // Five meals used and 37 left; the lowest lock bit protects blocks 7 and 8.
+        'hf-14b-D0020CDEC0DE0001-dump.bin': () => srix('srix4k', 'D0020CDEC0DE0001', { 0: [0xe0, 0xff, 0xff, 0xff], 5: [37, 0, 0, 0], 7: ascii('CANTEEN '), 9: ascii('DEMO MEALS  '), 16: ascii('LAST 2026-12-01 '), 255: [0xff, 0xff, 0xff, 0xfe] }),
+    } },
     { id: 'hotel', format: 'eml', card: '2k', icon: 'rows', page: 'content', files: { 'hotel-2k.eml': hotel } },
     { id: 'ticket', format: 'eml', card: 'ul', icon: 'tag', page: 'analyze', files: {
         // Five rides used, one bit each. Page 4 is locked, and so is the lock itself for pages 4-9 (page 2, from byte 2).
@@ -182,6 +195,10 @@ export const DEMOS = [
     { id: 'phone', format: 'eml', card: 'ntag203', icon: 'phone', page: 'content', files: { 'phone-ntag203.eml': () => tag('ntag203', 0x14, [link(TEL, '+390000000000')], { 41: [3, 0, 0, 0] }) } },
     { id: 'badge', format: 'mct', card: 'mini', icon: 'card', page: 'view', files: { 'badge-mini.mct': badge } },
     { id: 'link', format: 'flipper', card: '1k', icon: 'link', page: 'content', files: { 'link-classic-1k.nfc': classicTag } },
+    { id: 'gate', format: 'flipper', card: 'sri512', icon: 'lock', page: 'content', files: {
+        // Three passages used, 97 left; blocks 7-9 are locked.
+        'gate-sri512.nfc': () => srix('sri512', 'D0021BDEC0DE0002', { 0: [0xf8, 0xff, 0xff, 0xff], 5: [97, 0, 0, 0], 7: ascii('DEMO GATE  B'), 10: ascii('ZONE 4  '), 255: [0xff, 0xff, 0x7f, 0xfc] }),
+    } },
     { id: 'rides', format: 'flipper', card: 'ul11', icon: 'hash', page: 'content', files: {
         // Login needed to write from page 8 on, 3 attempts.
         'rides-ultralight-ev1.nfc': () => ultralight('ul11', 0x15, { 4: ascii('DEMO RIDES'), 16: [0x00, 0x00, 0x00, 0x08], 17: [0x03, 0x05, 0x00, 0x00] }, { counters: counters(12, 3, 0) }),

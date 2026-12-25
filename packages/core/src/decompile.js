@@ -74,7 +74,7 @@ export function decompile(dump, { fields, records }) {
             }
             if (parts.length === 1 && parts[0].key === written) return undefined;
             for (const { rules, page, last } of parts) {
-                const range = parts.length > 1 ? [comment(`  // ${page === last ? `page ${page}` : `pages ${page}-${last}`}`)] : [];
+                const range = parts.length > 1 ? [comment(`  // ${page === last ? `${dump.card.unit} ${page}` : `${dump.card.unit}s ${page}-${last}`}`)] : [];
                 const tokens = attribute(rules, isValue(page));
                 if (tokens.length) push(1, [...tokens, ...range]);
             }

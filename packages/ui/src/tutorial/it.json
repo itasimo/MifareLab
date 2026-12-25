@@ -227,6 +227,34 @@
     "finish": {
       "title": "Ora tocca a te",
       "text": "Ora puoi esplorare il file. Clicca il numero di una riga per la spiegazione di quel punto preciso, con i byte della tua carta.\nPuoi rivedere queste lezioni quando vuoi da Impara, nella scheda Tutorial."
+    },
+    "srixMap": {
+      "title": "La mappa: blocchi da 4 byte",
+      "text": "Questo è un chip ST, una famiglia diversa da MIFARE. La memoria ha {count} blocchi da 4 byte, e ogni riga a sinistra è un blocco.\nI primi sette, accesi, hanno regole particolari. I dati iniziano dal blocco 7. L'ultima riga è il blocco 255, che contiene le protezioni.\nNon ci sono chiavi: chiunque può leggere tutto."
+    },
+    "srixUid": {
+      "title": "L'UID non è nella memoria",
+      "text": "Questi chip hanno un UID da 8 byte che inizia con D0 02, ma non si trova in nessun blocco: lo legge un comando apposito.\nPer questo Proxmark3 lo scrive nel nome del file, e Flipper Zero in una riga a parte. Senza UID, per indovinare il chip resta solo la dimensione."
+    },
+    "srixOtp": {
+      "title": "Bit che si possono solo spegnere",
+      "text": "Ognuno di questi blocchi ha 32 bit che partono da 1 e possono diventare 0. È il contrario di una Ultralight, dove partono da 0.\nPensa a una tessera con 32 bollini da staccare: ogni uso ne toglie uno. Scrivere FF non li fa tornare, perché la carta tiene solo i bit che sono a 1 in entrambi.\nC'è un'eccezione: il contatore 6 può permettere una ricarica."
+    },
+    "srixCounters": {
+      "title": "Contatori che possono solo scendere",
+      "text": "I blocchi 5 e 6 sono numeri da 32 bit. La carta accetta un numero nuovo solo se è più basso.\nI byte sono scritti al contrario: 25 00 00 00 vale 37. A 0 il contatore è finito per sempre.\nIl contatore 6 ha un secondo compito: i suoi 11 bit più alti contano quante volte si possono ricaricare i bit a senso unico."
+    },
+    "srixData": {
+      "title": "I dati",
+      "text": "Da qui in poi l'applicazione scrive quello che le serve. Ogni scrittura sostituisce un blocco intero da 4 byte.\nSi possono proteggere solo i blocchi fino al 15."
+    },
+    "srixLock": {
+      "title": "Il blocco 255: le protezioni",
+      "text": "Qui un bit a 0 protegge un blocco per sempre, e nessuno può riportarlo a 1.\nSulla carta non è accanto agli altri: il suo numero è 255. I file lo mettono alla fine."
+    },
+    "flipperSt": {
+      "title": "UID, blocchi e blocco 255",
+      "text": "L'UID ha una riga tutta sua, perché non è nella memoria. \"ST25TB Type\" dice di quale chip si tratta.\nOgni riga \"Block\" ha 4 byte, dal meno significativo. \"System OTP Block\" è il blocco 255, con i bit di blocco."
     }
   },
   "chapter": {
@@ -289,6 +317,10 @@
     "ntag": {
       "title": "NTAG ed etichette NDEF",
       "text": "Come un telefono trova un link, impostazioni, password e contatore."
+    },
+    "srix": {
+      "title": "ST SRI, SRIX e ST25TB",
+      "text": "Bit a senso unico, contatori a scalare e bit di blocco."
     }
   },
   "tutorial": {

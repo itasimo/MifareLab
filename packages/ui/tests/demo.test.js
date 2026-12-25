@@ -29,7 +29,7 @@ describe.each(DEMOS.map((demo) => [demo.id, demo]))('%s', (id, demo) => {
             expect([dump.format, dump.card.id]).toEqual([demo.format, demo.card]);
             expect(FORMATS.find((format) => format.id === demo.format).extensions).toContain(dump.name.split('.').at(-1));
             expect(getSummary(dump).bccValid).not.toBe(false);
-            expect(getSummary(dump).uid.length).toBe(dump.family === 'classic' && id !== 'city' ? 4 : 7);
+            expect(getSummary(dump).uid.length).toBe(dump.family === 'st25tb' ? 8 : dump.family === 'classic' && id !== 'city' ? 4 : 7);
             if (dump.family === 'classic') for (const { sector } of getSections(dump)) expect(getAccess(dump, sector)?.valid ?? true).toBe(true);
             expect(decodeMad(dump)?.crcValid.every(Boolean) ?? true).toBe(true);
             expect(decodeNdef(dump)?.problem ?? null).toBe(null);

@@ -8,7 +8,7 @@ import HypothesisTool from '../components/structure/HypothesisTool';
 import SearchTool from '../components/structure/SearchTool';
 import TemplateMenu from '../components/structure/TemplateMenu';
 import { codeText, decompile } from '@mifarelab/core/decompile';
-import { getSections, unitSize } from '@mifarelab/core/dump';
+import { getSections, unitNumber, unitSize } from '@mifarelab/core/dump';
 import { actorsOf, canModify } from '@mifarelab/core/rules';
 import { mapDump } from '@mifarelab/core/stats';
 import { referrersOf } from '@mifarelab/core/structure';
@@ -196,7 +196,7 @@ const Strip = memo(function Strip({ kinds, dump, onShow }) {
     const size = unitSize(dump);
     return (
         <div data-tour="strip" className="flex w-4 shrink-0 flex-col border-r border-line p-0.5" onClick={(event) => event.target.dataset.unit && onShow(Number(event.target.dataset.unit) * size)}>
-            {kinds.map((kind, unit) => <span key={unit} className="map-cell min-h-0 flex-1" data-unit={unit} data-map={kind} title={`${unit}: ${t(`structure.map.${kind}`)}`} />)}
+            {kinds.map((kind, unit) => <span key={unit} className="map-cell min-h-0 flex-1" data-unit={unit} data-map={kind} title={`${unitNumber(dump, unit)}: ${t(`structure.map.${kind}`)}`} />)}
         </div>
     );
 });
@@ -230,7 +230,7 @@ function Listing({ dump, fields, selection, linked, locked }) {
     }, [dump, fields, size]);
     return getSections(dump).map(({ sector, first, count }) => (
         <section key={first} className="mb-2">
-            <h2 className="text-sm text-muted">{sector === null ? t('pages') : `${t('sector')} ${sector}`}</h2>
+            <h2 className="text-sm text-muted">{sector === null ? t(`${dump.card.unit}s`) : `${t('sector')} ${sector}`}</h2>
             {rows.slice(first, first + count).map((parts, i) => {
                 const [from, to] = [(first + i) * size, (first + i + 1) * size];
                 const isTouched = selection && selection.start < to && selection.end > from;
@@ -247,7 +247,7 @@ const Row = memo(function Row({ dump, unit, parts, from, to, linked, locked }) {
     const locks = locked.split(' ');
     return (
         <div className={`row gap-3! ${size === 16 ? 'row-16' : ''}`}>
-            <RowNumber value={unit} size={size} />
+            <RowNumber value={unit} number={unitNumber(dump, unit)} size={size} />
             <span className="flex">
                 {parts.map(({ field, start, end }) => (
                     <span key={start} className={`field ${field && links.includes(field.id) ? 'linked' : ''} ${field && locks.includes(field.id) ? 'dimmed' : ''}`} data-kind={field ? field.role ?? 'user' : undefined} data-trust={field?.trust} data-source={field?.source} title={field?.name}>

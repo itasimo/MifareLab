@@ -1,16 +1,16 @@
 import { DumpError, hexList, hexRange, parseHex, toHex } from '../bytes';
 import { CARDS } from '../cards';
-import { classicFromBlocks, createUltralight, getSummary, mergeUnits, unitCount } from '../dump';
+import { classicFromBlocks, createDump, createUltralight, getSummary, mergeUnits, unitCount } from '../dump';
 import { blocksIn, firstBlockOf } from '../classic';
 
-/** Flipper Zero .nfc files (Classic and Ultralight/NTAG). */
+/** Flipper Zero .nfc files (Classic, Ultralight/NTAG and ST25TB). */
 export const flipper = {
     id: 'flipper',
     name: 'Flipper Zero',
     extensions: ['nfc'],
     // Ultralight files only store how many pages were read, not which ones.
     keepsUnknown: (dump) => dump.card.keyed,
-    supports: (dump) => Boolean(dump.card.flipper),
+    supports: (dump) => Boolean(dump.card.flipper) && (dump.card.family !== 'st25tb' || dump.bytes.length === dump.card.units * 4),
     detect: (text) => /^Filetype: Flipper NFC device/m.test(text),
     parse(text) {
         const fields = new Map();
@@ -25,6 +25,7 @@ export const flipper = {
             const type = fields.get('Mifare Classic type').toUpperCase();
             return classicFromBlocks(blocks, meta, CARDS.find((card) => card.keyed && card.flipper === type));
         }
+        if (fields.get('Device type') === 'ST25TB') return parseSt25tb(fields, meta);
         const pages = readUnits(fields, 'Page');
         if (!pages.size) throw new DumpError('unsupportedDevice', fields.get('Device type'));
         // Format version 1 stored the chip name in "Device type".
@@ -40,6 +41,7 @@ export const flipper = {
     serialize(dump) {
         const { uid, atqa, sak } = getSummary(dump);
         if (!uid) throw new DumpError('missingUid');
+        if (dump.card.family === 'st25tb') return serializeSt25tb(dump, uid);
         const classic = dump.card.keyed;
         const lines = [
             'Filetype: Flipper NFC device',
@@ -70,6 +72,26 @@ export const flipper = {
         return `${lines.join('\n')}\n`;
     },
 };
+
+/** Blocks in the order they come over the air, then block 255. The UID starts with its most significant byte. */
+function parseSt25tb(fields, meta) {
+    const blocks = readUnits(fields, 'Block');
+    if (!blocks.size) throw new DumpError('noData');
+    const count = Math.max(...blocks.keys()) + 1;
+    if (count > 255) throw new DumpError('unsupportedSize', `${count * 4}`);
+    if (fields.has('System OTP Block')) blocks.set(count, parseHex(fields.get('System OTP Block')));
+    const { bytes, known } = mergeUnits(blocks, blocks.has(count) ? count + 1 : count, 4);
+    return createDump('st25tb', bytes, known, meta, meta.uid ? undefined : CARDS.find((card) => card.family === 'st25tb' && card.flipper === fields.get('ST25TB Type')));
+}
+
+function serializeSt25tb(dump, uid) {
+    const last = unitCount(dump) - 1;
+    const block = (unit) => hexRange(dump, unit * 4, unit * 4 + 4, ' ', '00');
+    return `${[
+        'Filetype: Flipper NFC device', 'Version: 4', 'Device type: ST25TB', `UID: ${hexList(uid)}`, `ST25TB Type: ${dump.card.flipper}`,
+        ...Array.from({ length: last }, (_, unit) => `Block ${unit}: ${block(unit)}`), `System OTP Block: ${block(last)}`,
+    ].join('\n')}\n`;
+}
 
 function readUnits(fields, label) {
     const units = new Map();

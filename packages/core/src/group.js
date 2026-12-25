@@ -2,7 +2,7 @@ import { hexRange, isKnown } from './bytes';
 import { CHECKSUMS, storedChecksum } from './checksums';
 import { blocksIn, firstBlockOf } from './classic';
 import { TYPES, readField } from './decoders';
-import { getAccess, getCardKey, getUid, unitSize } from './dump';
+import { getAccess, getCardKey, getUid, unitNumber, unitSize } from './dump';
 import { isComparable } from './diff';
 import { getSectorKeys } from './keys';
 import { decodeMad } from './mad';
@@ -102,7 +102,7 @@ function findFixed(cards) {
             // Where the others are empty this card just stores more.
             const isExtra = expected.subarray(start, end).every((byte) => byte === 0);
             const shared = { bytes: expected, known: expected.map(() => 1) };
-            findings.push({ id: isExtra ? 'unusual' : 'fixed', start, end, vars: { unit: Math.floor(start / size), found: hexRange(dump, start, Math.min(end, start + 8)), expected: hexRange(shared, start, Math.min(end, start + 8)) } });
+            findings.push({ id: isExtra ? 'unusual' : 'fixed', start, end, vars: { unit: unitNumber(dump, Math.floor(start / size)), found: hexRange(dump, start, Math.min(end, start + 8)), expected: hexRange(shared, start, Math.min(end, start + 8)) } });
         }
     });
 }
