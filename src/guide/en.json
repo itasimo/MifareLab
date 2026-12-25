@@ -216,7 +216,7 @@
   },
   "colors": {
     "title": "Field colors",
-    "what": "In Analyze, every field has a color. Point at it to see what it means, or press ? next to the block for the full explanation."
+    "what": "In Analyze, every field has a color. Point at it to see what it means, or click the block number for the full explanation."
   },
   "formats": {
     "title": "Supported files",

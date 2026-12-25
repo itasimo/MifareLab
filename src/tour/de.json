@@ -23,15 +23,23 @@
       "title": "Wie gut kennen Sie NFC-Karten?",
       "text": "Das bestimmt, wie viel Hilfe Sie sehen. Alles lässt sich später einzeln ändern.",
       "beginner": "Gar nicht",
-      "beginnerText": "Einfaches Menü, Lektionen und Erklärungen",
+      "beginnerText": "Lektionen und nur die sichersten Vermutungen",
       "both": "Etwas",
-      "bothText": "Alle Seiten, mit Erklärungen",
+      "bothText": "Lektionen und alle Vermutungen",
       "expert": "Gut",
-      "expertText": "Alle Seiten, ohne Hilfe"
+      "expertText": "Alle Vermutungen, ohne Lektionen"
     },
     "habits": {
       "title": "Ihre Gewohnheiten",
       "text": "Sie passen auch so: Sie können weitergehen."
+    },
+    "layout": {
+      "title": "Wie möchten Sie das Menü?",
+      "text": "Sie können es jederzeit in den Einstellungen ändern.",
+      "list": "Alle Seiten mit Namen, nach Aufgabe gruppiert",
+      "icons": "Alle Seiten auf wenig Platz",
+      "short": "Die wichtigsten Seiten; die anderen unter Werkzeuge",
+      "tabs": "Wie im Browser: mehr Breite für die Bytes"
     }
   },
   "tour": {
@@ -68,7 +76,7 @@
       },
       "nav": {
         "title": "Die Seiten",
-        "text": "Jede Seite zeigt dieselbe Karte auf andere Weise. Oben sind die Werkzeuge: anzeigen, analysieren, vergleichen, prüfen.\nUnten ist die Hilfe: Beispiele, Lektionen, Hilfethemen und Einstellungen."
+        "text": "Jede Seite zeigt dieselbe Karte auf andere Weise: anzeigen, analysieren, vergleichen, prüfen.\n`Lernen` vereint Lektionen, Beispiele und Hilfethemen. Das Layout dieses Menüs können Sie in den Einstellungen ändern."
       },
       "titlebar": {
         "title": "Öffnen, exportieren, erklären",
@@ -76,7 +84,7 @@
       },
       "summary": {
         "title": "Die Karte in einer Zeile",
-        "text": "Hier stehen der Kartentyp und die Angaben, mit denen sich die Karte beim Leser meldet. Die UID (oder NUID) ist ihre Seriennummer; ATQA und SAK verraten dem Leser die Kartenfamilie.\nDie Schaltfläche `?` neben jedem Eintrag öffnet eine Erklärung. Sie finden sie überall in der App."
+        "text": "Hier stehen der Kartentyp und die Angaben, mit denen sich die Karte beim Leser meldet. Die UID (oder NUID) ist ihre Seriennummer; ATQA und SAK verraten dem Leser die Kartenfamilie.\nKlicken Sie auf den Namen eines Eintrags, etwa UID oder SAK, um die Erklärung zu öffnen. Das geht überall in der App auch mit Überschriften und Blocknummern."
       },
       "grid": {
         "title": "Der Speicher, Zeile für Zeile",
@@ -100,7 +108,7 @@
       },
       "help": {
         "title": "Die Hilfe an der Seite",
-        "text": "Das `?` neben einer Zeile öffnet diesen Bereich: was der Block ist, wozu er dient, was jedes Feld bedeutet und wer es lesen oder schreiben darf.\nHier sehen Sie den Trailer von Sektor 1. Die Pfeile führen zum nächsten Block, die Links unten zu verwandten Themen."
+        "text": "`Erklärung` (F1) öffnet diesen Bereich. Solange er offen ist, klicken Sie auf eine Zeile, um sie erklärt zu bekommen: was der Block ist, wozu er dient, was jedes Feld bedeutet und wer es lesen oder schreiben darf.\nHier sehen Sie den Trailer von Sektor 1. Die Pfeile führen zum nächsten Block, die Links unten zu verwandten Themen."
       },
       "export": {
         "title": "Einen Dump umwandeln",
@@ -336,11 +344,11 @@
       },
       "guide": {
         "title": "Die Hilfethemen",
-        "text": "Alle Themen an einem Ort, mit Suche. Es sind dieselben Erklärungen, die Sie mit dem `?` öffnen.\nNutzen Sie sie zum Nachschlagen, oder lesen Sie der Reihe nach, wenn Sie neu anfangen."
+        "text": "Alle Themen an einem Ort, mit Suche. Es sind dieselben Erklärungen, die Sie mit `Erklärung` öffnen.\nNutzen Sie sie zum Nachschlagen, oder lesen Sie der Reihe nach, wenn Sie neu anfangen."
       },
       "options": {
         "title": "Die App nach Ihrem Geschmack",
-        "text": "Farben, Größen, Format von Daten und Bytes, Startseite, Vorsicht der Analyse, Exportformat: Jede Wahl gilt sofort. Über die Suche finden Sie sie schnell.\nSie können alles in einer Datei für einen anderen Computer speichern oder zu den Standardwerten zurückkehren."
+        "text": "Farben, Größen, Menü-Layout, Format von Daten und Bytes, Startseite, Vorsicht der Analyse, Exportformat: Jede Wahl gilt sofort. Über die Suche finden Sie sie schnell.\nSie können alles in einer Datei für einen anderen Computer speichern oder zu den Standardwerten zurückkehren."
       },
       "settings": {
         "title": "Diese Tour wiederholen",

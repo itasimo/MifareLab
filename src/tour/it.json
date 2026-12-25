@@ -23,15 +23,23 @@
       "title": "Quanto conosci le carte NFC?",
       "text": "Decide quanto aiuto mostrare. Ogni voce si cambia poi da sola.",
       "beginner": "Per niente",
-      "beginnerText": "Menu semplice, lezioni e spiegazioni",
+      "beginnerText": "Lezioni, e solo le ipotesi più sicure",
       "both": "Un po’",
-      "bothText": "Tutte le pagine, con le spiegazioni",
+      "bothText": "Lezioni e tutte le ipotesi",
       "expert": "Bene",
-      "expertText": "Tutte le pagine, senza aiuti"
+      "expertText": "Tutte le ipotesi, senza lezioni"
     },
     "habits": {
       "title": "Le tue abitudini",
       "text": "Vanno bene anche così: puoi andare avanti."
+    },
+    "layout": {
+      "title": "Come vuoi il menu?",
+      "text": "Puoi cambiarlo quando vuoi dalle impostazioni.",
+      "list": "Tutte le pagine con il nome, divise per compito",
+      "icons": "Tutte le pagine in poco spazio",
+      "short": "Le pagine principali; le altre in Strumenti",
+      "tabs": "Come in un browser: più larghezza per i byte"
     }
   },
   "tour": {
@@ -68,7 +76,7 @@
       },
       "nav": {
         "title": "Le pagine",
-        "text": "Ogni pagina guarda la stessa carta in un modo diverso. In alto ci sono gli strumenti: vedere, analizzare, confrontare, verificare.\nIn basso ci sono gli aiuti: esempi, lezioni, guida e impostazioni."
+        "text": "Ogni pagina guarda la stessa carta in un modo diverso: vedere, analizzare, confrontare, verificare.\n`Impara` riunisce lezioni, esempi e guida. Nelle impostazioni puoi cambiare il layout di questo menu."
       },
       "titlebar": {
         "title": "Aprire, esportare, farsi spiegare",
@@ -76,7 +84,7 @@
       },
       "summary": {
         "title": "La carta in una riga",
-        "text": "Qui vedi il tipo di carta e i dati con cui si presenta al lettore. L'UID (o NUID) è il suo numero di serie; ATQA e SAK dicono al lettore di che famiglia è.\nIl pulsante `?` accanto a ogni voce apre la spiegazione. Lo trovi in tutta l'app."
+        "text": "Qui vedi il tipo di carta e i dati con cui si presenta al lettore. L'UID (o NUID) è il suo numero di serie; ATQA e SAK dicono al lettore di che famiglia è.\nClicca il nome di una voce, come UID o SAK, per aprire la spiegazione. Funziona anche con i titoli e i numeri dei blocchi, in tutta l'app."
       },
       "grid": {
         "title": "La memoria, riga per riga",
@@ -100,7 +108,7 @@
       },
       "help": {
         "title": "La guida di fianco",
-        "text": "Il `?` accanto a una riga apre questo pannello: che cos'è il blocco, a cosa serve, il significato di ogni campo e chi può leggerlo o scriverlo.\nQui vedi il trailer del settore 1. Le frecce passano al blocco vicino e i collegamenti in fondo portano agli argomenti legati."
+        "text": "`Aiuto` (F1) apre questo pannello. Finché è aperto, clicca una riga e te la spiega: che cos'è il blocco, a cosa serve, il significato di ogni campo e chi può leggerlo o scriverlo.\nQui vedi il trailer del settore 1. Le frecce passano al blocco vicino e i collegamenti in fondo portano agli argomenti legati."
       },
       "export": {
         "title": "Convertire un dump",
@@ -336,11 +344,11 @@
       },
       "guide": {
         "title": "La guida",
-        "text": "Tutti gli argomenti in un solo posto, con la ricerca. Sono le stesse spiegazioni che apri con il `?`.\nUsala come ripasso, o leggila in ordine se parti da zero."
+        "text": "Tutti gli argomenti in un solo posto, con la ricerca. Sono le stesse spiegazioni che apri con `Aiuto`.\nUsala come ripasso, o leggila in ordine se parti da zero."
       },
       "options": {
         "title": "L'app come la vuoi tu",
-        "text": "Colori, dimensioni, formato di date e byte, pagina iniziale, prudenza dell'analisi, formato di esportazione: ogni scelta vale subito. Usa la ricerca per trovarla in fretta.\nPuoi salvare tutto in un file e portarlo su un altro computer, o tornare ai valori iniziali."
+        "text": "Colori, dimensioni, layout del menu, formato di date e byte, pagina iniziale, prudenza dell'analisi, formato di esportazione: ogni scelta vale subito. Usa la ricerca per trovarla in fretta.\nPuoi salvare tutto in un file e portarlo su un altro computer, o tornare ai valori iniziali."
       },
       "settings": {
         "title": "Rifare questo tour",

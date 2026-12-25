@@ -1,8 +1,8 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { AsciiBytes, HexBytes, RowNumber } from '../components/Bytes';
+import { AsciiBytes, HexBytes } from '../components/Bytes';
 import HistoryPanel from '../components/HistoryPanel';
 import Icon from '../components/Icon';
-import InfoButton, { RowInfo } from '../components/InfoButton';
+import { RowInfo } from '../components/InfoButton';
 import Sections from '../components/Sections';
 import { parseHex } from '../core/bytes';
 import { unitSize } from '../core/dump';
@@ -89,7 +89,6 @@ export default function View({ dump }) {
                 <label className="flex shrink-0 items-center gap-2 whitespace-nowrap" title={t('edit.fixHint')}>
                     <input type="checkbox" checked={fix} onChange={(event) => setFix(event.target.checked)} />{t('edit.fix')}
                 </label>
-                <InfoButton topic="editing" />
                 <button className="button flex items-center gap-1.5" aria-label={t('edit.undo')} title={t('edit.undo')} disabled={!dump.previous} onClick={() => { setDigit(''); undoEdit(dump); }}><Icon name="undo" className="h-4 w-4" /><span className="hidden @3xl:inline">{t('edit.undo')}</span></button>
                 <button className="button" aria-label={t('edit.redo')} title={t('edit.redo')} disabled={!dump.future} onClick={() => { setDigit(''); redoEdit(dump); }}><Icon name="redo" className="h-4 w-4" /></button>
                 <button className={`button flex items-center gap-1.5 ${isHistory ? 'active' : ''}`} aria-pressed={isHistory} title={t('history.title')} aria-label={t('history.title')} onClick={() => setIsHistory(!isHistory)}><Icon name="history" className="h-4 w-4" /><span className="hidden @3xl:inline">{t('history.title')}</span></button>
@@ -147,10 +146,9 @@ const Row = memo(function Row({ dump, original, unit, size, cursor, digit, lit, 
     };
     return (
         <div data-tour={`row-${unit}`} className={`row ${explained ? 'explained' : ''}`}>
-            <RowNumber value={unit} size={size} />
+            <RowInfo unit={unit} size={size} label={infoLabel} />
             <span className="flex"><HexBytes dump={dump} start={start} end={start + size} byteProps={byteProps} /></span>
             <AsciiBytes dump={dump} start={start} end={start + size} />
-            <RowInfo unit={unit} label={infoLabel} />
         </div>
     );
 }, (before, after) => {

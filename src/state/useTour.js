@@ -30,4 +30,4 @@ export function useTour(t, settings) {
 }
 
 const NONE = [];
-const SHOW_ALL = { simpleMenu: false, help: true, ascii: true, minTrust: 'guess', siblings: true, library: true, plugins: false, hexCase: 'upper', dates: 'iso', zone: 'utc', decimal: 'point' };
+const SHOW_ALL = { ascii: true, minTrust: 'guess', siblings: true, library: true, plugins: false, hexCase: 'upper', dates: 'iso', zone: 'utc', decimal: 'point' };

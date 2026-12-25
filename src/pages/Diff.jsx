@@ -1,13 +1,16 @@
 import { useMemo } from 'react';
-import { HexBytes, RowNumber } from '../components/Bytes';
+import { HexBytes } from '../components/Bytes';
 import FinderPanel from '../components/FinderPanel';
 import Icon from '../components/Icon';
-import InfoButton, { RowInfo } from '../components/InfoButton';
+import { RowInfo } from '../components/InfoButton';
 import { MAX_DIFF, diffDumps } from '../core/diff';
 import { getSections, unitSize } from '../core/dump';
 import { unitOfInfo } from '../guide';
 import { useApp } from '../state/useApp';
 import { useStage } from '../state/useStage';
+
+/** From which width each number of dumps has room for whole rows; below it, 16 bytes take two lines. Side panels do not count, so opening one moves nothing. */
+const WIDE = { 1: '', 2: '@min-[56rem]/window:grid-cols-[repeat(16,max-content)]', 3: '@min-[81rem]/window:grid-cols-[repeat(16,max-content)]', 4: '@min-[106rem]/window:grid-cols-[repeat(16,max-content)]' };
 
 /** Compares up to 4 dumps side by side. Equal colors mean equal values. */
 export default function Diff() {
@@ -32,7 +35,6 @@ export default function Diff() {
                     <input type="checkbox" checked={onlyDifferences} disabled={!comparing} onChange={(event) => setOnlyDifferences(event.target.checked)} />
                     {t('diff.only')}
                 </label>
-                <InfoButton topic="comparing" />
                 <button className={`button flex items-center gap-1.5 ${finding ? 'active' : ''}`} aria-label={t('finder.open')} title={t('finder.open')} aria-pressed={finding} onClick={() => setFinding(!finding)}><Icon name="target" className="h-4 w-4" /><span className="hidden @3xl:inline">{t('finder.open')}</span></button>
                 <button className="button flex items-center gap-1" aria-label={t('diff.add')} title={t('diff.add')} disabled={dumps.length >= MAX_DIFF} onClick={() => pickFiles(true)}>
                     <Icon name="plus" className="h-4 w-4" /><span className="hidden @3xl:inline">{t('diff.add')}</span>
@@ -40,14 +42,14 @@ export default function Diff() {
             </div>
             <div className="flex min-h-0 flex-1">
             <div className="min-w-0 flex-1 overflow-auto" onClick={(event) => { const unit = unitOfInfo(event); if (unit !== null) showGuide({ unit }); }}>
-                <table className="border-separate border-spacing-x-4 px-2">
+                <table className="border-separate border-spacing-x-3 px-2">
                     <thead className="sticky top-0 bg-base">
                         <tr>
                             <td />
                             {dumps.map((dump, index) => (
                                 <th key={dump.key} className="py-2 text-left font-bold">
                                     <span className="flex items-center gap-1">
-                                        <span className="max-w-72 truncate" title={dump.name}>{dump.name}</span>
+                                        <span className="max-w-44 truncate" title={dump.name}>{dump.name}</span>
                                         {index > 0 && (
                                             <button className="button" aria-label={`${t('diff.remove')}: ${dump.name}`} onClick={() => removeDump(dump.key)}>
                                                 <Icon name="close" className="h-4 w-4" />
@@ -62,11 +64,11 @@ export default function Diff() {
                         <tbody key={sector ?? 'pages'}>
                             <tr><th colSpan={dumps.length + 1} className="pt-4 pb-1 text-left text-xl font-bold">{sector === null ? t('pages') : `${t('sector')} ${sector}`}</th></tr>
                             {rows.map((unit) => (
-                                <tr key={unit}>
-                                    <td><span className="flex items-center gap-2"><RowNumber value={unit} size={size} /><RowInfo unit={unit} label={t('guide.open')} /></span></td>
+                                <tr key={unit} className="has-info align-top">
+                                    <td><RowInfo unit={unit} size={size} label={t('guide.open')} /></td>
                                     {dumps.map((dump, d) => (
                                         <td key={dump.key}>
-                                            <span className="flex">
+                                            <span className={size === 16 && dumps.length > 1 ? `mb-1.5 grid w-max gap-y-px grid-cols-[repeat(8,max-content)] ${WIDE[dumps.length]}` : "flex"}>
                                                 <HexBytes
                                                     dump={dump}
                                                     start={unit * size}

@@ -3,9 +3,10 @@ import { LANGUAGES } from '../lang';
 import { LEVELS, levelOf, settingOf } from '../state/settings';
 import { useApp } from '../state/useApp';
 import Icon from './Icon';
+import { LayoutDrawing } from './Menu';
 import SettingInput from './SettingInput';
 
-const STEPS = ['lang', 'theme', 'comfort', 'level', 'habits', 'ready'];
+const STEPS = ['lang', 'theme', 'comfort', 'layout', 'level', 'habits', 'ready'];
 /** Settings each step offers under its main choice. */
 const EXTRA = { theme: ['accent'], comfort: ['scale', 'density', 'hexCase', 'grouping'], habits: ['startPage', 'dates', 'zone', 'decimal', 'reopen', 'autoProject'] };
 const THEMES = [['light', 'sun'], ['dark', 'moon'], ['system', 'settings']];
@@ -54,6 +55,17 @@ export default function Welcome({ onTour }) {
                                     <input type="radio" name="theme" className="sr-only" checked={settings.theme === theme} onChange={() => updateSettings({ theme })} />
                                     {theme === 'system' ? <span className="flex w-full gap-1"><Preview theme="light" /><Preview theme="dark" /></span> : <Preview theme={theme} />}
                                     <span className="mt-1 flex items-center gap-2 text-lg font-bold"><Icon name={icon} />{t(`settings.option.theme.${theme}`)}</span>
+                                </label>
+                            ))}
+                        </div>
+                    )}
+                    {step === 'layout' && (
+                        <div className="grid w-full grid-cols-2 gap-3" role="radiogroup" aria-label={t('settings.layout.name')}>
+                            {settingOf('layout').options.map((layout) => (
+                                <label key={layout} className={`${CARD} flex-row! gap-4! p-3! text-left`}>
+                                    <input type="radio" name="layout" className="sr-only" checked={settings.layout === layout} onChange={() => updateSettings({ layout })} />
+                                    <LayoutDrawing layout={layout} className="w-24 shrink-0" />
+                                    <span><span className="block text-lg font-bold">{t(`settings.option.layout.${layout}`)}</span><span className="block text-sm text-muted">{t(`welcome.layout.${layout}`)}</span></span>
                                 </label>
                             ))}
                         </div>

@@ -80,5 +80,11 @@ export function typeOfUnit(dump, unit) {
     return { key: isText ? 'type.text' : 'type.data' };
 }
 
-/** Block or page whose question mark was clicked, or null. */
+/** What the help button explains on each page; elsewhere, the open card. */
+export const TOPIC_BY_PAGE = { view: 'editing', analyze: 'colors', structure: 'colors', diff: 'comparing', access: 'access', audit: 'security', create: 'ndef', demos: 'formats', tutorial: 'dump' };
+
+/** Pages that teach, together under one entry of the menu. */
+export const isLearning = (page) => ['tutorial', 'demos', 'guide'].includes(page);
+
+/** Block or page whose number was clicked, or null. */
 export const unitOfInfo = (event) => (event.target.dataset?.info === undefined ? null : Number(event.target.dataset.info));

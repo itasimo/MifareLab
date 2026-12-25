@@ -107,25 +107,31 @@ body {
         color: var(--accent);
     }
 
-    /* Question mark that opens the guide. */
+    /* Names that explain themselves when clicked. Nothing is drawn until the pointer is there. */
+    :has(> .info) {
+        position: relative;
+        width: fit-content;
+    }
     .info {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        width: 1.25rem;
-        height: 1.25rem;
-        border: 1px solid var(--muted);
-        border-radius: 50%;
-        color: var(--muted);
-        font-size: 0.8rem;
-        font-weight: 700;
-        line-height: 1;
+        position: absolute;
+        inset: -0.125rem -0.375rem;
+        border-radius: 0.25rem;
+        cursor: help;
     }
     .info:hover {
-        border-color: var(--accent);
-        background: var(--accent);
-        color: var(--base);
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .row-info {
+        display: flex;
+        flex-shrink: 0;
+        border-radius: 0.25rem;
+        cursor: help;
+    }
+    .row-info > * {
+        pointer-events: none;
+    }
+    .row-info:hover > * {
+        color: var(--accent);
     }
 
     .color-picker {

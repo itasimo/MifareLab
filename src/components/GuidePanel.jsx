@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { isKnown, toHex } from '../core/bytes';
 import { blocksIn, firstBlockOf, isTrailer, sectorOfBlock } from '../core/classic';
 import { describeField, fieldLabel } from '../core/details';
@@ -12,7 +13,16 @@ import TopicArticle, { Related, TopicPart } from './TopicArticle';
 
 /** Side panel that explains a topic, or a block of the open dump. */
 export default function GuidePanel() {
-    const { t, dumps: [main], guide, openGuide, backGuide, closeGuide } = useApp();
+    const { t, dumps: [main], guide, openGuide, showGuide, backGuide, closeGuide } = useApp();
+    // While it is open, it follows what is clicked on the page.
+    useEffect(() => {
+        const follow = ({ target }) => {
+            const byte = (target.closest('main [data-byte]') ?? target.closest('main :is(.row, tr)')?.querySelector('[data-byte]'))?.dataset.byte;
+            if (main && byte !== undefined) showGuide({ unit: Math.floor(byte / unitSize(main)) });
+        };
+        window.addEventListener('click', follow);
+        return () => window.removeEventListener('click', follow);
+    }, [main, showGuide]);
     const target = guide.at(-1);
     const openTopic = (topic) => openGuide({ topic });
     const isBlock = target.unit !== undefined && main && target.unit < unitCount(main);
@@ -56,7 +66,7 @@ function BlockGuide({ dump, unit, onOpen }) {
             {place && (
                 <p className="flex items-center gap-2">
                     <span>{t(`guide.belongs.${place.kind}`, place.aid && { aid: toHex(place.aid >> 8) + toHex(place.aid & 255), name: clusterName(t, place.aid) })}</span>
-                    <button className="info" aria-label={t('guide.about', { name: t(`topic.${place.topic}.title`) })} onClick={() => onOpen(place.topic)}>?</button>
+                    <button className="info" aria-label={t('guide.about', { name: t(`topic.${place.topic}.title`) })} onClick={() => onOpen(place.topic)} />
                 </p>
             )}
             <TopicPart topic={topic} part="what" />
@@ -100,7 +110,7 @@ export function Fields({ dump, unit, kinds = [], blockTopic, onOpen }) {
                         <div className="flex items-center gap-2">
                             <span className="font-bold">{t(`field.${fieldLabel(dump, kind)}`)}</span>
                             <span className="text-sm text-muted">{t(from === to ? 'guide.byte' : 'guide.bytes', { start: from, end: to })}</span>
-                            {first && topic !== blockTopic && <button className="info" aria-label={t('guide.about', { name: t(`field.${kind}`) })} onClick={() => onOpen(topic)}>?</button>}
+                            {first && topic !== blockTopic && <button className="info" aria-label={t('guide.about', { name: t(`field.${kind}`) })} onClick={() => onOpen(topic)} />}
                         </div>
                         <span className="field w-fit max-w-full flex-wrap" data-kind={kind}><HexBytes dump={dump} start={start} end={end} byteProps={() => ({ 'data-byte': undefined })} /></span>
                         {isData && read && !dump.bytes.subarray(start, end).every((byte) => byte === 0) && <AsciiBytes dump={dump} start={start} end={end} />}

@@ -15,8 +15,25 @@
     "create": "Crea tag",
     "simulate": "Simula",
     "scripts": "Script",
-    "more": "Altro…",
-    "less": "Meno"
+    "learn": "Impara",
+    "tools": "Strumenti",
+    "help": "Aiuto",
+    "narrow": "Riduci a icone",
+    "widen": "Mostra i nomi",
+    "group": {
+      "read": "Leggere",
+      "compare": "Confrontare",
+      "check": "Controllare",
+      "make": "Creare"
+    },
+    "hint": {
+      "project": "Tutti i dump di una carta, nel tempo",
+      "audit": "Punti deboli della carta",
+      "access": "Calcola e leggi i bit di accesso",
+      "simulate": "Prova i comandi su una copia",
+      "create": "Link, Wi-Fi o contatto su un tag",
+      "scripts": "Le tue regole e automazioni"
+    }
   },
   "menu": {
     "import": "Apri",
@@ -210,14 +227,6 @@
       "name": "Pagina iniziale",
       "hint": "Quella che vedi all’avvio e quando apri un file."
     },
-    "simpleMenu": {
-      "name": "Menu semplice",
-      "hint": "Nasconde le pagine avanzate dietro “Altro”."
-    },
-    "help": {
-      "name": "Punti interrogativi",
-      "hint": "Aprono la spiegazione di blocchi e concetti."
-    },
     "tutorial": {
       "name": "Lezioni automatiche",
       "hint": "Partono quando apri un formato per la prima volta."
@@ -344,7 +353,17 @@
         "115": "115%",
         "130": "130%",
         "150": "150%"
+      },
+      "layout": {
+        "list": "Elenco",
+        "icons": "Solo icone",
+        "short": "Barra corta",
+        "tabs": "In alto"
       }
+    },
+    "layout": {
+      "name": "Layout del menu",
+      "hint": "Dove stanno le pagine e quanto spazio occupano."
     }
   },
   "saved": "File salvato.",

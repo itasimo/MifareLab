@@ -1,5 +1,7 @@
 /** Line icons on a 24×24 grid. */
 const PATHS = {
+    tools: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM16.5 13v7M13 16.5h7',
+    down: 'M5 9l7 7l7-7',
     back: 'M15 5l-7 7l7 7',
     book: 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2c2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14',
     bookmark: 'M7 4h10v16l-5-4l-5 4z',

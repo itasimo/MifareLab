@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { FORMATS } from '../core/formats';
+import { TOPIC_BY_PAGE } from '../guide';
 import { isDesktop, windowControls } from '../platform';
 import { useApp } from '../state/useApp';
 import { useStage } from '../state/useStage';
@@ -7,7 +8,7 @@ import { chaptersOf } from '../tutorial';
 import Icon from './Icon';
 
 /** Replaces the system title bar: file actions, if there is something to do with them, and window buttons. Empty areas drag the window. */
-export default function TitleBar({ onOpenFile }) {
+export default function TitleBar({ page, onOpenFile }) {
     const { t, dumps: [main], tutorial, startTutorial, tour } = useApp();
     return (
         <header data-tauri-drag-region className="flex shrink-0 items-center gap-1 bg-surface p-1 select-none">
@@ -17,8 +18,9 @@ export default function TitleBar({ onOpenFile }) {
             {main && <ExportMenu dump={main} />}
             {main && <button className="button flex items-center gap-1.5" disabled={Boolean(tutorial)} onClick={() => startTutorial(chaptersOf(main))}><Icon name="lesson" />{t('tutorial.explain')}</button>}
             </div>}
+            {onOpenFile && <HelpButton page={page} />}
             {isDesktop && (
-                <div className="ml-auto flex">
+                <div className={`flex ${onOpenFile ? '' : 'ml-auto'}`}>
                     {Object.entries(windowControls).map(([name, run]) => (
                         <button key={name} className="button px-3" aria-label={t(`window.${name}`)} title={t(`window.${name}`)} onClick={run}>
                             <Icon name={name} className="h-4 w-4" />
@@ -28,6 +30,26 @@ export default function TitleBar({ onOpenFile }) {
             )}
         </header>
     );
+}
+
+/** The only sign of help on the screen: it explains the page, then whatever is clicked, until it is closed. */
+function HelpButton({ page }) {
+    const { t, dumps: [main], guide, showGuide, closeGuide, tour } = useApp();
+    const open = guide.length > 0 && page !== 'guide';
+    const toggle = useCallback(() => {
+        if (open) closeGuide();
+        else if (page !== 'guide') showGuide({ topic: TOPIC_BY_PAGE[page] ?? main?.card.topic ?? 'dump' });
+    }, [open, page, main, showGuide, closeGuide]);
+    useEffect(() => {
+        const press = (event) => {
+            if (event.key !== 'F1') return;
+            event.preventDefault();
+            if (!tour) toggle();
+        };
+        window.addEventListener('keydown', press);
+        return () => window.removeEventListener('keydown', press);
+    }, [toggle, tour]);
+    return <button data-tour="help" className={`button ml-auto flex items-center gap-1.5 ${open ? 'active' : ''}`} aria-pressed={open} title={`${t('nav.help')} (F1)`} disabled={page === 'guide'} inert={Boolean(tour)} onClick={toggle}><Icon name="info" />{t('nav.help')}</button>;
 }
 
 function ExportMenu({ dump }) {

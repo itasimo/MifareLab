@@ -2,6 +2,7 @@ import { ACCENTS } from '../state/settings';
 import { LANGUAGES } from '../lang';
 import { useApp } from '../state/useApp';
 import Icon from './Icon';
+import { LayoutDrawing } from './Menu';
 
 const ICONS = { light: 'sun', dark: 'moon', system: 'settings' };
 /** Longer lists fit better in a menu. */
@@ -34,7 +35,7 @@ export default function SettingInput({ item: { id, type, options }, labels }) {
             {options.map((option) => (
                 <label key={option} className="button relative flex cursor-pointer items-center gap-1.5 has-checked:bg-raised has-checked:font-bold has-focus-visible:outline-2">
                     <input type="radio" className="sr-only" name={`setting-${id}`} value={option} checked={value === option} onChange={() => change(option)} />
-                    {id === 'theme' && <Icon name={ICONS[option]} className="h-4 w-4" />}{nameOf(option)}
+                    {id === 'theme' && <Icon name={ICONS[option]} className="h-4 w-4" />}{id === 'layout' && <LayoutDrawing layout={option} className="h-5" />}{nameOf(option)}
                 </label>
             ))}
         </div>

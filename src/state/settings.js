@@ -16,6 +16,7 @@ export const SECTIONS = [
         choice('theme', ['system', 'light', 'dark'], 'dark'),
         { id: 'accent', type: 'color', fallback: 'blue' },
         choice('scale', ['90', '100', '115', '130', '150'], '100'),
+        choice('layout', ['list', 'icons', 'short', 'tabs'], 'list'),
         choice('density', ['compact', 'normal', 'roomy'], 'normal'),
         choice('font', ['inconsolata', 'system'], 'inconsolata'),
         choice('motion', ['system', 'on', 'off'], 'system'),
@@ -34,8 +35,6 @@ export const SECTIONS = [
     ] },
     { id: 'start', icon: 'waves', items: [
         choice('startPage', ['view', 'analyze', 'structure', 'content'], 'view'),
-        toggle('simpleMenu', false),
-        toggle('help', true),
         toggle('tutorial', true),
         toggle('reopen', false),
         toggle('confirmClose', true),
@@ -68,7 +67,8 @@ const isValid = ({ type, options }, value) => (type === 'choice' ? options.inclu
 
 /** Keeps the values that are valid and fills in the others. */
 export function cleanSettings(saved) {
-    const source = saved && typeof saved === 'object' ? saved : {};
+    const source = saved && typeof saved === 'object' ? { ...saved } : {};
+    if (source.simpleMenu === true) source.layout ??= 'short'; // Its name before there were layouts
     return {
         ...Object.fromEntries(ITEMS.map((item) => [item.id, isValid(item, source[item.id]) ? source[item.id] : item.fallback])),
         welcomed: source.welcomed === true, // The first choices were made
@@ -81,9 +81,9 @@ export const defaultSettings = () => Object.fromEntries(ITEMS.map(({ id, fallbac
 
 /** What each kind of user usually wants. Every one of these can be changed later by itself. */
 export const LEVELS = {
-    beginner: { simpleMenu: true, help: true, tutorial: true, minTrust: 'likely' },
-    expert: { simpleMenu: false, help: false, tutorial: false, minTrust: 'guess' },
-    both: { simpleMenu: false, help: true, tutorial: true, minTrust: 'guess' },
+    beginner: { tutorial: true, minTrust: 'likely' },
+    expert: { tutorial: false, minTrust: 'guess' },
+    both: { tutorial: true, minTrust: 'guess' },
 };
 export const levelOf = (settings) => Object.keys(LEVELS).find((level) => Object.entries(LEVELS[level]).every(([id, value]) => settings[id] === value)) ?? null;
 
@@ -127,5 +127,5 @@ export function applyLook(settings, theme) {
     root.lang = settings.lang;
     root.style.setProperty('--accent', accentFor(settings.accent, theme));
     root.style.fontSize = settings.scale === '100' ? '' : `${settings.scale}%`;
-    for (const id of ['density', 'font', 'motion', 'hexCase', 'grouping', 'ascii', 'help']) root.dataset[id] = String(settings[id]);
+    for (const id of ['density', 'font', 'motion', 'hexCase', 'grouping', 'ascii']) root.dataset[id] = String(settings[id]);
 }

@@ -226,7 +226,7 @@
     },
     "finish": {
       "title": "Now it's your turn",
-      "text": "Now you can explore the file. The question mark next to each row explains that exact spot, with the bytes of your card.\nYou can go through these lessons again whenever you like from the Tutorial page."
+      "text": "Now you can explore the file. Click the number of a row for an explanation of that exact spot, with the bytes of your card.\nYou can go through these lessons again whenever you like from Learn, in the Tutorial tab."
     }
   },
   "chapter": {

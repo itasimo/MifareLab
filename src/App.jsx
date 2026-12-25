@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import EmptyState from './components/EmptyState';
 import GuidePanel from './components/GuidePanel';
-import NavRail from './components/NavRail';
+import Menu, { LearnTabs } from './components/Menu';
 import Notice from './components/Notice';
 import SummaryBar from './components/SummaryBar';
 import TitleBar from './components/TitleBar';
 import Tour from './components/Tour';
 import TutorialPanel from './components/TutorialPanel';
 import Welcome from './components/Welcome';
+import { isLearning } from './guide';
 import Access from './pages/Access';
 import Analyze from './pages/Analyze';
 import Audit from './pages/Audit';
@@ -94,12 +95,13 @@ export default function App() {
     const OtherPage = OTHER_PAGES[page];
     return (
         <div className="flex h-screen flex-col bg-base font-inconsolata text-ink">
-            <TitleBar onOpenFile={() => { if (OtherPage) setPage(settings.startPage); pickFiles(); }} />
-            <div className="flex min-h-0 flex-1" inert={Boolean(tour)}>
-                <NavRail page={page} onNavigate={leaveTo} />
-                <div className="flex min-w-0 flex-1 flex-col">
+            <TitleBar page={page} onOpenFile={() => { if (OtherPage) setPage(settings.startPage); pickFiles(); }} />
+            <div className={`flex min-h-0 flex-1 ${settings.layout === 'tabs' ? 'flex-col' : ''}`} inert={Boolean(tour)}>
+                <Menu page={page} onNavigate={leaveTo} />
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                    {isLearning(page) && <LearnTabs page={page} onNavigate={leaveTo} />}
                     {DumpPage && main && page !== 'diff' && <SummaryBar dump={main} />}
-                    <div className="flex min-h-0 flex-1">
+                    <div className="@container/window flex min-h-0 flex-1">
                         <main className="min-w-0 flex-1">
                             {OtherPage ? <OtherPage onNavigate={leaveTo} /> : main ? <DumpPage key={main.key} dump={main} at={at} onNavigate={leaveTo} /> : <EmptyState onNavigate={setPage} />}
                         </main>

@@ -15,8 +15,25 @@
     "create": "Create tag",
     "simulate": "Simulate",
     "scripts": "Scripts",
-    "more": "More…",
-    "less": "Less"
+    "learn": "Learn",
+    "tools": "Tools",
+    "help": "Help",
+    "narrow": "Show only icons",
+    "widen": "Show names",
+    "group": {
+      "read": "Read",
+      "compare": "Compare",
+      "check": "Check",
+      "make": "Create"
+    },
+    "hint": {
+      "project": "All the dumps of a card, over time",
+      "audit": "Weak points of the card",
+      "access": "Work out and read access bits",
+      "simulate": "Try commands on a copy",
+      "create": "A link, Wi-Fi or contact on a tag",
+      "scripts": "Your own rules and automations"
+    }
   },
   "menu": {
     "import": "Open",
@@ -210,14 +227,6 @@
       "name": "First page",
       "hint": "What you see at the start and when you open a file."
     },
-    "simpleMenu": {
-      "name": "Simple menu",
-      "hint": "Keeps advanced pages behind “More”."
-    },
-    "help": {
-      "name": "Question marks",
-      "hint": "They explain blocks and ideas."
-    },
     "tutorial": {
       "name": "Automatic lessons",
       "hint": "They start when you open a format for the first time."
@@ -344,7 +353,17 @@
         "115": "115%",
         "130": "130%",
         "150": "150%"
+      },
+      "layout": {
+        "list": "List",
+        "icons": "Icons only",
+        "short": "Short bar",
+        "tabs": "On top"
       }
+    },
+    "layout": {
+      "name": "Menu layout",
+      "hint": "Where the pages are listed and how much room they take."
     }
   },
   "saved": "File saved.",

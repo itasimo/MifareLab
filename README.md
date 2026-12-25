@@ -11,8 +11,8 @@ It works on files only: it does not read cards or recover keys.
 - **Tutorial**: the first time you open a file format or a card type, a lesson explains it step by step on your own file
 - **View**: hex and ASCII, sector by sector. Click a byte to edit it: check bytes, value block copies, inverted access bits and the directory checksum are updated for you
 - **Analyze**: colored fields that explain themselves, decoded value blocks, and what each key can do with every block. You can name byte ranges with colored markers, also one inside another, which are saved per card
-- **First start**: choose language, theme, size, how much help you want and your habits, then a guided tour of 72 steps explains every feature on an example card. Take it again from the settings; your open files stay as they are
-- **Structure**: automatic analysis, laid out like a decompiler. When a dump opens, its bytes become named and typed fields: values and their backups, dates, counters, checksums with the rule behind them, texts, logs, copies of the UID, NDEF and MAD entries. Hex and C-like code sit side by side; every block shows which key can read, write, increment or decrement it, and fields can be renamed, retyped or split into bits
+- **First start**: choose language, theme, size, menu layout, how much help you want and your habits, then a guided tour of 72 steps explains every feature on an example card. Take it again from the settings; your open files stay as they are
+- **Structure**: automatic analysis, laid out like a decompiler. When a dump opens, its bytes become named and typed fields: values and their backups, dates, counters, checksums with the rule behind them, texts, logs, copies of the UID, NDEF and MAD entries. Hex and C-like code sit side by side and scroll together; every block shows which key can read, write, increment or decrement it, and fields can be renamed, retyped or split into bits
 - **Edit by value**: change `1250` to `2000` in the structure and the app writes the bytes, inverted copies, backup and known checksums
 - **Hypotheses**: write "paid €1.50 at 17:42" and get the fields that could hold it, with the strength of the evidence
 - **Simulator**: try the operations of a reader on a copy of the card, and learn why it accepts or refuses them
@@ -30,7 +30,9 @@ It works on files only: it does not read cards or recover keys.
 - **Diff**: compare up to 4 dumps side by side, with equal values in the same color, and find balances, counters, dates and checksums
 - **Access bits**: choose what each key may do and get the bytes, or the other way round
 - **Convert**: save a dump in any supported format that can hold the card
-- **Settings**: 29 options for looks, bytes, dates, start, analysis and files, which can be saved to a file for another computer
+- **Menu**: four layouts to choose from: a list grouped by task, icons only, a short bar, or tabs on top
+- **Help**: nothing in the way while you work. Press Help (F1) to have the page explained, then any row you click; names and block numbers also open their explanation
+- **Settings**: 28 options for looks, menu, bytes, dates, start, analysis and files, which can be saved to a file for another computer
 - Italian, English and German
 
 ### Known formats

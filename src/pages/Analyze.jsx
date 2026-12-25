@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useState } from 'react';
-import { AsciiBytes, HexBytes, RowNumber } from '../components/Bytes';
+import { AsciiBytes, HexBytes } from '../components/Bytes';
 import FieldPopup, { AccessTable, BlockRules, Details } from '../components/FieldPopup';
 import { RowInfo } from '../components/InfoButton';
 import MarkerPanel from '../components/MarkerPanel';
@@ -66,7 +66,7 @@ export default function Analyze({ dump }) {
 
     return (
         <div className="flex h-full">
-            <div data-tour="fields" className="flex-1 overflow-auto p-5 select-none" onPointerDown={start} onPointerOver={extend} onClick={(event) => { const unit = unitOfInfo(event); if (unit !== null) showGuide({ unit }); }}>
+            <div data-tour="fields" className="flex-1 overflow-auto px-4 py-5 select-none" onPointerDown={start} onPointerOver={extend} onClick={(event) => { const unit = unitOfInfo(event); if (unit !== null) showGuide({ unit }); }}>
                 <Sections dump={dump}>
                     {(section) => <Section dump={dump} {...section} range={range} markers={markers} explained={guide.at(-1)?.unit ?? -1} />}
                 </Sections>
@@ -181,7 +181,7 @@ const Row = memo(function Row({ dump, unit, selectedFrom, selectedTo, markers, e
     };
     return (
         <div className={`row ${explained ? 'explained' : ''} ${lanes ? 'has-lanes' : ''}`} style={lanes ? { '--lanes': `${lanes * LANE}px` } : undefined}>
-            <RowNumber value={unit} size={size} />
+            <RowInfo unit={unit} size={size} label={infoLabel} />
             <span className="flex">
                 {getFields(dump, unit).map(({ kind, start, end }) => (
                     <span key={start} className="field" data-kind={kind}>
@@ -190,7 +190,6 @@ const Row = memo(function Row({ dump, unit, selectedFrom, selectedTo, markers, e
                 ))}
             </span>
             <AsciiBytes dump={dump} start={unit * size} end={(unit + 1) * size} />
-            <RowInfo unit={unit} label={infoLabel} />
             <RowType dump={dump} unit={unit} />
         </div>
     );

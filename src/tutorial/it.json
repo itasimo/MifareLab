@@ -226,7 +226,7 @@
     },
     "finish": {
       "title": "Ora tocca a te",
-      "text": "Ora puoi esplorare il file. Il punto interrogativo accanto a ogni riga spiega quel punto preciso, con i byte della tua carta.\nPuoi rivedere queste lezioni quando vuoi dalla pagina Tutorial."
+      "text": "Ora puoi esplorare il file. Clicca il numero di una riga per la spiegazione di quel punto preciso, con i byte della tua carta.\nPuoi rivedere queste lezioni quando vuoi da Impara, nella scheda Tutorial."
     }
   },
   "chapter": {

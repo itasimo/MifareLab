@@ -23,15 +23,23 @@
       "title": "How well do you know NFC cards?",
       "text": "It sets how much help you see. Each part can be changed later.",
       "beginner": "Not at all",
-      "beginnerText": "Simple menu, lessons and explanations",
+      "beginnerText": "Lessons, and only the safest guesses",
       "both": "A little",
-      "bothText": "Every page, with explanations",
+      "bothText": "Lessons and every guess",
       "expert": "Well",
-      "expertText": "Every page, without help"
+      "expertText": "Every guess, no lessons"
     },
     "habits": {
       "title": "Your habits",
       "text": "They are fine as they are: you can go on."
+    },
+    "layout": {
+      "title": "How do you want the menu?",
+      "text": "You can change it at any time in the settings.",
+      "list": "Every page with its name, grouped by task",
+      "icons": "Every page in little space",
+      "short": "The main pages; the others under Tools",
+      "tabs": "Like in a browser: more width for the bytes"
     }
   },
   "tour": {
@@ -68,7 +76,7 @@
       },
       "nav": {
         "title": "The pages",
-        "text": "Each page looks at the same card in a different way. The tools are at the top: view, analyze, compare, audit.\nHelp is at the bottom: examples, lessons, guide and settings."
+        "text": "Each page looks at the same card in a different way: view, analyze, compare, audit.\n`Learn` brings together lessons, examples and guide. You can change the layout of this menu in the settings."
       },
       "titlebar": {
         "title": "Open, export, explain",
@@ -76,7 +84,7 @@
       },
       "summary": {
         "title": "The card in one line",
-        "text": "Here you see the type of card and what it tells a reader about itself. The UID (or NUID) is its serial number; ATQA and SAK tell the reader which family it belongs to.\nThe `?` button next to each item opens an explanation. You will find it all over the app."
+        "text": "Here you see the type of card and what it tells a reader about itself. The UID (or NUID) is its serial number; ATQA and SAK tell the reader which family it belongs to.\nClick the name of an item, such as UID or SAK, to open its explanation. It also works with headings and block numbers, all over the app."
       },
       "grid": {
         "title": "The memory, row by row",
@@ -100,7 +108,7 @@
       },
       "help": {
         "title": "The guide on the side",
-        "text": "The `?` next to a row opens this panel: what the block is, what it is for, what each field means and who can read or write it.\nThis is the trailer of sector 1. The arrows move to the next block, and the links at the bottom lead to related topics."
+        "text": "`Help` (F1) opens this panel. While it is open, click a row to have it explained: what the block is, what it is for, what each field means and who can read or write it.\nThis is the trailer of sector 1. The arrows move to the next block, and the links at the bottom lead to related topics."
       },
       "export": {
         "title": "Converting a dump",
@@ -336,11 +344,11 @@
       },
       "guide": {
         "title": "The guide",
-        "text": "All the topics in one place, with a search. They are the same explanations you open with the `?`.\nUse it as a refresher, or read it in order if you are starting from zero."
+        "text": "All the topics in one place, with a search. They are the same explanations you open with `Help`.\nUse it as a refresher, or read it in order if you are starting from zero."
       },
       "options": {
         "title": "The app your way",
-        "text": "Colors, sizes, format of dates and bytes, first page, caution of the analysis, export format: every choice applies at once. Use the search to find it quickly.\nYou can save it all to a file for another computer, or go back to the default values."
+        "text": "Colors, sizes, menu layout, format of dates and bytes, first page, caution of the analysis, export format: every choice applies at once. Use the search to find it quickly.\nYou can save it all to a file for another computer, or go back to the default values."
       },
       "settings": {
         "title": "Taking this tour again",

@@ -216,7 +216,7 @@
   },
   "colors": {
     "title": "Farben der Felder",
-    "what": "Unter Analysieren hat jedes Feld eine Farbe. Zeigen Sie darauf, um die Bedeutung zu sehen, oder drücken Sie ? neben dem Block für die ganze Erklärung."
+    "what": "Unter Analysieren hat jedes Feld eine Farbe. Zeigen Sie darauf, um die Bedeutung zu sehen, oder klicken Sie auf die Nummer des Blocks für die ganze Erklärung."
   },
   "formats": {
     "title": "Unterstützte Dateien",

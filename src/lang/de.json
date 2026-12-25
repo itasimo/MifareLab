@@ -15,8 +15,25 @@
     "create": "Tag erstellen",
     "simulate": "Simulieren",
     "scripts": "Skripte",
-    "more": "Mehr…",
-    "less": "Weniger"
+    "learn": "Lernen",
+    "tools": "Werkzeuge",
+    "help": "Erklärung",
+    "narrow": "Nur Symbole zeigen",
+    "widen": "Namen zeigen",
+    "group": {
+      "read": "Lesen",
+      "compare": "Vergleichen",
+      "check": "Prüfen",
+      "make": "Erstellen"
+    },
+    "hint": {
+      "project": "Alle Dumps einer Karte im Zeitverlauf",
+      "audit": "Schwachstellen der Karte",
+      "access": "Zugriffsbits berechnen und lesen",
+      "simulate": "Befehle an einer Kopie ausprobieren",
+      "create": "Link, WLAN oder Kontakt auf einem Tag",
+      "scripts": "Eigene Regeln und Automatisierungen"
+    }
   },
   "menu": {
     "import": "Öffnen",
@@ -210,14 +227,6 @@
       "name": "Startseite",
       "hint": "Beim Start und beim Öffnen einer Datei."
     },
-    "simpleMenu": {
-      "name": "Einfaches Menü",
-      "hint": "Verbirgt erweiterte Seiten hinter „Mehr“."
-    },
-    "help": {
-      "name": "Fragezeichen",
-      "hint": "Sie erklären Blöcke und Begriffe."
-    },
     "tutorial": {
       "name": "Automatische Lektionen",
       "hint": "Sie starten beim ersten Öffnen eines Formats."
@@ -344,7 +353,17 @@
         "115": "115%",
         "130": "130%",
         "150": "150%"
+      },
+      "layout": {
+        "list": "Liste",
+        "icons": "Nur Symbole",
+        "short": "Kurze Leiste",
+        "tabs": "Oben"
       }
+    },
+    "layout": {
+      "name": "Menü-Layout",
+      "hint": "Wo die Seiten stehen und wie viel Platz sie brauchen."
     }
   },
   "saved": "Datei gespeichert.",

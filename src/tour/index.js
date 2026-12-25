@@ -58,7 +58,7 @@ export const TOUR = [
         { id: 'edit', target: [byte(80)], stage: { cursor: 80 } },
         { id: 'fix', target: [part('edit-bar')], stage: { cursor: 80 } },
         { id: 'history', demo: 'edited', target: [part('history')], stage: { cursor: 80, history: true } },
-        { id: 'help', target: ['aside'], reveal: [byte(112)], stage: { guide: [{ unit: 7 }] } },
+        { id: 'help', target: ['aside', part('help')], reveal: [byte(112)], stage: { guide: [{ unit: 7 }] } },
         { id: 'export', target: [part('export')], stage: { exporting: true } },
     ] },
     { id: 'analyze', page: 'analyze', steps: [

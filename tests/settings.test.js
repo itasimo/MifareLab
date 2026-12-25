@@ -17,6 +17,9 @@ describe('settings', () => {
         expect(cleanSettings(null)).toMatchObject({ ...defaultSettings(), welcomed: false, lessons: {} });
         expect(cleanSettings({ theme: 'pink', accent: 'constructor', scale: '115', lessons: [], fix: 'yes' })).toMatchObject({ theme: 'dark', accent: 'blue', scale: '115', lessons: {}, fix: true });
         expect(cleanSettings({ accent: '#12ab9F' }).accent).toBe('#12ab9F');
+        expect(cleanSettings({ layout: 'spiral' }).layout).toBe('list');
+        expect(cleanSettings({ simpleMenu: true }).layout).toBe('short'); // Saved before there were layouts
+        expect(cleanSettings({ simpleMenu: true, layout: 'tabs' }).layout).toBe('tabs');
     });
     it('goes to a file and back, without what is not a preference', () => {
         const settings = cleanSettings({ theme: 'light', dates: 'dmy', welcomed: true });
@@ -30,7 +33,7 @@ describe('settings', () => {
     it('recognizes the level it applied', () => {
         for (const [id, values] of Object.entries(LEVELS)) expect(levelOf({ ...defaultSettings(), ...values })).toBe(id);
         expect(levelOf(defaultSettings())).toBe('both');
-        expect(levelOf({ ...defaultSettings(), help: false })).toBeNull();
+        expect(levelOf({ ...defaultSettings(), tutorial: false, minTrust: 'certain' })).toBeNull();
     });
     it('keeps every accent readable', () => {
         for (const [theme, surface] of [['dark', '#202020'], ['light', '#e9ecef']]) {

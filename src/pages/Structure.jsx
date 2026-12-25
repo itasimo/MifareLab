@@ -14,6 +14,7 @@ import { mapDump } from '../core/stats';
 import { referrersOf } from '../core/structure';
 import { useAnalysis } from '../state/useAnalysis';
 import { useApp } from '../state/useApp';
+import { useLinkedScroll } from '../state/useLinkedScroll';
 import { useStage } from '../state/useStage';
 
 const TABS = [['field', 'pencil'], ['search', 'search'], ['hypothesis', 'bulb'], ['checksum', 'hash'], ['map', 'grid']];
@@ -44,6 +45,10 @@ export default function Structure({ dump, at }) {
     const [anchor, setAnchor] = useState(null); // Byte where a drag started
     const listing = useRef(null);
     const code = useRef(null);
+    const settle = useLinkedScroll(listing, code, useCallback(() => {
+        const rows = listing.current.querySelectorAll('.row');
+        return Array.from(code.current.querySelectorAll('[data-fields]'), (line) => [rows[Math.floor(byId.get(line.dataset.fields.split(' ')[0])?.start / unitSize(dump))], line]).filter(([row]) => row);
+    }, [byId, dump]));
     const current = selection?.field ? byId.get(selection.field) : null;
 
     const linked = useMemo(() => {
@@ -62,8 +67,9 @@ export default function Structure({ dump, at }) {
             if (from !== 'listing') listing.current?.querySelector(`[data-byte="${next.start}"]`)?.scrollIntoView({ block: 'nearest' });
             const id = next.field ?? fieldAt(next.start)?.id;
             if (from !== 'code' && id) code.current?.querySelector(`[data-fields~="${id}"]`)?.scrollIntoView({ block: 'nearest' });
+            settle();
         });
-    }, [fieldAt]);
+    }, [fieldAt, settle]);
     const showField = useCallback((id, from) => {
         const field = byId.get(id);
         if (field) show(select(field), from);
@@ -75,6 +81,7 @@ export default function Structure({ dump, at }) {
         listing.current?.querySelector(`[data-byte="${at}"]`)?.scrollIntoView({ block: 'center' });
         const id = fieldAt(at)?.id;
         if (id) code.current?.querySelector(`[data-fields~="${id}"]`)?.scrollIntoView({ block: 'center' });
+        settle();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [at]);
 
@@ -143,14 +150,14 @@ export default function Structure({ dump, at }) {
                 <TemplateMenu dump={dump} analysis={analysis} />
                 <button data-tour="copy" className="button flex items-center gap-1.5" title={t('structure.copy')} aria-label={t('structure.copy')} onClick={() => navigator.clipboard.writeText(codeText(lines)).then(() => showInfo('structure.copied'))}><Icon name="copy" className="h-4 w-4" /></button>
             </div>
-            <div className="flex min-h-0 flex-1 flex-col @4xl:flex-row">
-                <div data-tour="listing" className="flex min-h-0 min-w-0 flex-1 border-line @4xl:flex-none @max-4xl:border-b">
+            <div className="flex min-h-0 flex-1">
+                <div data-tour="listing" className="flex min-h-0 max-w-[66%] min-w-0 shrink-0">
                     <Strip kinds={map.kinds} dump={dump} onShow={(start) => { const field = fieldAt(start); if (field) show(select(field)); }} />
                     <div ref={listing} className="min-w-0 flex-1 overflow-auto px-3 py-2 select-none" role="group" aria-label={t('structure.bytes')} onPointerDown={press} onPointerOver={drag}>
                         <Listing dump={dump} fields={fields} selection={selection} linked={linked} locked={locked} />
                     </div>
                 </div>
-                <div ref={code} data-tour="code" className="code min-h-0 min-w-0 flex-1 overflow-auto border-line py-2 @4xl:border-l" role="group" aria-label={t('structure.code')} onClick={(event) => { const id = event.target.dataset?.field ?? event.target.closest('[data-fields]')?.dataset.fields.split(' ')[0]; if (id) showField(id, 'code'); }} onDoubleClick={() => { setTab('field'); requestAnimationFrame(() => document.querySelector('[data-input="value"]')?.select()); }}>
+                <div ref={code} data-tour="code" className="code min-h-0 min-w-0 flex-1 overflow-auto border-l border-line py-2" role="group" aria-label={t('structure.code')} onClick={(event) => { const id = event.target.dataset?.field ?? event.target.closest('[data-fields]')?.dataset.fields.split(' ')[0]; if (id) showField(id, 'code'); }} onDoubleClick={() => { setTab('field'); requestAnimationFrame(() => document.querySelector('[data-input="value"]')?.select()); }}>
                     <Code lines={lines} current={current?.id} linked={linked} locked={locked} fields={byId} />
                 </div>
             </div>

@@ -216,7 +216,7 @@
   },
   "colors": {
     "title": "Colori dei campi",
-    "what": "In Analizza ogni campo ha un colore. Passaci sopra il mouse per sapere cosa significa, o premi ? accanto al blocco per la spiegazione completa."
+    "what": "In Analizza ogni campo ha un colore. Passaci sopra il mouse per sapere cosa significa, o clicca il numero del blocco per la spiegazione completa."
   },
   "formats": {
     "title": "File supportati",
