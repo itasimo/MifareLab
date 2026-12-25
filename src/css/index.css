@@ -8,7 +8,7 @@
 }
 
 /* Theme colors: each class on <html> sets the variables used below. */
-html.light {
+.light {
     color-scheme: light;
     --base: #f8f9fa;
     --surface: #e9ecef;
@@ -19,8 +19,13 @@ html.light {
     --accent: #0b5cad;
     --danger: #b3261e;
     --tint: 28%;
+    --code-keyword: #8a3ffc;
+    --code-type: #00707a;
+    --code-number: #9a4a00;
+    --code-string: #1e7a34;
+    --code-call: #a11b62;
 }
-html.dark {
+.dark {
     color-scheme: dark;
     --base: #121212;
     --surface: #202020;
@@ -31,6 +36,11 @@ html.dark {
     --accent: #6cb8ff;
     --danger: #ff8a80;
     --tint: 38%;
+    --code-keyword: #c79bff;
+    --code-type: #5fd0d8;
+    --code-number: #ffb870;
+    --code-string: #8fdc9f;
+    --code-call: #ff8ec7;
 }
 
 @theme inline {
@@ -42,7 +52,7 @@ html.dark {
     --color-muted: var(--muted);
     --color-accent: var(--accent);
     --color-danger: var(--danger);
-    --font-inconsolata: "Inconsolata", monospace;
+    --font-inconsolata: var(--app-font);
 }
 
 /* Only the areas inside the window scroll. `clip` also stops focus from moving the window itself. */
@@ -209,6 +219,124 @@ body {
     .field[data-kind="value"], .field[data-kind="valueInverted"] { --field: #ff9500; }
     .field[data-kind="address"], .field[data-kind="addressInverted"] { --field: #c98a4b; }
 
+    /* Fields found by the automatic analysis. */
+    .field:is([data-kind="valueCopy"], [data-kind="valueAddress"]) { --field: #c98a4b; }
+    .field:is([data-kind="nuid"], [data-kind="uidCopy"]) { --field: #2f8fff; }
+    .field[data-kind="date"] { --field: #e05fc4; }
+    .field:is([data-kind="text"], [data-kind="holder"]) { --field: #2fb457; }
+    .field:is([data-kind="checksum"], [data-kind="madCrc"]) { --field: #ff5a4f; }
+    .field:is([data-kind="ndef"], [data-kind="madEntry"], [data-kind="madPublisher"], [data-kind="holderHeader"]) { --field: #9b6bff; }
+    .field[data-kind="number"] { --field: #00b8a9; }
+    .field:is([data-kind="unknown"], [data-kind="dense"]) { --field: #8a8f98; }
+    .field:is([data-source="user"], [data-source="plugin"]) { --field: var(--accent); }
+    .field[data-trust="guess"] { --fill: color-mix(in srgb, var(--field, transparent) calc(var(--tint) / 2), transparent); }
+    .field.linked { --fill: color-mix(in srgb, var(--accent) 60%, transparent); }
+
+    /* Decompiled view. */
+    .code { cursor: default; }
+    .code [data-field] { cursor: pointer; }
+    .code [data-token="keyword"] { color: var(--code-keyword); }
+    .code [data-token="type"] { color: var(--code-type); }
+    .code [data-token="number"] { color: var(--code-number); }
+    .code [data-token="string"] { color: var(--code-string); }
+    .code [data-token="call"] { color: var(--code-call); }
+    .code [data-token="comment"] { color: var(--muted); }
+    .code :is([data-token="keyA"], [data-token="keyB"]) { border-radius: 0.2rem; padding-inline: 0.2rem; font-weight: 700; }
+    .code [data-token="keyA"] { background: color-mix(in srgb, #2fb457 45%, transparent); }
+    .code [data-token="keyB"] { background: color-mix(in srgb, #b5b500 45%, transparent); }
+    .code :is([data-token="never"], [data-token="warning"]) { color: var(--danger); font-weight: 700; }
+    .dimmed { opacity: 0.35; }
+    .code .code-current { background: var(--surface); }
+    .code .token-current { background: var(--accent); color: var(--base); border-radius: 0.2rem; }
+    .code .token-linked { background: color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 0.2rem; }
+    .code .token-guess { text-decoration: underline dotted var(--muted); text-underline-offset: 0.2em; }
+
+    /* Switch for settings that are on or off. */
+    .switch {
+        appearance: none;
+        flex-shrink: 0;
+        width: 2.5rem;
+        height: 1.375rem;
+        border-radius: 1rem;
+        padding: 0.1875rem;
+        background: var(--raised);
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+    .switch::before {
+        content: "";
+        display: block;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: var(--ink);
+        transition: translate 0.15s;
+    }
+    .switch:checked { background: var(--accent); }
+    .switch:checked::before { translate: 1.125rem; background: var(--base); }
+    .swatch {
+        position: relative;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 50%;
+        background: var(--swatch);
+        cursor: pointer;
+    }
+    .swatch:has(:checked) { box-shadow: 0 0 0 2px var(--base), 0 0 0 4px var(--ink); }
+    .swatch:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 5px; }
+
+    .hypothesis { border-radius: 0.25rem; padding-inline: 0.35rem; text-align: center; font-size: 0.875rem; }
+    .hypothesis[data-strength="strong"] { background: color-mix(in srgb, #2fb457 45%, transparent); }
+    .hypothesis[data-strength="fair"] { background: color-mix(in srgb, #ff9500 40%, transparent); }
+    .hypothesis[data-strength="weak"] { background: var(--raised); }
+
+    .chip {
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        padding: 0 0.6rem;
+        background: var(--surface);
+    }
+    button.chip:hover:not(:disabled) { border-color: var(--accent); }
+    .reading {
+        display: flex;
+        width: 100%;
+        gap: 0.5rem;
+        border-radius: 0.25rem;
+        padding-inline: 0.25rem;
+        text-align: left;
+    }
+    .reading:hover { background: var(--raised); }
+    .reading.active { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+
+    .map-cell { background: var(--map, var(--surface)); }
+    .map-cell[data-map="text"] { --map: #2fb457; }
+    .map-cell[data-map="plain"] { --map: #2f8fff; }
+    .map-cell[data-map="dense"] { --map: #ff5a4f; }
+    .map-cell[data-map="fixed"] { --map: #c98a4b; }
+    .map-cell[data-map="trailer"] { --map: #8a8f98; }
+    .map-cell[data-map="unread"] { --map: repeating-linear-gradient(45deg, var(--muted) 0 1px, transparent 1px 3px); }
+
+    .severity {
+        border-radius: 0.4rem;
+        padding: 0 0.6rem;
+        background: color-mix(in srgb, var(--level) 25%, transparent);
+    }
+    .severity[data-severity="high"] { --level: #ff4b3e; }
+    .severity[data-severity="medium"] { --level: #ff9500; }
+    .severity[data-severity="low"] { --level: #d5c400; }
+    .severity[data-severity="info"] { --level: var(--muted); }
+
+    .timeline th, .timeline td {
+        padding: 0.1rem 0.75rem 0.1rem 0;
+        text-align: left;
+        white-space: nowrap;
+    }
+    [data-bytes] { background: color-mix(in srgb, var(--bytes, transparent) 45%, transparent); }
+    [data-bytes="fixed"] { --bytes: var(--muted); }
+    [data-bytes="uid"] { --bytes: #2f8fff; }
+    [data-bytes="card"] { --bytes: #ff9500; }
+    [data-bytes="varying"] { --bytes: #e05fc4; }
+
     /* Diff: bytes in the same group have the same value. */
     .byte[data-group] {
         background: color-mix(in srgb, var(--group) calc(var(--tint) + 12%), transparent);
@@ -217,4 +345,79 @@ body {
     .byte[data-group="1"] { --group: #ff9500; }
     .byte[data-group="2"] { --group: #2fb457; }
     .byte[data-group="3"] { --group: #e05fc4; }
+}
+
+/* Settings that only change how things look: attributes set on <html> by state/settings.js. */
+[data-density="compact"] :is(.row, .code) { line-height: 1.2; }
+[data-density="roomy"] :is(.row, .code) { line-height: 1.8; }
+:root { --app-font: "Inconsolata", monospace; }
+[data-font="system"] { --app-font: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; }
+[data-hex-case="lower"] .byte { text-transform: lowercase; }
+[data-grouping="2"] .group-2,
+[data-grouping="4"] .group-4,
+[data-grouping="8"] .group-8 { margin-right: 1ch; }
+[data-ascii="false"] .row .ascii { display: none; }
+[data-help="false"] .info { display: none; }
+[data-motion="off"] :is(*, *::before, *::after) { transition: none !important; animation: none !important; }
+[data-motion="off"] .waves { display: none; }
+
+/* Guided tour: a hole in a dark layer, and a dialog that moves next to it. */
+.tour-light {
+    position: fixed;
+    z-index: 40;
+    border: 2px solid var(--accent);
+    border-radius: 0.625rem;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.62);
+    pointer-events: none;
+    transition: left 0.3s, top 0.3s, width 0.3s, height 0.3s;
+}
+.tour-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 41;
+    display: flex;
+    flex-direction: column;
+    width: min(27rem, calc(100vw - 2rem));
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.5);
+    outline: none;
+    transition: transform 0.3s;
+}
+@media (max-height: 600px) {
+    .tour-dialog { width: min(42rem, calc(100vw - 2rem)); font-size: 0.875rem; }
+}
+.tour-text {
+    animation: tour-in 0.3s ease-out;
+}
+@keyframes tour-in {
+    from { opacity: 0; translate: 0 0.5rem; }
+}
+
+/* First start: waves like those on NFC readers, spreading from the center. */
+.waves span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 90vmax;
+    height: 90vmax;
+    margin: -45vmax;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+    animation: wave 8s linear infinite;
+}
+.waves span:nth-child(2) { animation-delay: -2s; }
+.waves span:nth-child(3) { animation-delay: -4s; }
+.waves span:nth-child(4) { animation-delay: -6s; }
+@keyframes wave {
+    from { scale: 0; opacity: 0.35; }
+    to { scale: 1; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="on"]) :is(.tour-light, .tour-dialog, .switch, .switch::before) { transition: none; }
+    :root:not([data-motion="on"]) .tour-text { animation: none; }
+    :root:not([data-motion="on"]) .waves { display: none; }
 }

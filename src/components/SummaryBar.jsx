@@ -13,14 +13,14 @@ export default function SummaryBar({ dump }) {
     const { t } = useApp();
     const { uid, atqa, sak, bccValid, unknownBytes } = getSummary(dump);
     const items = [
-        [t('summary.card'), dump.card.name, dump.family === 'classic' ? 'classic' : dump.card.ntag ? 'ntag' : 'ultralight'],
+        [t('summary.card'), dump.card.name, dump.card.topic],
         [t(`field.${fieldLabel(dump, 'uid')}`), format(uid), 'uid'],
-        ['ATQA', format(atqa), 'atqa'],
-        ['SAK', sak === null ? '--' : toHex(sak), 'sak'],
-        [t('summary.format'), FORMATS.find(({ id }) => id === dump.format).name, 'formats'],
+        // Only cards that say how they answer over the air have these.
+        ...(dump.card.sak || atqa || sak !== null ? [['ATQA', format(atqa), 'atqa'], ['SAK', sak === null ? '--' : toHex(sak), 'sak']] : []),
+        [t('summary.format'), FORMATS.find(({ id }) => id === dump.format)?.name ?? t('nav.scripts'), 'formats'],
     ];
     return (
-        <dl className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-1 border-b border-line px-5 py-2">
+        <dl data-tour="summary" className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-1 border-b border-line px-5 py-2">
             <dt className="sr-only">File</dt>
             <dd className="flex items-center gap-2 font-bold"><Icon name="card" className="h-5 w-5 text-accent" />{dump.name}</dd>
             {items.map(([label, value, topic]) => (

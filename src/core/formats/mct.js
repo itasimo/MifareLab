@@ -8,7 +8,7 @@ export const mct = {
     name: 'MIFARE Classic Tool',
     extensions: ['mct', 'txt'],
     keepsUnknown: () => true,
-    supports: (dump) => dump.family === 'classic',
+    supports: (dump) => dump.card.keyed,
     detect: (text) => /^\+Sector:/m.test(text),
     parse(text) {
         const blocks = new Map();

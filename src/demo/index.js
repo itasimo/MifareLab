@@ -1,4 +1,4 @@
-import { CLASSIC_CARDS, ULTRALIGHT_CARDS } from '../core/cards';
+import { cardById } from '../core/cards';
 import { CONDITIONS, blocksIn, encodeAccess, encodeValue, firstBlockOf } from '../core/classic';
 import { createClassic, createUltralight } from '../core/dump';
 import { serializeDump } from '../core/formats';
@@ -27,7 +27,7 @@ const FACTORY = ['000', '000', '000', '001'];
  * @param {Object<number, {a?: string, b?: string, rules?: string[], gpb?: number}>} trailers By sector; the others are as from the factory
  */
 function classic(id, start, blocks = {}, trailers = {}) {
-    const card = CLASSIC_CARDS.find((entry) => entry.id === id);
+    const card = cardById(id);
     const bytes = new Uint8Array(card.units * 16);
     bytes.set(start);
     for (const [block, data] of Object.entries(blocks)) bytes.set(data, block * 16);
@@ -57,14 +57,14 @@ function directory(aids, publisher, areas = 1) {
 const madTrailer = (version) => ({ a: PUBLIC_MAD_KEY, b: 'B0B1B2B3B4B5', rules: READ_A_WRITE_B, gpb: 0xc0 | version });
 
 function ultralight(id, serial, pages = {}, meta = {}) {
-    const card = ULTRALIGHT_CARDS.find((entry) => entry.id === id);
+    const card = cardById(id);
     const bytes = new Uint8Array((card.readable ?? card.units) * 4);
     const uid = [0x04, 0xde, 0xc0, 0xde, 0x00, 0x00, serial];
     bytes.set([...uid.slice(0, 3), 0x88 ^ uid[0] ^ uid[1] ^ uid[2], ...uid.slice(3), uid[3] ^ uid[4] ^ uid[5] ^ uid[6], 0x48]);
-    // The byte after the dynamic lock bytes always reads BD, except on Ultralight AES.
-    if (card.locks && id !== 'ulaes') bytes[card.locks.page * 4 + 3] = 0xbd;
+    const locks = card.blank[card.locks?.page];
+    if (locks) bytes.set(locks, card.locks.page * 4);
     for (const [page, data] of Object.entries(pages)) bytes.set(data, page * 4);
-    if (card.version) meta = { version: Uint8Array.from([0, 4, card.version[0], id === 'ulaes' || !card.ntag ? 1 : 2, id === 'ulaes' ? 4 : 1, 0, card.version[1], 3]), ...meta };
+    if (card.version) meta = { version: Uint8Array.from(card.version), ...meta };
     return createUltralight(bytes, new Uint8Array(bytes.length).fill(1), meta, card);
 }
 

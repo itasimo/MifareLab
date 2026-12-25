@@ -7,6 +7,7 @@ import { CONDITIONS, decodeAccess, encodeAccess, permissions } from '../core/cla
 import { getAccess } from '../core/dump';
 import { setAccess } from '../core/edit';
 import { useApp } from '../state/useApp';
+import { useStage } from '../state/useStage';
 
 const FACTORY = ['000', '000', '000', '001'];
 const DATA_OPERATIONS = ['read', 'write', 'increment', 'decrement'];
@@ -17,9 +18,9 @@ const format = (groups) => encodeAccess(groups).map(toHex).join(' ');
 /** Access bits calculator: choose what each key may do, or type the bytes. */
 export default function Access() {
     const { t, dumps: [main], editDump, showInfo } = useApp();
-    const [groups, setGroups] = useState(FACTORY);
-    const [text, setText] = useState(format(FACTORY));
-    const [sector, setSector] = useState(0);
+    const [groups, setGroups] = useStage('groups', FACTORY);
+    const [text, setText] = useStage('text', format(FACTORY));
+    const [sector, setSector] = useStage('sector', 0);
     const [invalid, setInvalid] = useState(false);
 
     const choose = (next) => {
@@ -38,32 +39,32 @@ export default function Access() {
         if (decoded?.valid) setGroups(decoded.groups);
     };
     const set = (group, condition) => choose(groups.map((old, i) => (i === group ? condition : old)));
-    const stored = main?.family === 'classic' ? getAccess(main, Math.min(sector, main.card.sectors - 1)) : null;
+    const stored = main?.card.keyed ? getAccess(main, Math.min(sector, main.card.sectors - 1)) : null;
 
     return (
         <div className="h-full overflow-auto p-5 [scrollbar-gutter:stable]">
             <div className="mx-auto flex max-w-4xl flex-col gap-6">
-                <div className="flex flex-wrap items-end gap-6">
+                <div data-tour="access-bar" className="flex flex-wrap items-end gap-6">
                     <label className="flex flex-col gap-1">
                         <span className="text-muted">{t('access.bytes')}</span>
                         <input className="w-44 rounded-md border border-line bg-surface px-3 py-1.5 text-xl" value={text} maxLength={11} spellCheck={false} aria-invalid={invalid} onChange={(event) => type(event.target.value)} />
                     </label>
-                    {main?.family === 'classic' && (
-                        <div className="flex flex-wrap items-center gap-2 pb-1">
+                    {main?.card.keyed && (
+                        <div data-tour="access-load" className="flex flex-wrap items-center gap-2 pb-1">
                             <label className="flex items-center gap-2">{t('sector')}
                                 <select className="rounded-md border border-line bg-surface px-2 py-1" value={sector} onChange={(event) => setSector(Number(event.target.value))}>
                                     {Array.from({ length: main.card.sectors }, (_, i) => <option key={i}>{i}</option>)}
                                 </select>
                             </label>
                             <button className="button flex items-center gap-1.5" disabled={!stored?.valid} onClick={() => choose(stored.groups)}><Icon name="download" className="h-4 w-4" />{t('access.load')}</button>
-                            <button className="button flex items-center gap-1.5" disabled={invalid} onClick={() => { editDump(setAccess(main, sector, groups)); showInfo('access.applied', { sector }); }}><Icon name="pencil" className="h-4 w-4" />{t('access.apply')}</button>
+                            <button className="button flex items-center gap-1.5" disabled={invalid} onClick={() => { editDump(setAccess(main, sector, groups), { kind: 'access', vars: { sector } }); showInfo('access.applied', { sector }); }}><Icon name="pencil" className="h-4 w-4" />{t('access.apply')}</button>
                         </div>
                     )}
                 </div>
                 {/* Room for every note, so the tables stay still when a choice adds or removes one. */}
                 <div className="-mt-2 min-h-36 [--notes:100%]">
                     {invalid && <p className="text-danger">{t('access.bytesInvalid')}</p>}
-                    <AccessNotes groups={groups} manufacturer={main?.family === 'classic' && sector === 0} />
+                    <AccessNotes groups={groups} manufacturer={main?.card.keyed && sector === 0} />
                 </div>
 
                 <Conditions title={t('access.data')} topic="access" hint={t('access.large')} operations={DATA_OPERATIONS.map((id) => [id, t(`access.${id}`)])}

@@ -1,0 +1,355 @@
+{
+  "welcome": {
+    "hello": "Hello!",
+    "lang": {
+      "title": "Choose your language",
+      "text": "You can change it at any time in the settings."
+    },
+    "theme": {
+      "title": "Choose your theme",
+      "text": "It applies to this window right away."
+    },
+    "ready": {
+      "title": "All set!",
+      "text": "A full tour will now show you every feature on an example card. You don't need to know anything about NFC. You can leave at any time and take it again from the settings."
+    },
+    "tour": "Start the tour",
+    "skip": "Skip, I'll explore on my own",
+    "comfort": {
+      "title": "Easy to read?",
+      "text": "Adjust size and bytes while looking at the rows below."
+    },
+    "level": {
+      "title": "How well do you know NFC cards?",
+      "text": "It sets how much help you see. Each part can be changed later.",
+      "beginner": "Not at all",
+      "beginnerText": "Simple menu, lessons and explanations",
+      "both": "A little",
+      "bothText": "Every page, with explanations",
+      "expert": "Well",
+      "expertText": "Every page, without help"
+    },
+    "habits": {
+      "title": "Your habits",
+      "text": "They are fine as they are: you can go on."
+    }
+  },
+  "tour": {
+    "chapters": "Chapters",
+    "exit": "Exit",
+    "finish": "Start using the app",
+    "sample": {
+      "purse": "Purse",
+      "credit": "Credit",
+      "amount": "Amount",
+      "before": "Before the ride",
+      "other": "Another card",
+      "after": "After the ride"
+    },
+    "chapter": {
+      "start": "Getting started",
+      "view": "View",
+      "analyze": "Analyze",
+      "structure": "Structure",
+      "content": "Content",
+      "create": "Create tag",
+      "diff": "Diff",
+      "project": "Project",
+      "audit": "Audit",
+      "access": "Access bits",
+      "simulate": "Simulate",
+      "scripts": "Scripts",
+      "more": "Help and settings"
+    },
+    "step": {
+      "welcome": {
+        "title": "Welcome to MifareLab",
+        "text": "A dump is a byte-by-byte copy of the memory of an NFC card. MifareLab opens it, explains what is inside and edits it. It only works on files: it does not read or write cards.\nWe opened an example: a transport card with some credit, before and after a ride.\nMove on with the button or with the `←` `→` keys. The menu above jumps to a chapter."
+      },
+      "nav": {
+        "title": "The pages",
+        "text": "Each page looks at the same card in a different way. The tools are at the top: view, analyze, compare, audit.\nHelp is at the bottom: examples, lessons, guide and settings."
+      },
+      "titlebar": {
+        "title": "Open, export, explain",
+        "text": "`Open` reads dumps from Proxmark3, Flipper Zero and MIFARE Classic Tool, as well as binary files. You can also drop files on the window.\n`Export` saves in another format. `Explain this file` starts a lesson about the file you opened."
+      },
+      "summary": {
+        "title": "The card in one line",
+        "text": "Here you see the type of card and what it tells a reader about itself. The UID (or NUID) is its serial number; ATQA and SAK tell the reader which family it belongs to.\nThe `?` button next to each item opens an explanation. You will find it all over the app."
+      },
+      "grid": {
+        "title": "The memory, row by row",
+        "text": "This page shows the raw content. On MIFARE Classic each row is a block of 16 bytes, and blocks are grouped in sectors. On Ultralight and NTAG each row is a page of 4 bytes.\nThe last block of each sector, the trailer, holds the keys and the permissions."
+      },
+      "hex": {
+        "title": "How to read a row",
+        "text": "The block number is on the left. In the middle are the bytes in hexadecimal: two digits each, from `00` to `FF`. On the right are the same bytes as text, with a dot where they are not readable.\nThe selected byte, `44`, is the letter D: this says DEMO TRANSIT."
+      },
+      "edit": {
+        "title": "Changing a byte",
+        "text": "Click a byte and type two hexadecimal digits: the cursor moves to the next one by itself. Use the arrow keys to move, and paste a whole sequence if you like.\nAnother click on the same byte, or `Esc`, deselects it. Edited bytes change color. The original file does not change until you export."
+      },
+      "fix": {
+        "title": "Check bytes and undo",
+        "text": "Some bytes depend on others: the check of the UID, the copies of values, the inverted access bits. With `Fix check bytes` on, the app updates them while you type, so the card stays valid.\nTurn it off to create an error on purpose. `Undo`, or `Ctrl+Z`, takes back one change at a time."
+      },
+      "history": {
+        "title": "The history",
+        "text": "Every edit stays in the list, with its time and the bytes that changed. A click takes the file to that moment, back or forward.\nWrite a note to remember why you made it. `Ctrl+Z` undoes, `Ctrl+Y` redoes."
+      },
+      "help": {
+        "title": "The guide on the side",
+        "text": "The `?` next to a row opens this panel: what the block is, what it is for, what each field means and who can read or write it.\nThis is the trailer of sector 1. The arrows move to the next block, and the links at the bottom lead to related topics."
+      },
+      "export": {
+        "title": "Converting a dump",
+        "text": "The menu lists only the formats that suit this card. You can open a Flipper Zero dump and save it for Proxmark3, for example.\nIf the format you choose cannot mark the bytes that were not read, the app tells you."
+      },
+      "colors": {
+        "title": "A color for each field",
+        "text": "Analyze shows the same bytes, colored by their role: UID, manufacturer data, key A, access bits, key B, data and value blocks.\nYou recognize the structure at a glance, without counting bytes."
+      },
+      "popup": {
+        "title": "Point at a field",
+        "text": "Its meaning appears. This is a value block, the format MIFARE Classic uses for credit and counters.\nThe number 1250 is written three times: normal, inverted and normal again. That is how the card notices if it is damaged. At the end is the address, repeated four times, which usually tells the block of the backup copy."
+      },
+      "rights": {
+        "title": "What each key can do",
+        "text": "Keys and access bits show the permissions of the sector: which operations key A and key B allow.\nHere key A can read and take away credit, but only key B can add it. That is normal: key A is in the gates, key B in the top-up machines."
+      },
+      "mark": {
+        "title": "Creating a marker",
+        "text": "Drag over bytes to select them, then give them a name and a color. `Shift` and a click extend the selection.\nMarkers help you remember what you find. They belong to the card: they come back when you open another dump of it."
+      },
+      "nested": {
+        "title": "Markers inside markers",
+        "text": "A marker can lie inside a larger one, on as many levels as you like. Here the amount is in the credit, which is in the purse.\nThe list indents them, and each has a line below the bytes. Click the name to go to the bytes; the small square changes the color."
+      },
+      "idea": {
+        "title": "Structure: a decompiler for cards",
+        "text": "This is the most powerful page. When you open a dump, the app works out by itself what the bytes mean: numbers, dates, counters, texts, checksums, copies. Then it writes the result like a program, with a name and a type for each field.\nIt works like decompilers such as Ghidra: you start from an automatic reconstruction and improve it by giving things the right names.\nLet's go through it piece by piece."
+      },
+      "kinds": {
+        "title": "What card it is",
+        "text": "These labels say what the card holds. `Stored value` means there is a value that key A can decrease but not increase.\nThey are not opinions: a click leads to the bytes that prove it. Others are NFC tag, log, encrypted data and bound to the UID."
+      },
+      "listing": {
+        "title": "On the left, the bytes",
+        "text": "This is the memory of the card, divided into fields. Each colored box is a field found by the analysis, and the color shows its role.\nPoint at a field to read its name."
+      },
+      "strip": {
+        "title": "The card in miniature",
+        "text": "This strip is the whole card, one line per block: text, data, trailers, empty or unread blocks.\nClick a line to go straight there. It is handy on 4K cards, which have 256 blocks."
+      },
+      "code": {
+        "title": "On the right, the meaning",
+        "text": "Each sector is a `struct`, a group of fields. Each line has three parts: type, name and value.\n`char text_4[16] = \"DEMO TRANSIT\"` reads: block 4 holds a text of 16 bytes. The number in the name is that of the block. Empty sectors that are equal share a single line."
+      },
+      "value": {
+        "title": "One field, two views",
+        "text": "Bytes and code are linked: select on one side, and it lights up on the other.\n`value_t value_5 = 1250` is the credit, €12.50. The line below says `value_6 = value_5`: block 6 is the backup copy of block 5. The app worked that out by comparing the two."
+      },
+      "links": {
+        "title": "Links between fields",
+        "text": "Selecting a field also lights up those related to it, in a softer tone.\nHere `checksum_8 = crc8_mad(&counter_8, 15)` means: this byte is a check, calculated with the CRC-8 of the MIFARE directory over the 15 bytes that start at `counter_8`. If you change that data without recalculating it, a reader may reject the card."
+      },
+      "rules": {
+        "title": "Permissions, block by block",
+        "text": "The line in double square brackets says who can do what with the fields that follow. `A` is green, `B` is yellow, and `A|B` means either of them.\n`read` and `write` speak for themselves, `inc` is increase, `dec` is decrease, and `never` means nobody. When all blocks of a sector have the same rules, they are written once above the `struct`."
+      },
+      "trailer": {
+        "title": "The trailer has its own rules",
+        "text": "The trailer holds key A, the access bits, a free byte and key B. Each part has separate permissions.\n`key B read: never` is a good sign: nobody can read key B. If it could be read, it would not count as a key and the card would refuse it. If the access bits are not valid, you find a warning here."
+      },
+      "actor": {
+        "title": "What if you only had key A?",
+        "text": "Choose a key in this menu, and everything it cannot change fades, in the bytes and in the code.\nWe chose key A: in sector 1 only the credit stays bright, because key A can decrease it. On cards with a password the menu offers `Without password` and `With the password`."
+      },
+      "trust": {
+        "title": "How far to trust it",
+        "text": "Each field has a degree of certainty. Certain: the documentation defines it, or the content leaves no doubt. Likely: there is solid evidence. Guess: it is just one possible reading.\nNames underlined with dots, like `number_8`, are guesses: check them before you rely on them."
+      },
+      "siblings": {
+        "title": "More dumps, more results",
+        "text": "The analysis also uses the other dumps of the same card, open together or saved in the project. Here there are two.\nBy comparing them it finds counters that grow, dates that advance and checksums that follow the data. With a single dump, a one-byte checksum could be a coincidence, so the app does not suggest it."
+      },
+      "select": {
+        "title": "How to select",
+        "text": "First click: the whole field. Second click: the single byte. Third click, or `Esc`: nothing.\nDrag to choose any range, or use `Shift` and a click to extend it. In the code, a click on a line is enough."
+      },
+      "field": {
+        "title": "Giving a name and a type",
+        "text": "The `Field` tab is where you correct the analysis. `L` jumps to the name, `T` to the type. Call this field `credit`: the new name appears throughout the code.\nDivided by 100 and with € as the unit, 1250 becomes 12.50 €. You can also take only some bits, to separate data that shares a byte. Press `Define field` to confirm; `Reset` goes back to the automatic analysis."
+      },
+      "write": {
+        "title": "Changing the value",
+        "text": "Double-click a field in the code, or press `V`, and type the new value as you read it: 2000, a date, a text.\nThe app finds the right bytes and also updates the inverted copy, the backup and the checksums it knows. A message says what changed, and one `Ctrl+Z` undoes it all."
+      },
+      "readings": {
+        "title": "Every possible reading",
+        "text": "The same bytes read in every way: numbers in both orders, with and without sign, BCD, dates in various formats, text, binary.\nLook for the value that makes sense: here the Unix reading gives a plausible date, 2026-12-01. A click sets it as the type of the field. LE and BE tell whether the least significant byte comes first or last."
+      },
+      "search": {
+        "title": "Searching the card",
+        "text": "Four ways: bytes, where `?` stands for any digit (`E2 ?? 00`), text, number and regex. Do you know the credit printed on a receipt? Search for 1250: the app tries every encoding.\nYou can include the other open files and the project. Click a result to go there."
+      },
+      "hypothesis": {
+        "title": "Starting from what you know",
+        "text": "Write what happened, such as `paid €1.50 on 3/12/2026 at 17:42`. The app looks for fields that hold those facts, or that changed by exactly that amount.\nA `strong` hypothesis has more evidence, but always check it with another dump."
+      },
+      "checksum": {
+        "title": "Finding the rule of a checksum",
+        "text": "A checksum is a check calculated from other bytes. Select 1 or 2 suspicious bytes and press `Find the rule`: the app tries the known algorithms and non-standard CRCs, over various ranges, with and without the UID.\nEach result shows how likely it is to be a coincidence. You need at least 2 dumps with different data, 3 or more for an unknown CRC."
+      },
+      "map": {
+        "title": "The map of the card",
+        "text": "How many blocks there are of each kind, which are equal, and the entropy of each sector: how random its bytes look.\nEntropy near 100% usually means encrypted or compressed data, so there is no point in looking for a plain number there. Equal blocks are often backup copies."
+      },
+      "template": {
+        "title": "Reusing your work: templates",
+        "text": "Once you have named the fields of a card, save the structure as a template. Other cards of the same system are recognized and get the same names at once.\nA template is also a file: you can export it, share it and import others. The app already knows some public formats, such as amiibo and Bambu Lab spools."
+      },
+      "copy": {
+        "title": "Copying the code",
+        "text": "This button copies all the decompiled text, permissions included, to paste in your notes or in a report.\nThat was all of Structure. Nobody remembers everything at once: you can take the tour again from this chapter."
+      },
+      "card": {
+        "title": "Content: data already decoded",
+        "text": "We switched to another example: a tag that opens a link. This page tells in plain words what the card holds.\nFirst come its settings. On Ultralight and NTAG you also find passwords, locked pages and counters here."
+      },
+      "ndef": {
+        "title": "What a phone reads",
+        "text": "NDEF is the format every phone understands: links, texts, Wi-Fi networks, contacts, phone numbers.\nHere you see each record decoded. Links are shown but cannot be opened, because the content of an unknown card may be dangerous."
+      },
+      "mad": {
+        "title": "The list of applications",
+        "text": "The MAD is the index of a MIFARE Classic card: it says which sector belongs to which application, such as transport, access or NDEF.\nMany cards do not have one, and that is not an error."
+      },
+      "keys": {
+        "title": "The keys",
+        "text": "All keys A and B found in the sectors. You can save them as a list that Proxmark3 and MIFARE Classic Tool can read.\n`--` means unknown: a card does not reveal protected keys, so the file cannot hold them if whoever read the card did not know them."
+      },
+      "forms": {
+        "title": "Creating a tag",
+        "text": "Here you prepare the content of an NFC tag by filling in a form: link, Wi-Fi, contact, place and more. You do not need to know NDEF, the format phones read.\nYou can add several items and change their order: a phone usually acts on the first."
+      },
+      "room": {
+        "title": "How much space it takes",
+        "text": "Choose the card and the bar shows how much space is left. `Create dump` prepares a new file with every structure it needs; if the open file is ready for NDEF you can write into that one.\nA real tag keeps its own UID."
+      },
+      "compare": {
+        "title": "Diff: what changed",
+        "text": "Up to 4 dumps side by side. Bytes that differ are colored, and equal colors mean equal values.\nThis is the best way to understand a card: read it, use it, read it again. What changes is the data you are looking for. Here the ride touched the credit in blocks 5 and 6, and block 8."
+      },
+      "only": {
+        "title": "Only the differences",
+        "text": "Hides the rows that are equal. On a 1K card, 3 blocks out of 64 remain.\n`Add file` brings another dump into the comparison, as long as it is of the same type of card."
+      },
+      "finder": {
+        "title": "Find values",
+        "text": "At the bottom the app explains the differences: counters, values, dates, checksums.\nAt the top you can type a number you know for each dump. We typed the credit before and after, 12.50 and 11.00: this is where it is, and in which format."
+      },
+      "collect": {
+        "title": "Project: collecting dumps",
+        "text": "A project keeps many dumps together, even of different cards, and stays in the app when you close it. `Add the open files` puts in the ones you are working on.\n`Save project` creates a single file to archive or hand to a colleague."
+      },
+      "dumps": {
+        "title": "Date and note",
+        "text": "Dumps are grouped by card and put in order of time. Files usually do not say when the card was read: check the date, because it decides the order.\nUse the note to write what happened, such as “topped up €10”. Click a name to open the dump."
+      },
+      "timeline": {
+        "title": "The history of each field",
+        "text": "One row per field, one column per dump. You only see the fields that change, with the difference in brackets and the trend on the right.\nHere the value goes down by 150 and the counter up by 1: a ride costs €1.50. If you named fields in Structure, you find those names here."
+      },
+      "cards": {
+        "title": "Comparing different cards",
+        "text": "With several cards of the same system, each byte shows its role: the same on all, taken from the UID, specific to each card, or changing over time.\nThis separates the fixed parts of the system from personal data. With only two cards a byte can be equal by chance: add more."
+      },
+      "group": {
+        "title": "Group analysis",
+        "text": "With at least three cards of the same system the app works out the shared fields and points at the cards that do not fit. Here it finds one with a wrong checksum: somebody changed the data without computing it again, or the reading went wrong.\nYou can save the shared fields as a template."
+      },
+      "watch": {
+        "title": "The followed folder",
+        "text": "In the desktop app, choose the folder where your reader saves dumps. Each new file enters the project by itself, and a message says how many bytes changed since the last reading of the same card.\nThe app only reads: it does not change the files in the folder."
+      },
+      "purpose": {
+        "title": "Audit: is the card set up well?",
+        "text": "Audit looks for the weak points of a card: public keys, rights that are too wide, missing locks and passwords. It is for those who run a system and those who check its security.\nWe use another example, a city card with several problems."
+      },
+      "severity": {
+        "title": "How serious it is",
+        "text": "High: anyone can read or change important data. Medium: a protection is missing or worth little. Low: better to fix, but the risk is limited. Info: something to know, not an error.\nResults are in order of severity: start with the first."
+      },
+      "finding": {
+        "title": "How to read a result",
+        "text": "The title names the problem; the text explains why it matters and how to fix it. Below are the sectors concerned.\nThis one says that some sectors hold data but use keys that everyone knows, such as the factory one. `Show` opens Structure right at those bytes."
+      },
+      "keyB": {
+        "title": "A common mistake",
+        "text": "With the factory settings, key B can be read. Then it protects nothing: the card treats it as plain data and refuses to use it as a key.\nDetails like this are written in the manufacturer's documents and easy to miss. The audit checks them for you."
+      },
+      "report": {
+        "title": "Handing over your work",
+        "text": "`HTML` creates a full report: card data, SHA-256 fingerprint of the file, audit, fields, markers and code. `Print / PDF` prepares the same report for printing.\n`CSV` opens in a spreadsheet, `JSON` is for other programs."
+      },
+      "limits": {
+        "title": "What the audit cannot know",
+        "text": "It only judges what can be seen in the dump. It does not try keys, and does not know what the readers or the central system check.\nA card without problems here can still be part of a weak system, and the other way round."
+      },
+      "bytes": {
+        "title": "Access bits: the calculator",
+        "text": "The permissions of a sector are in 3 bytes that are hard to read by hand. Here you translate them both ways: type the bytes to see the permissions, or choose the permissions to get the bytes.\n`18 77 8E` is the setting of sector 1 on our transport card."
+      },
+      "conditions": {
+        "title": "Permissions on data",
+        "text": "The rows are the 8 possible combinations; the columns on the left are the blocks of the sector. Choose a row for each block; on the right you see which key can read, write, increment and decrement.\nHere blocks 1 and 2 use `1 1 0`, the combination made for a purse."
+      },
+      "keys3": {
+        "title": "Permissions on keys and permissions",
+        "text": "This table is about the trailer: who can change the keys and the access bits themselves.\nBe careful: with some combinations nobody can change the permissions any more. On a real card that is forever. The app warns you first."
+      },
+      "apply": {
+        "title": "Reading from and writing to the dump",
+        "text": "`Read from sector` copies the permissions of the chosen sector here. `Write to sector` puts those you prepared into the dump, with the inverted copies already right.\nOnly the open dump changes, and you can undo it in View."
+      },
+      "try": {
+        "title": "The simulator",
+        "text": "Here you try the operations of a reader on a copy of the card, without risk. Choose operation, block and key, then `Run`.\nBelow, somebody tried to pay without logging in: the card refuses."
+      },
+      "why": {
+        "title": "Why yes, why no",
+        "text": "Each answer explains the rule the card applied and shows the bytes exchanged. The right payment has three steps: login, decrement, transfer. Without the last one the credit does not change.\nIf you need the result, `Apply to the file` brings it into the dump. It follows the NXP data sheets: a clone may act differently."
+      },
+      "plugins": {
+        "title": "Your scripts",
+        "text": "If you know a little JavaScript you can teach the app a format of your own: names and types of fields, checks for Audit, files it does not know. Start from an example and press `Try on the open file`.\nScripts run on their own, without network or file access. Imported ones stay off until you turn them on."
+      },
+      "demos": {
+        "title": "The examples",
+        "text": "A file for each format and each type of card, with invented data: hotel, tickets, badges, NFC tags, Wi-Fi and more. A click opens it in the page where it is most interesting.\nUse them to try things freely: you cannot break anything."
+      },
+      "lessons": {
+        "title": "The lessons",
+        "text": "This tour explains the app. The lessons explain the formats: how a Proxmark3 file is made, how an NTAG works, what each byte means.\nThey start by themselves the first time you open a new format, using your own file. You can turn that off here."
+      },
+      "guide": {
+        "title": "The guide",
+        "text": "All the topics in one place, with a search. They are the same explanations you open with the `?`.\nUse it as a refresher, or read it in order if you are starting from zero."
+      },
+      "options": {
+        "title": "The app your way",
+        "text": "Colors, sizes, format of dates and bytes, first page, caution of the analysis, export format: every choice applies at once. Use the search to find it quickly.\nYou can save it all to a file for another computer, or go back to the default values."
+      },
+      "settings": {
+        "title": "Taking this tour again",
+        "text": "From here you can repeat the tour whenever you like, and use the chapter menu to go straight to the part you need."
+      },
+      "end": {
+        "title": "Now it's your turn!",
+        "text": "You have seen the whole app. To begin, open a dump of your own or try an example.\nA good method: look at Structure, name the fields you recognize, then add a second dump of the same card to the project. The example files of the tour close by themselves."
+      }
+    }
+  }
+}

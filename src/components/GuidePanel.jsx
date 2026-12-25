@@ -32,13 +32,13 @@ export default function GuidePanel() {
     );
 }
 
-const unitName = (t, dump, unit) => t(dump.family === 'classic' ? 'guide.block' : 'guide.page', { unit });
+const unitName = (t, dump, unit) => t(`guide.${dump.card.unit}`, { unit });
 
 function BlockGuide({ dump, unit, onOpen }) {
     const { t, showGuide } = useApp();
     const topic = topicOfUnit(dump, unit);
     const place = placeOfUnit(dump, unit);
-    const classic = dump.family === 'classic';
+    const classic = dump.card.keyed;
     const sector = classic ? sectorOfBlock(unit) : null;
     const step = (by, label, icon) => (
         <button className="button" aria-label={t(label)} title={t(label)} disabled={unit + by < 0 || unit + by >= unitCount(dump)} onClick={() => showGuide({ unit: unit + by })}><Icon name={icon} /></button>
@@ -87,7 +87,7 @@ export function Fields({ dump, unit, kinds = [], blockTopic, onOpen }) {
     return (
         <ul className="flex flex-col gap-3">
             {getFields(dump, unit).filter(({ kind }) => !kinds.length || kinds.includes(kind)).map(({ kind, start, end }) => {
-                const topic = topicOfField(kind === 'data' && dump.family !== 'classic' ? 'userPage' : kind);
+                const topic = kind === 'data' ? dump.card.dataTopic : topicOfField(kind);
                 const first = !seen.has(kind);
                 seen.add(kind);
                 const from = start - base;

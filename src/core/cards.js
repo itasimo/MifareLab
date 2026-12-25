@@ -1,67 +1,87 @@
 /**
- * Supported cards. `units` is the number of 16-byte blocks (Classic)
- * or 4-byte pages (Ultralight/NTAG).
+ * The cards the program knows. Each one is a file in `src/cards`, found by itself: there is no list to update.
+ * What several cards have in common is in their family, a folder in `src/cards/families`; what a family does not
+ * say comes from the `memory` family. The properties of a card are described in `src/cards/README.md`.
  */
-export const UNIT_SIZE = { classic: 16, ultralight: 4 };
+
+const LAST = 1000;
+const byOrder = ([nameA, a], [nameB, b]) => (a.order ?? LAST) - (b.order ?? LAST) || nameA.localeCompare(nameB);
+const load = (files) => Object.entries(files).map(([path, { default: module }]) => [path, module ?? {}]).sort(byOrder);
+
+const FAMILY_FILES = load(import.meta.glob('../cards/families/*/index.js', { eager: true }));
+const BASE = FAMILY_FILES.find(([, { id }]) => id === 'memory')[1];
+
+/** Families by id, in the order in which they are asked to recognize a file. */
+export const FAMILIES = new Map(FAMILY_FILES.map(([, family]) => [family.id, { ...BASE, base: BASE, ...family }]));
+
+/** A card with everything its family adds to it. */
+export const buildCard = (module) => ({ userEnd: module.units - 1, ...FAMILIES.get(module.family), ...module });
+
+const isCount = (value) => Number.isInteger(value) && value > 0;
+
+/** @returns {string|null} What is wrong with a card file, to tell whoever is writing it */
+export function findCardProblem(module, others = []) {
+    if (!module || typeof module !== 'object' || !module.id) return 'it needs an `id` and must be the default export';
+    if (others.some(({ id }) => id === module.id)) return `another card already has the id "${module.id}"`;
+    if (!module.name) return 'it needs a `name`';
+    if (!FAMILIES.has(module.family)) return `"${module.family}" is not a family: use ${[...FAMILIES.keys()].join(', ')}`;
+    if (!isCount(module.units)) return '`units` must be the number of blocks or pages';
+    const card = buildCard(module);
+    if (card.keyed && !isCount(card.sectors)) return '`sectors` must be the number of sectors';
+    if (card.userEnd >= card.units || card.userStart > card.userEnd) return '`userStart` and `userEnd` must be inside the memory';
+    const wrong = card.areas.find(([first, last, kind]) => !(first <= last && last < card.units) || typeof kind !== 'string');
+    if (wrong) return `the area ${JSON.stringify(wrong)} must be [first, last, kind], inside the memory`;
+    for (const [unit, parts] of Object.entries(card.layout)) {
+        if (parts.reduce((sum, [, length]) => sum + length, 0) !== card.unitSize) return `the parts of \`layout\` ${unit} must add up to ${card.unitSize} bytes`;
+    }
+    if (card.recognize && typeof card.recognize !== 'function') return '`recognize` must be a function';
+    return null;
+}
+
+/** Every card, by family and then by `order`. When several fit a file, the first one wins. */
+export const CARDS = [];
+
+/** Adds a card to those the program knows, after checking its file. */
+export function registerCard(module, path = module?.id) {
+    const problem = findCardProblem(module, CARDS);
+    if (problem) throw new Error(`Card ${path}: ${problem}`);
+    const place = ({ family }) => [...FAMILIES.keys()].indexOf(family);
+    CARDS.push(buildCard(module));
+    CARDS.sort((a, b) => place(a) - place(b) || (a.order ?? LAST) - (b.order ?? LAST));
+    return cardById(module.id);
+}
+
+for (const [path, module] of load(import.meta.glob('../cards/*.js', { eager: true }))) registerCard(module, path.replace('..', 'src'));
+
+export function cardById(id) {
+    return CARDS.find((card) => card.id === id);
+}
+export function cardsOf(family) {
+    return CARDS.filter((card) => card.family === family);
+}
+
+/** Cards that leave it to their family. One with `recognize` has the last word on what is its own. */
+const plainCards = (family) => cardsOf(family).filter(({ recognize }) => !recognize);
 
 /**
- * `sak` and `atqa` are what the card answers over the air: SAK from AN10833 table 4, ATQA from
- * AN10833 table 3 (low byte for a 4-byte ID; bit 0x40 is added for a 7-byte UID).
- * `ev1` marks chips with an EV1 version, whose block 0 shows the load modulation setting.
+ * Finds the card a memory comes from: first the cards that check it themselves with `recognize`, then what the
+ * family can tell from the size and the version.
+ * @param {{bytes: Uint8Array, known: Uint8Array, meta: Object}} memory
  */
-export const CLASSIC_CARDS = [
-    { id: 'mini', name: 'MIFARE Classic Mini', units: 20, sectors: 5, sak: [0x09], flipper: 'MINI' },
-    { id: '1k', name: 'MIFARE Classic 1K', units: 64, sectors: 16, sak: [0x08], atqa: 0x04, ev1: true, flipper: '1K' },
-    { id: '1k-ev1', name: 'MIFARE Classic EV1 1K', units: 72, sectors: 18, sak: [0x08], atqa: 0x04, ev1: true },
-    { id: '2k', name: 'MIFARE Classic / Plus 2K', units: 128, sectors: 32, sak: [0x08, 0x19], atqa: 0x04 },
-    { id: '4k', name: 'MIFARE Classic 4K', units: 256, sectors: 40, sak: [0x18], atqa: 0x02, ev1: true, flipper: '4K' },
-];
-
-/** Lock bits that follow each other from page 16, as [pages per lock bit, pages per block-locking bit]. */
-const evenLocks = (page, step, blockStep) => ({ page, step, blockStep, size: 3 });
-/** Ultralight C (table 7) and NTAG203 (figure 8) mix lock and block-locking bits: [byte, bit, first page, last page]. */
-const mixedLocks = (page, extraLocks, extraFreezes) => ({
-    page,
-    size: 2,
-    locks: [[0, 1, 16, 19], [0, 2, 20, 23], [0, 3, 24, 27], [0, 5, 28, 31], [0, 6, 32, 35], [0, 7, 36, 39], ...extraLocks],
-    freezes: [[0, 0, 16, 27], [0, 4, 28, 39], ...extraFreezes],
-});
-
-/** Password-protected chips share this layout: two configuration pages, PWD, PACK. */
-const passwordAreas = (first) => [[first, first + 1, 'config'], [first + 2, first + 2, 'pwd'], [first + 3, first + 3, 'pack']];
+export function findCard(family, memory) {
+    return cardsOf(family).find((card) => card.recognize?.(memory)) ?? FAMILIES.get(family).findCard(plainCards(family), memory) ?? null;
+}
 
 /**
- * Pages 0-3 are the same on every chip and `userEnd` is the last page of user memory.
- * `areas` lists what follows as [first page, last page, field kind]; pages in no area are reserved.
- * `config` names the decoder in ultralight.js. `readable` is the number of pages a reader can get,
- * when it is lower than `units`. When several chips fit a page count, the first one listed wins.
+ * Recognizes a file that is nothing but memory.
+ * @returns {{family: string, bytes: Uint8Array, known: Uint8Array, meta: Object, card?: Object}|null}
  */
-export const ULTRALIGHT_CARDS = [
-    { id: 'ul', name: 'MIFARE Ultralight', units: 16, userEnd: 15, areas: [], flipper: 'Mifare Ultralight' },
-    { id: 'ul11', name: 'MIFARE Ultralight EV1 (UL11)', units: 20, userEnd: 15, areas: passwordAreas(16), config: 'ev1', flipper: 'Mifare Ultralight 11', version: [3, 0x0b] },
-    { id: 'ul21', name: 'MIFARE Ultralight EV1 (UL21)', units: 41, userEnd: 35, areas: passwordAreas(37), locks: evenLocks(36, 2, 4), config: 'ev1', flipper: 'Mifare Ultralight 21', version: [3, 0x0e] },
-    // READ only accepts pages 00h-2Bh: the key pages after them can never be read (MF0ICU2, 9.2).
-    { id: 'ulc', name: 'MIFARE Ultralight C', units: 48, readable: 44, userEnd: 39, areas: [[41, 41, 'counter'], [42, 43, 'config'], [44, 47, 'key']],
-        locks: mixedLocks(40, [[1, 4, 41, 41], [1, 5, 42, 42], [1, 6, 43, 43], [1, 7, 44, 47]], [[1, 0, 41, 41], [1, 1, 42, 42], [1, 2, 43, 43], [1, 3, 44, 47]]), config: 'ulc' },
-    { id: 'ulaes', name: 'MIFARE Ultralight AES', units: 60, userEnd: 39, areas: [[41, 42, 'config'], [45, 45, 'config'], [48, 55, 'key']], locks: evenLocks(40, 2, 4), config: 'aes', version: [3, 0x0f] },
-    { id: 'ntag203', name: 'NTAG203', units: 42, userEnd: 39, areas: [[41, 41, 'counter']], locks: mixedLocks(40, [[1, 4, 41, 41]], [[1, 0, 41, 41]]), ntag: true, flipper: 'NTAG203' },
-    { id: 'ntag213', name: 'NTAG213', units: 45, userEnd: 39, areas: passwordAreas(41), locks: evenLocks(40, 2, 4), config: 'ntag', ntag: true, flipper: 'NTAG213', version: [4, 0x0f] },
-    { id: 'ntag215', name: 'NTAG215', units: 135, userEnd: 129, areas: passwordAreas(131), locks: evenLocks(130, 16, 32), config: 'ntag', ntag: true, flipper: 'NTAG215', version: [4, 0x11] },
-    { id: 'ntag216', name: 'NTAG216', units: 231, userEnd: 225, areas: passwordAreas(227), locks: evenLocks(226, 16, 32), config: 'ntag', ntag: true, flipper: 'NTAG216', version: [4, 0x13] },
-];
-
-export const classicBySize = (size) => CLASSIC_CARDS.find((card) => card.units * 16 === size);
-
-/**
- * Finds an Ultralight/NTAG card. GET_VERSION data wins over the page count.
- * Some readers omit the last page, so `units - 1` is accepted too.
- */
-export function findUltralight(pages, version) {
-    const byVersion = version && ULTRALIGHT_CARDS.find(
-        (card) => card.version && card.version[0] === version[2] && card.version[1] === version[6],
-    );
-    return byVersion
-        ?? ULTRALIGHT_CARDS.find((card) => card.units === pages)
-        ?? ULTRALIGHT_CARDS.find((card) => card.readable === pages)
-        ?? ULTRALIGHT_CARDS.find((card) => card.id !== 'ul' && card.units - 1 === pages);
+export function recognizeMemory(bytes, known) {
+    const card = CARDS.find((candidate) => candidate.recognize?.({ bytes, known, meta: {} }));
+    if (card) return { family: card.family, bytes, known, meta: {}, card };
+    for (const [id, family] of FAMILIES) {
+        const found = family.open(bytes, known, plainCards(id));
+        if (found) return { family: id, ...found };
+    }
+    return null;
 }

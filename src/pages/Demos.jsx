@@ -1,11 +1,9 @@
 import Icon from '../components/Icon';
 import InfoButton from '../components/InfoButton';
-import { CLASSIC_CARDS, ULTRALIGHT_CARDS } from '../core/cards';
+import { cardById } from '../core/cards';
 import { FORMATS } from '../core/formats';
 import { DEMOS, demoFiles } from '../demo';
 import { useApp } from '../state/useApp';
-
-const CARDS = [...CLASSIC_CARDS, ...ULTRALIGHT_CARDS];
 
 /** Example files by format, to try the app without a card. */
 export default function Demos({ onNavigate }) {
@@ -34,7 +32,7 @@ export default function Demos({ onNavigate }) {
                                         <Icon name={demo.icon} className="mt-0.5 h-6 w-6 text-accent" />
                                         <span className="min-w-0">
                                             <span className="block font-bold">{t(`demo.${demo.id}.title`)}</span>
-                                            <span className="block text-sm text-accent">{CARDS.find(({ id }) => id === demo.card).name}</span>
+                                            <span className="block text-sm text-accent">{cardById(demo.card).name}</span>
                                             <span className="block text-sm">{t(`demo.${demo.id}.text`)}</span>
                                             {Object.keys(demo.files).map((name) => <span key={name} className="block truncate text-sm text-muted">{name}</span>)}
                                         </span>

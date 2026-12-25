@@ -39,6 +39,16 @@ export async function saveFile(name, bytes) {
 
 export const setDevTools = (open) => (isDesktop ? invoke('set_devtools', { open }) : Promise.resolve());
 
+/** Folder whose new dumps are read automatically. Only the desktop app can follow one. */
+export const watcher = {
+    /** @returns {Promise<string|null>} Path to show, or null when no folder is followed */
+    status: () => (isDesktop ? invoke('watch_status') : Promise.resolve(null)),
+    pick: () => invoke('watch_pick'),
+    stop: () => invoke('watch_stop'),
+    /** @returns {Promise<{name: string, bytes: Uint8Array, time: number}[]>} Files that appeared since the last call */
+    poll: async (extensions) => (await invoke('watch_poll', { extensions })).map((file) => ({ ...file, bytes: Uint8Array.from(file.bytes) })),
+};
+
 /**
  * Runs `mayClose` whenever the window is asked to close, and keeps it open when that returns false.
  * @returns {() => void} Stops listening
@@ -61,3 +71,18 @@ export const windowControls = {
     maximize: () => getCurrentWindow().toggleMaximize(),
     close: () => getCurrentWindow().close(),
 };
+
+/** Opens the print dialog for an HTML page; from there it can be saved as PDF. */
+export function printPage(html) {
+    return new Promise((resolve) => {
+        const frame = Object.assign(document.createElement('iframe'), { srcdoc: html, title: 'print' });
+        Object.assign(frame.style, { position: 'fixed', width: 0, height: 0, border: 0 });
+        frame.onload = () => {
+            frame.contentWindow.onafterprint = () => setTimeout(() => frame.remove());
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+            resolve();
+        };
+        document.body.append(frame);
+    });
+}

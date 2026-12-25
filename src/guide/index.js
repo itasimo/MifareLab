@@ -1,7 +1,5 @@
 import { isKnown } from '../core/bytes';
-import { firstBlockOf, isTrailer, sectorOfBlock } from '../core/classic';
 import { getFields, getValue } from '../core/dump';
-import { MAD_AREAS, NDEF_AID, decodeMad } from '../core/mad';
 
 /** Guide contents. The texts are in the JSON files next to this one, under the same names. */
 export const GROUPS = [
@@ -41,54 +39,34 @@ const TOPIC_BY_FIELD = {
     nuid: 'uid', keyA: 'keys', keyB: 'keys', data: 'dataBlock', value: 'valueBlock', valueInverted: 'valueBlock', address: 'valueBlock',
     addressInverted: 'valueBlock', internal: 'reserved', pwd: 'password', pack: 'password', key: 'cardKey',
 };
-/** Guide topic that explains a field. */
-export const topicOfField = (kind) => TOPIC_BY_FIELD[kind] ?? kind;
+/** Guide topic that explains a field. Fields that only one card has lead to the comparison of the cards. */
+export const topicOfField = (kind) => TOPIC_BY_FIELD[kind] ?? (TOPICS.includes(kind) ? kind : 'cards');
 
 /** Guide topic that explains a whole block or page. */
 export function topicOfUnit(dump, unit) {
-    if (dump.family === 'classic') {
-        if (unit === 0) return 'manufacturer';
-        if (isTrailer(unit)) return 'trailer';
-        return getValue(dump, unit) ? 'valueBlock' : 'dataBlock';
-    }
-    if (unit === 2) return 'lock';
-    const { kind } = getFields(dump, unit)[0];
-    return kind === 'data' ? 'userPage' : topicOfField(kind);
+    const { card } = dump;
+    const kind = mainField(dump, unit);
+    return card.topicOf(dump, unit) ?? (kind === 'data' ? card.dataTopic : topicOfField(kind));
 }
+const mainField = (dump, unit) => dump.card.mainField(unit) ?? getFields(dump, unit)[0].kind;
 
 /**
  * What a standard says about the place of a block.
  * @returns {{kind: 'mad'|'ndef'|'free'|'application', topic: string, aid?: number}|null}
  */
-export function placeOfUnit(dump, unit) {
-    if (dump.family === 'ultralight') {
-        const { bytes, known } = dump;
-        const isNdef = isKnown(known, 12, 16) && bytes[12] === 0xe1 && unit >= 4 && unit < 4 + bytes[14] * 2;
-        return isNdef ? { kind: 'ndef', topic: 'ndef' } : null;
-    }
-    const mad = decodeMad(dump);
-    if (!mad || isTrailer(unit)) return null;
-    const sector = sectorOfBlock(unit);
-    const area = MAD_AREAS.slice(0, mad.crcValid.length).find((entry) => entry.sector === sector);
-    if (area) return unit === 0 || unit < firstBlockOf(sector) ? null : { kind: 'mad', topic: 'mad' };
-    const entry = mad.sectors.find((candidate) => candidate.sector === sector);
-    if (!entry) return null;
-    if (entry.aid === NDEF_AID) return { kind: 'ndef', topic: 'ndef' };
-    if (entry.status) return entry.status === 'free' ? { kind: 'free', topic: 'mad' } : null;
-    return { kind: 'application', topic: 'mad', aid: entry.aid };
-}
+export const placeOfUnit = (dump, unit) => dump.card.placeOf(dump, unit);
 
 /**
  * Short name for what a block or page holds. For data blocks it is a guess based on their bytes.
  * @returns {{key: string, vars?: Object}} Text key
  */
 export function typeOfUnit(dump, unit) {
-    const { bytes, known, family } = dump;
+    const { bytes, known, card } = dump;
     const topic = topicOfUnit(dump, unit);
     if (topic === 'manufacturer' || topic === 'trailer') return { key: `type.${topic}` };
     if (topic === 'valueBlock') return { key: 'type.value', vars: { value: getValue(dump, unit).value } };
-    if (topic !== 'dataBlock' && topic !== 'userPage') return { key: `field.${unit === 2 ? 'lock' : getFields(dump, unit)[0].kind}` };
-    const size = family === 'classic' ? 16 : 4;
+    if (topic !== 'dataBlock' && topic !== 'userPage') return { key: `field.${mainField(dump, unit)}` };
+    const size = card.unitSize;
     const [start, end] = [unit * size, (unit + 1) * size];
     if (!known.subarray(start, end).some(Boolean)) return { key: 'type.unread' };
     const place = placeOfUnit(dump, unit)?.kind;
@@ -98,7 +76,7 @@ export function typeOfUnit(dump, unit) {
     if (place === 'ndef') return { key: 'type.ndef' };
     // Text padded with zeros. A page is too short to tell.
     const used = data.filter(Boolean);
-    const isText = family === 'classic' && isKnown(known, start, end) && used.length >= 4 && used.every((byte) => byte >= 0x20 && byte < 0x7f);
+    const isText = size >= 16 && isKnown(known, start, end) && used.length >= 4 && used.every((byte) => byte >= 0x20 && byte < 0x7f);
     return { key: isText ? 'type.text' : 'type.data' };
 }
 

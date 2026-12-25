@@ -11,6 +11,8 @@ export class DumpError extends Error {
 /** @param {number} byte @returns {string} Two uppercase hex digits */
 export const toHex = (byte) => byte.toString(16).padStart(2, '0').toUpperCase();
 
+export const hexList = (bytes) => Array.from(bytes, toHex).join(' ');
+
 /** Formats a byte range, writing `unknown` for bytes the reader could not read. */
 export function hexRange({ bytes, known }, start, end, separator = ' ', unknown = '--') {
     const out = [];

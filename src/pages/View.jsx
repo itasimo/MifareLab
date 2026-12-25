@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AsciiBytes, HexBytes, RowNumber } from '../components/Bytes';
+import HistoryPanel from '../components/HistoryPanel';
 import Icon from '../components/Icon';
 import InfoButton, { RowInfo } from '../components/InfoButton';
 import Sections from '../components/Sections';
@@ -8,14 +9,16 @@ import { unitSize } from '../core/dump';
 import { countEdits, setByte, setBytes } from '../core/edit';
 import { unitOfInfo } from '../guide';
 import { useApp } from '../state/useApp';
+import { useStage } from '../state/useStage';
 import { resolveStep } from '../tutorial';
 
 /** Hex editor: click a byte and type. */
 export default function View({ dump }) {
-    const { t, editDump, undoEdit, guide, showGuide, tutorial } = useApp();
-    const [cursor, setCursor] = useState(null);
+    const { t, settings, editDump, undoEdit, redoEdit, guide, showGuide, tutorial } = useApp();
+    const [cursor, setCursor] = useStage('cursor', null);
     const [digit, setDigit] = useState(''); // First digit of the byte being typed
-    const [fix, setFix] = useState(true);
+    const [fix, setFix] = useState(settings.fix);
+    const [isHistory, setIsHistory] = useStage('history', false);
     const grid = useRef(null);
     const size = unitSize(dump);
     const edits = useMemo(() => countEdits(dump), [dump]);
@@ -42,11 +45,7 @@ export default function View({ dump }) {
 
     const onKeyDown = (event) => {
         if (event.ctrlKey || event.metaKey) {
-            if (event.key.toLowerCase() === 'z') {
-                event.preventDefault();
-                setDigit('');
-                undoEdit(dump);
-            }
+            if ('zy'.includes(event.key.toLowerCase())) setDigit(''); // App.jsx does the rest, on every page
             return;
         }
         if (cursor === null || event.altKey) return;
@@ -79,26 +78,30 @@ export default function View({ dump }) {
             return; // Not hexadecimal: there is nothing to paste
         }
         if (!bytes.length) return;
-        editDump(setBytes(dump, cursor, [...bytes], fix));
+        editDump(setBytes(dump, cursor, [...bytes], fix), { kind: 'pasted', vars: { count: bytes.length } });
         move(cursor + bytes.length);
     };
 
     return (
         <div className="flex h-full flex-col">
-            <div className="@container flex h-12 shrink-0 items-center gap-x-4 border-b border-line px-5">
+            <div data-tour="edit-bar" className="@container flex h-12 shrink-0 items-center gap-x-4 border-b border-line px-5">
                 <span className="min-w-0 flex-1 truncate text-muted">{edits ? t('edit.count', { count: edits }) : t('edit.hint')}</span>
                 <label className="flex shrink-0 items-center gap-2 whitespace-nowrap" title={t('edit.fixHint')}>
                     <input type="checkbox" checked={fix} onChange={(event) => setFix(event.target.checked)} />{t('edit.fix')}
                 </label>
                 <InfoButton topic="editing" />
-                <button className="button flex items-center gap-1.5" aria-label={t('edit.undo')} title={t('edit.undo')} disabled={!dump.previous} onClick={() => { setDigit(''); undoEdit(dump); }}><Icon name="undo" className="h-4 w-4" /><span className="hidden @md:inline">{t('edit.undo')}</span></button>
+                <button className="button flex items-center gap-1.5" aria-label={t('edit.undo')} title={t('edit.undo')} disabled={!dump.previous} onClick={() => { setDigit(''); undoEdit(dump); }}><Icon name="undo" className="h-4 w-4" /><span className="hidden @3xl:inline">{t('edit.undo')}</span></button>
+                <button className="button" aria-label={t('edit.redo')} title={t('edit.redo')} disabled={!dump.future} onClick={() => { setDigit(''); redoEdit(dump); }}><Icon name="redo" className="h-4 w-4" /></button>
+                <button className={`button flex items-center gap-1.5 ${isHistory ? 'active' : ''}`} aria-pressed={isHistory} title={t('history.title')} aria-label={t('history.title')} onClick={() => setIsHistory(!isHistory)}><Icon name="history" className="h-4 w-4" /><span className="hidden @3xl:inline">{t('history.title')}</span></button>
             </div>
+            <div className="flex min-h-0 flex-1">
             <div
                 ref={grid}
+                data-tour="hex"
                 tabIndex={0}
                 role="group"
                 aria-label={t('nav.view')}
-                className={`min-h-0 flex-1 overflow-auto p-5 outline-none ${lit.length ? 'spotlight' : ''}`}
+                className={`min-w-0 flex-1 overflow-auto p-5 outline-none ${lit.length ? 'spotlight' : ''}`}
                 onKeyDown={onKeyDown}
                 onPaste={onPaste}
                 onClick={(event) => {
@@ -119,6 +122,8 @@ export default function View({ dump }) {
                         return <Row key={unit} dump={dump} original={original} unit={unit} size={size} cursor={here ? cursor : -1} digit={here ? digit : ''} lit={litIn(lit, unit * size, size)} explained={guide.at(-1)?.unit === unit} infoLabel={t('guide.open')} />;
                     })}
                 </Sections>
+            </div>
+            {isHistory && !guide.length && !tutorial && <HistoryPanel dump={dump} onClose={() => setIsHistory(false)} onShow={move} />}
             </div>
         </div>
     );
@@ -141,8 +146,8 @@ const Row = memo(function Row({ dump, original, unit, size, cursor, digit, lit, 
         };
     };
     return (
-        <div className={`row ${explained ? 'explained' : ''}`}>
-            <RowNumber value={unit} />
+        <div data-tour={`row-${unit}`} className={`row ${explained ? 'explained' : ''}`}>
+            <RowNumber value={unit} size={size} />
             <span className="flex"><HexBytes dump={dump} start={start} end={start + size} byteProps={byteProps} /></span>
             <AsciiBytes dump={dump} start={start} end={start + size} />
             <RowInfo unit={unit} label={infoLabel} />

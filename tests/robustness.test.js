@@ -1,8 +1,8 @@
 /** Every decoder on every card, with random content: nothing may crash or lack a text. */
 import { describe, expect, it } from 'vitest';
-import { CLASSIC_CARDS, ULTRALIGHT_CARDS } from '../src/core/cards';
+import { CARDS } from '../src/core/cards';
 import { describeField, fieldLabel } from '../src/core/details';
-import { createClassic, createUltralight, getFields, getSummary, unitCount } from '../src/core/dump';
+import { createDump, getFields, getSummary, unitCount } from '../src/core/dump';
 import { setByte } from '../src/core/edit';
 import { collectKeys } from '../src/core/keys';
 import { clusterKey, decodeCardHolder, decodeMad } from '../src/core/mad';
@@ -19,15 +19,15 @@ const expectText = (key, vars) => {
     expect(text, key).not.toMatch(/undefined|NaN|\{/);
 };
 
-describe.each([...CLASSIC_CARDS, ...ULTRALIGHT_CARDS].map((card) => [card.name, card]))('%s', (_name, card) => {
+describe.each(CARDS.map((card) => [card.name, card]))('%s', (_name, card) => {
     it('handles random content', () => {
-        const size = CLASSIC_CARDS.includes(card) ? 16 : 4;
+        const size = card.unitSize;
         for (let run = 0; run < 25; run++) {
             const bytes = Uint8Array.from({ length: card.units * size }, () => (random() % 3 ? random() & 255 : 0));
             const known = Uint8Array.from(bytes, () => (run % 2 && random() % 20 === 0 ? 0 : 1));
-            if (size === 16) bytes[57] = [0xc1, 0xc2, 0x81][run % 3];
+            if (card.keyed) bytes[57] = [0xc1, 0xc2, 0x81][run % 3];
             else if (run % 2) bytes.set([0xe1, 0x10, 0x12, 0], 12);
-            const dump = size === 16 ? createClassic(bytes, known) : createUltralight(bytes, known, {}, card);
+            const dump = createDump(card.family, bytes, known, {}, card);
             getSummary(dump);
             for (let unit = 0; unit < unitCount(dump); unit++) {
                 expect(TOPICS).toContain(topicOfUnit(dump, unit));

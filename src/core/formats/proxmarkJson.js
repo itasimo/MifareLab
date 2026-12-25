@@ -9,7 +9,7 @@ export const proxmarkJson = {
     name: 'Proxmark3 JSON',
     extensions: ['json'],
     keepsUnknown: () => false,
-    supports: () => true,
+    supports: (dump) => Boolean(dump.card.proxmark),
     detect: (text) => text.trimStart().startsWith('{'),
     parse(text) {
         let json;
@@ -35,9 +35,9 @@ export const proxmarkJson = {
     serialize(dump) {
         const size = unitSize(dump);
         const { uid, atqa, sak } = getSummary(dump);
-        const classic = dump.family === 'classic';
+        const classic = dump.card.keyed;
         const Card = { UID: uid ? compact(uid) : '' };
-        const json = { Created: 'MifareLab', FileType: classic ? 'mfc v2' : 'mfu', Card, blocks: {} };
+        const json = { Created: 'MifareLab', FileType: dump.card.proxmark, Card, blocks: {} };
         for (let i = 0; i < unitCount(dump); i++) json.blocks[i] = hexRange(dump, i * size, (i + 1) * size, '', '00');
         if (classic) {
             // Proxmark3 keeps ATQA in transmission order, least significant byte first.

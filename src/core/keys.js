@@ -23,7 +23,7 @@ export function getSectorKeys(dump) {
 
 /** Distinct keys that can log in, in the order they appear. */
 export function collectKeys(dumps) {
-    const keys = dumps.filter(({ family }) => family === 'classic').flatMap(getSectorKeys)
+    const keys = dumps.filter(({ card }) => card.keyed).flatMap(getSectorKeys)
         .flatMap(({ keyA, keyB, keyBIsData }) => [keyA, keyBIsData ? null : keyB]);
     return [...new Set(keys.filter(Boolean))];
 }

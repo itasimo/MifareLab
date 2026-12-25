@@ -4,31 +4,30 @@ import Icon from '../components/Icon';
 import InfoButton from '../components/InfoButton';
 import { toHex } from '../core/bytes';
 import { describeField, fieldLabel } from '../core/details';
-import { getFields } from '../core/dump';
+import { getFields, unitCount } from '../core/dump';
 import { collectKeys, getSectorKeys, serializeKeys } from '../core/keys';
 import { clusterKey, decodeCardHolder, decodeMad, isPublisherAllowed } from '../core/mad';
 import { decodeNdef } from '../core/ndef';
-import { configPages, lockPages } from '../core/ultralight';
 import { topicOfField } from '../guide';
 import { useApp } from '../state/useApp';
 
 /** What the card holds, decoded: its settings, NDEF data, application directory and keys. */
 export default function Content({ dump }) {
-    const classic = dump.family === 'classic';
+    const { keyed } = dump.card;
     return (
         <div className="h-full overflow-auto p-5">
             <div className="mx-auto flex max-w-4xl flex-col gap-8">
                 <CardSettings dump={dump} />
                 <Ndef dump={dump} />
-                {classic && <Mad dump={dump} />}
-                {classic && <Keys dump={dump} />}
+                {keyed && <Mad dump={dump} />}
+                {keyed && <Keys dump={dump} />}
             </div>
         </div>
     );
 }
 
-function Topic({ title, icon, topic, children }) {
-    return <section className="flex flex-col gap-2"><h2 className="flex items-center gap-2 text-xl font-bold"><Icon name={icon} className="h-6 w-6 text-accent" />{title}<InfoButton topic={topic} /></h2>{children}</section>;
+function Topic({ id, title, icon, topic, children }) {
+    return <section data-tour={`content-${id}`} className="flex flex-col gap-2"><h2 className="flex items-center gap-2 text-xl font-bold"><Icon name={icon} className="h-6 w-6 text-accent" />{title}<InfoButton topic={topic} /></h2>{children}</section>;
 }
 
 /** Label on the left, text on the right. */
@@ -41,18 +40,16 @@ const Entry = ({ label, icon, topic, children }) => (
 
 function CardSettings({ dump }) {
     const { t } = useApp();
-    const pages = dump.family === 'classic' ? [0] : [0, ...lockPages(dump), 3, ...configPages(dump)];
-    const counterPage = dump.card.areas?.find(([, , kind]) => kind === 'counter')?.[0];
-    if (counterPage) pages.push(counterPage);
-    const entries = pages.flatMap((page) => {
-        const kinds = page * 4 < dump.bytes.length ? getFields(dump, page).map(({ kind }) => kind) : [];
+    const { card } = dump;
+    const entries = card.settingsUnits(dump).flatMap((page) => {
+        const kinds = page < unitCount(dump) ? getFields(dump, page).map(({ kind }) => kind) : [];
         return [...new Set(kinds)].map((kind) => ({ page, kind, lines: describeField(dump, page, kind) }));
     }).filter(({ kind, lines }) => lines.length && !['bcc', 'reserved'].includes(kind));
     return (
-        <Topic title={t('content.card')} icon="card" topic={dump.family === 'classic' ? 'manufacturer' : dump.card.ntag ? 'ntag' : 'ultralight'}>
+        <Topic id="card" title={t('content.card')} icon="card" topic={card.settingsTopic ?? card.topic}>
             <dl>
                 {entries.map(({ page, kind, lines }) => (
-                    <Entry key={`${page}${kind}`} label={`${t(`field.${fieldLabel(dump, kind)}`)}${dump.family === 'classic' ? '' : `, ${t('content.page', { page })}`}`} topic={topicOfField(kind)}>
+                    <Entry key={`${page}${kind}`} label={`${t(`field.${fieldLabel(dump, kind)}`)}${card.unit === 'block' ? '' : `, ${t('content.page', { page })}`}`} topic={topicOfField(kind)}>
                         <Details lines={lines} />
                     </Entry>
                 ))}
@@ -66,7 +63,7 @@ function Ndef({ dump }) {
     const { t } = useApp();
     const ndef = useMemo(() => decodeNdef(dump), [dump]);
     return (
-        <Topic title="NDEF" icon="phone" topic="ndef">
+        <Topic id="ndef" title="NDEF" icon="phone" topic="ndef">
             {!ndef && <p className="text-muted">{t('content.noNdef')}</p>}
             {ndef?.problem && <p className="text-danger">{t(`ndef.problem.${ndef.problem}`)}</p>}
             {ndef?.state && <p className="text-muted">{t(`ndef.state.${ndef.state}`)}</p>}
@@ -103,7 +100,7 @@ function Records({ records }) {
 function Mad({ dump }) {
     const { t } = useApp();
     const mad = useMemo(() => decodeMad(dump), [dump]);
-    if (!mad) return <Topic title={t('mad.title')} icon="rows" topic="mad"><p className="text-muted">{t('content.noMad')}</p></Topic>;
+    if (!mad) return <Topic id="mad" title={t('mad.title')} icon="rows" topic="mad"><p className="text-muted">{t('content.noMad')}</p></Topic>;
     const holder = decodeCardHolder(dump, mad);
     const cluster = (aid) => {
         const key = `mad.cluster.${clusterKey(aid)}`;
@@ -111,7 +108,7 @@ function Mad({ dump }) {
         return name === key ? t('mad.cluster.creserved') : name;
     };
     return (
-        <Topic title={t('mad.title')} icon="rows" topic="mad">
+        <Topic id="mad" title={t('mad.title')} icon="rows" topic="mad">
             <p>
                 {t('mad.version', { version: mad.version })}, {t(`detail.${mad.multi ? 'madMulti' : 'madMono'}`)}
                 {mad.crcValid.map((valid, i) => <span key={i} className={`ml-3 ${valid ? 'text-muted' : 'text-danger'}`}>{t('sector')} {i * 16}: {t(valid ? 'mad.crcOk' : 'mad.crcBad')}</span>)}
@@ -135,7 +132,7 @@ function Keys({ dump }) {
     const { t, dumps, saveText } = useApp();
     const keys = collectKeys(dumps);
     return (
-        <Topic title={t('content.keys')} icon="key" topic="keys">
+        <Topic id="keys" title={t('content.keys')} icon="key" topic="keys">
             <p className="text-muted">{t('content.keysHint')}</p>
             <div><button className="button active flex items-center gap-2" disabled={!keys.length} onClick={() => saveText('mifarelab-keys.dic', serializeKeys(keys))}><Icon name="save" className="h-4 w-4" />{t('content.saveKeys', { count: keys.length })}</button></div>
             <Table head={[t('sector'), t('field.keyA'), t('field.keyB')]}>

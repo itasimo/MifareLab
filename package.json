@@ -2,9 +2,13 @@
   "name": "mifarelab",
   "private": true,
   "version": "1.0.0",
+  "bin": {
+    "mifarelab": "dist-cli/index.js"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:cli": "vite build --ssr cli/index.js --outDir dist-cli",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",

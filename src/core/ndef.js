@@ -1,13 +1,11 @@
 import { isKnown } from './bytes';
-import { blocksIn, firstBlockOf } from './classic';
-import { NDEF_AID, decodeMad, joinSectors } from './mad';
 
 /** URI record prefixes (NFC Forum RTD-URI 1.0, table 3). Codes above the table count as 0: no prefix. */
-const URI_PREFIXES = ['', 'http://www.', 'https://www.', 'http://', 'https://', 'tel:', 'mailto:', 'ftp://anonymous:anonymous@', 'ftp://ftp.',
+export const URI_PREFIXES = ['', 'http://www.', 'https://www.', 'http://', 'https://', 'tel:', 'mailto:', 'ftp://anonymous:anonymous@', 'ftp://ftp.',
     'ftps://', 'sftp://', 'smb://', 'nfs://', 'ftp://', 'dav://', 'news:', 'telnet://', 'imap:', 'rtsp://', 'urn:', 'pop:', 'sip:', 'sips:', 'tftp:',
     'btspp://', 'btl2cap://', 'btgoep://', 'tcpobex://', 'irdaobex://', 'file://', 'urn:epc:id:', 'urn:epc:tag:', 'urn:epc:pat:', 'urn:epc:raw:', 'urn:epc:', 'urn:nfc:'];
 /** Wi-Fi Simple Configuration attributes and values. */
-const WSC = { credential: 0x100e, ssid: 0x1045, authentication: 0x1003, encryption: 0x100f, key: 0x1027 };
+export const WSC = { credential: 0x100e, ssid: 0x1045, authentication: 0x1003, encryption: 0x100f, key: 0x1027 };
 const WIFI_AUTH = { 1: 'Open', 2: 'WPA-Personal', 4: 'Shared', 8: 'WPA-Enterprise', 16: 'WPA2-Enterprise', 32: 'WPA2-Personal', 34: 'WPA/WPA2-Personal' };
 const WIFI_ENCRYPTION = { 1: '–', 2: 'WEP', 4: 'TKIP', 8: 'AES', 12: 'AES/TKIP' };
 
@@ -19,7 +17,7 @@ const utf8 = (bytes) => new TextDecoder().decode(bytes);
  *   the card is not set up for NDEF. `problem` tells why the content is missing or incomplete.
  */
 export function decodeNdef(dump) {
-    const area = dump.family === 'classic' ? classicArea(dump) : type2Area(dump);
+    const area = dump.card.ndefArea(dump);
     if (!area) return null;
     if (area.problem) return { state: null, problem: area.problem, records: [] };
     const { message, problem } = findMessage(area);
@@ -32,24 +30,74 @@ export function decodeNdef(dump) {
     }
 }
 
-/** Type 2 tags: the capability container in page 3 gives the size of the data area, which starts at page 4. */
-function type2Area({ bytes, known }) {
-    if (!isKnown(known, 12, 16) || bytes[12] !== 0xe1) return null;
-    if (bytes[13] >> 4 !== 1) return { problem: 'version' };
-    const end = Math.min(16 + bytes[14] * 8, bytes.length);
-    return { bytes: bytes.subarray(16, end), known: known.subarray(16, end), readOnly: (bytes[15] & 0x0f) === 0x0f };
+/**
+ * Where the parts of the NDEF data are.
+ * @returns {{role: 'tlvType'|'tlvLength'|'header'|'id'|'uriPrefix'|'textHeader'|'payload'|'terminator', record?: string,
+ *   text?: boolean, ranges: number[][]}[]} `ranges` are places in the dump: several when a trailer lies in between
+ */
+export function locateNdef(dump) {
+    const area = dump.card.ndefArea(dump);
+    if (!area || area.problem) return [];
+    const { bytes, known, offsets } = area;
+    const parts = [];
+    const add = (role, from, to, extra) => {
+        const ranges = [];
+        for (let i = from; i < to; i++) {
+            const at = offsets ? offsets[i] : 16 + i;
+            if (ranges.at(-1)?.[1] === at) ranges.at(-1)[1]++;
+            else ranges.push([at, at + 1]);
+        }
+        if (ranges.length) parts.push({ role, ranges, ...extra });
+    };
+    for (let at = 0; at < bytes.length;) {
+        const type = bytes[at];
+        if (!known[at] || type === 0xfe) {
+            if (known[at]) add('terminator', at, at + 1);
+            break;
+        }
+        if (type === 0) {
+            at++;
+            continue;
+        }
+        const long = bytes[at + 1] === 0xff;
+        const start = at + (long ? 4 : 2);
+        const end = start + (long ? (bytes[at + 2] << 8) | bytes[at + 3] : bytes[at + 1]);
+        if (!(end <= bytes.length) || !isKnown(known, at, end)) break;
+        add('tlvType', at, at + 1);
+        add('tlvLength', at + 1, start);
+        if (type === 0x03) locateRecords(bytes, start, end, add);
+        else add('payload', start, end, { record: '0' });
+        at = end;
+    }
+    return parts;
 }
 
-/** MIFARE Classic: sectors with the NDEF application ID, in one run that may step over sector 16 (AN1304, 6.1). */
-function classicArea(dump) {
-    const sectors = decodeMad(dump)?.sectors.filter(({ aid }) => aid === NDEF_AID).map(({ sector }) => sector) ?? [];
-    if (!sectors.length) return null;
-    if (sectors.some((sector, i) => i && sector !== sectors[i - 1] + (sectors[i - 1] === 15 ? 2 : 1))) return { problem: 'notContiguous' };
-    const gpbAt = (firstBlockOf(sectors[0]) + blocksIn(sectors[0]) - 1) * 16 + 9;
-    const gpb = dump.known[gpbAt] ? dump.bytes[gpbAt] : 0x40;
-    if (gpb >> 6 !== 1) return { problem: 'version' };
-    if (gpb & 0x0c || ![0, 3].includes(gpb & 3)) return { problem: 'noAccess' };
-    return { ...joinSectors(dump, sectors), readOnly: (gpb & 3) === 3 };
+function locateRecords(bytes, start, end, add, prefix = '') {
+    for (let at = start, number = 1; at < end; number++) {
+        const flags = bytes[at];
+        const short = flags & 0x10;
+        const idLength = flags & 8 ? bytes[at + (short ? 3 : 6)] : 0;
+        const length = short ? bytes[at + 2] : new DataView(bytes.buffer, bytes.byteOffset).getUint32(at + 2);
+        const typeAt = at + (short ? 3 : 6) + (flags & 8 ? 1 : 0);
+        const payload = typeAt + bytes[at + 1] + idLength;
+        if (!(payload + length <= end)) return;
+        const type = utf8(bytes.subarray(typeAt, typeAt + bytes[at + 1]));
+        const known = (flags & 7) === 1;
+        const record = prefix + number;
+        add('header', at, payload, { record });
+        if (known && type === 'Sp') {
+            // A smart poster holds a message of its own.
+            locateRecords(bytes, payload, payload + length, add, `${record}_`);
+            at = payload + length;
+            continue;
+        }
+        // The first bytes of links and texts describe the rest.
+        const lead = !length ? 0 : known && type === 'U' ? 1 : known && type === 'T' ? Math.min(length, 1 + (bytes[payload] & 0x3f)) : 0;
+        add(type === 'U' ? 'uriPrefix' : 'textHeader', payload, payload + lead, { record });
+        const isText = (known && (type === 'U' || type === 'T')) || (flags & 7) === 4 || /^text\/|json$|xml$/.test(type);
+        add('payload', payload + lead, payload + length, { record, text: isText });
+        at = payload + length;
+    }
 }
 
 /** Walks the TLV blocks up to the first NDEF message (type 03h). 00h is padding, FEh ends the list. */

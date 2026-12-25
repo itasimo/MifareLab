@@ -11,11 +11,31 @@ It works on files only: it does not read cards or recover keys.
 - **Tutorial**: the first time you open a file format or a card type, a lesson explains it step by step on your own file
 - **View**: hex and ASCII, sector by sector. Click a byte to edit it: check bytes, value block copies, inverted access bits and the directory checksum are updated for you
 - **Analyze**: colored fields that explain themselves, decoded value blocks, and what each key can do with every block. You can name byte ranges with colored markers, also one inside another, which are saved per card
+- **First start**: choose language, theme, size, how much help you want and your habits, then a guided tour of 72 steps explains every feature on an example card. Take it again from the settings; your open files stay as they are
+- **Structure**: automatic analysis, laid out like a decompiler. When a dump opens, its bytes become named and typed fields: values and their backups, dates, counters, checksums with the rule behind them, texts, logs, copies of the UID, NDEF and MAD entries. Hex and C-like code sit side by side; every block shows which key can read, write, increment or decrement it, and fields can be renamed, retyped or split into bits
+- **Edit by value**: change `1250` to `2000` in the structure and the app writes the bytes, inverted copies, backup and known checksums
+- **Hypotheses**: write "paid €1.50 at 17:42" and get the fields that could hold it, with the strength of the evidence
+- **Simulator**: try the operations of a reader on a copy of the card, and learn why it accepts or refuses them
+- **Create tag**: forms for links, Wi-Fi, contacts, places and more, written as NDEF into a new or open dump
+- **Scripts**: small JavaScript programs that add fields, checks and file formats. They run isolated, without network or files, for 3 seconds at most
+- **Known formats**: templates of systems with a public layout are recognized on opening
+- **History**: every edit with its bytes, notes, and a click to go back or forward
+- **Tools**: every reading of the selected bytes, search with wildcards and regular expressions, a solver for unknown checksums (any 8 or 16-bit CRC, with or without the UID), and a map of entropy and equal blocks
+- **Templates**: save the structure of a kind of card; it is recognized and applied to other dumps, and can be shared as a file
+- **Project**: collect dumps with date and note, follow each field over time, and compare cards to see which bytes are fixed, unique or taken from the UID
+- **Group analysis**: from three or more cards of a system, the shared fields and the cards that do not fit
+- **Followed folder** (desktop): new dumps saved by another program, such as the Proxmark3 client, enter the project and are compared with the last one of the same card
+- **Audit**: public or reused keys, rights that are too wide, missing locks and passwords. Reports in HTML and PDF, data in CSV and JSON
 - **Content**: lock and configuration bits, NDEF data (links, text, Wi-Fi), the MIFARE Application Directory, and a key list for Proxmark3 or MIFARE Classic Tool
 - **Diff**: compare up to 4 dumps side by side, with equal values in the same color, and find balances, counters, dates and checksums
 - **Access bits**: choose what each key may do and get the bytes, or the other way round
 - **Convert**: save a dump in any supported format that can hold the card
-- Italian, English and German, with light and dark themes
+- **Settings**: 29 options for looks, bytes, dates, start, analysis and files, which can be saved to a file for another computer
+- Italian, English and German
+
+### Known formats
+
+The layouts come from public documentation and were not checked on real cards: [amiibo](https://www.3dbrew.org/wiki/Amiibo), [Bambu Lab spools](https://github.com/Bambu-Research-Group/RFID-Tag-Guide), Anycubic spools ([1](https://github.com/Molodos/anycubic-nfc-filament), [2](https://github.com/DnG-Crafts/ACE-RFID)), [TigerTag](https://github.com/TigerTag-Project/TigerTag-RFID-Guide), [LEGO Dimensions vehicles](https://github.com/Ellerbach/LegoDimensions) and [Compass tickets](http://www.lenrek.net/experiments/compass-tickets/).
 
 ### Supported files
 
@@ -63,6 +83,23 @@ Some things the documents do not say, or that are easy to get wrong:
 
 Wi-Fi records follow a Wi-Fi Alliance specification that was not available; they were checked against ndeflib and wpa_supplicant. MIFARE Plus dumps are read as in security level 1, where the card behaves like a Classic.
 
+### What the automatic analysis can tell
+
+Fields fixed by a data sheet are certain. The others are worked out from the content and get a name only with enough evidence: an 8-bit checksum, for example, must hold in at least two different blocks or dumps. Names underlined with dots are weak guesses. More dumps of the same card, open or in the project, give more and better results.
+
+Chip names come from the block 0 patterns in the Proxmark3 client. A file can match them, but only a login to the card can confirm them.
+
+## Command line
+
+The same analysis works on whole folders. It needs Node.js 22.12 or later:
+
+```sh
+npm run build:cli
+node dist-cli/index.js analyze dumps/ --format csv --out fields.csv
+node dist-cli/index.js audit dumps/ --lang it
+node dist-cli/index.js report dumps/ --out reports/
+```
+
 ## Development
 
 You need [Node.js](https://nodejs.org) 22.12 or later and the [Tauri prerequisites](https://tauri.app/start/prerequisites/) (Rust and a C++ toolchain).
@@ -77,20 +114,25 @@ npm run app:build   # build the app and its installers
 | --- | --- |
 | `npm run dev` | Run only the interface, at http://localhost:3000. No Rust needed |
 | `npm test` | Run the tests |
+| `npm run build:cli` | Build the command line into `dist-cli` |
 | `npm run lint` | Check the code with ESLint |
 
 ### Project structure
 
 ```
+├── cli/             # Command line
 ├── design/          # Icon sources and unused font files (not shipped)
 ├── src/
-│   ├── core/        # Card model, decoders, editing and value finder. No UI code
+│   ├── cards/       # One file per card, found by the program
+│   │   └── families/ # What cards of the same kind have in common
+│   ├── core/        # Card model, decoders, automatic analysis, editing. No UI code
 │   │   └── formats/ # One module per file format
 │   ├── components/  # Shared React components
-│   ├── pages/       # View, Analyze, Content, Diff, Access, Guide, Settings
-│   ├── state/       # App state, settings and markers
+│   ├── pages/       # One file per page
+│   ├── state/       # App state, settings, markers, project and templates
 │   ├── demo/        # Example files
 │   ├── guide/       # Topics of the guide and their texts
+│   ├── tour/        # Guided tour of the app and its texts
 │   ├── tutorial/    # Lessons and their texts
 │   ├── lang/        # Translations of the interface
 │   └── platform.js  # File dialogs and window controls (Tauri or browser)
@@ -99,8 +141,8 @@ npm run app:build   # build the app and its installers
 ```
 
 - **To add a file format**, write a module like the ones in `src/core/formats` and list it in `index.js` there.
-- **To add a card**, add it to `src/core/cards.js`.
-- **To add a language**, add a JSON file to `src/lang`, `src/guide` and `src/tutorial`, and list them in `src/lang/index.js`.
+- **To add a card**, add a file to `src/cards`. The program finds it by itself: nothing else has to change. See [how a card file works](src/cards/README.md).
+- **To add a language**, add a JSON file to `src/lang`, `src/guide`, `src/tutorial` and `src/tour`, and list them in `src/lang/index.js`.
 
 ## Contributing
 

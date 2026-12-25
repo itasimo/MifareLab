@@ -88,8 +88,8 @@ const hexLines = ({ file }) => [0, 16, 32, 48].filter((start) => start < file.le
     return [start, `${row.map(toHex).join(' ')}`];
 });
 
-const isClassic = ({ family }) => family === 'classic';
-const isUltralight = ({ family }) => family === 'ultralight';
+const isClassic = ({ card }) => card.keyed;
+const isUltralight = ({ card }) => !card.keyed;
 const size = (dump) => ({ size: dump.bytes.length, card: dump.card.name, count: unitCount(dump), sectors: dump.card.sectors });
 const perLine = (dump) => ({ digits: unitSize(dump) * 2, bytes: unitSize(dump) });
 
@@ -182,7 +182,7 @@ export const CHAPTERS = [
         { id: 'pages', topic: 'ultralight', at: units(0, 3), vars: size },
         { id: 'pagesUid', topic: 'uid', at: () => ({ ranges: [[0, 9]], unit: 0, kinds: [] }) },
         { id: 'lock', topic: 'lock', at: at(2, 'lock') },
-        { id: 'otp', topic: 'otp', when: ({ card }) => !card.ntag, at: at(3, 'otp') },
+        { id: 'otp', topic: 'otp', when: ({ card }) => card.page3 === 'otp', at: at(3, 'otp') },
         { id: 'userPages', topic: 'userPage', at: (dump) => units(4, dump.card.userEnd)(dump), vars: ({ card }) => ({ last: card.userEnd, size: (card.userEnd - 3) * 4 }) },
     ] },
     { id: 'ultralightEv1', group: 'cards', icon: 'hash', demo: 'rides', steps: [
@@ -215,13 +215,8 @@ export const CHAPTERS = [
     ] },
 ];
 
-/** Chapters about one card besides those of its family. */
-const CARD_CHAPTERS = {
-    '1k-ev1': 'classicEv1', '2k': 'plus', '4k': 'classic4k', ul11: 'ultralightEv1', ul21: 'ultralightEv1', ulc: 'ultralightC', ulaes: 'ultralightAes',
-    ntag203: 'ntag', ntag213: 'ntag', ntag215: 'ntag', ntag216: 'ntag',
-};
 /** @returns {string[]} Chapters that explain an open file, in reading order */
-export const chaptersOf = ({ format, family, card }) => ['basics', format, family, CARD_CHAPTERS[card.id]].filter(Boolean);
+export const chaptersOf = ({ format, card }) => ['basics', format, card.familyLesson, card.lesson].filter(Boolean);
 
 const FINISH = { id: 'finish', chapter: null };
 

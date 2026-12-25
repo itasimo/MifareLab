@@ -1,14 +1,16 @@
 // Do not open a console window next to the app on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod watch;
+
 use std::{fs, path::Path};
 
 use serde::Serialize;
-use tauri::{AppHandle, WebviewWindow};
+use tauri::{AppHandle, Manager, WebviewWindow};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
-/// Dumps are a few KB; anything bigger is not a dump.
-const MAX_FILE_SIZE: u64 = 1024 * 1024;
+/// Dumps are a few KB, but a project can hold hundreds of them.
+const MAX_FILE_SIZE: u64 = 16 * 1024 * 1024;
 
 #[derive(Serialize)]
 struct PickedFile {
@@ -78,7 +80,20 @@ fn set_devtools(window: WebviewWindow, open: bool) {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![open_dumps, save_file, set_devtools])
+        .setup(|app| {
+            let state = watch::WatchState::new(watch::restore(app.handle()));
+            app.manage(state);
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            open_dumps,
+            save_file,
+            set_devtools,
+            watch::watch_pick,
+            watch::watch_status,
+            watch::watch_stop,
+            watch::watch_poll
+        ])
         .run(tauri::generate_context!())
         .expect("failed to start MifareLab");
 }

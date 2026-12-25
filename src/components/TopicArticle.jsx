@@ -1,4 +1,4 @@
-import { CLASSIC_CARDS, ULTRALIGHT_CARDS } from '../core/cards';
+import { CARDS } from '../core/cards';
 import { toHex } from '../core/bytes';
 import { FORMATS } from '../core/formats';
 import { LAYOUTS, RELATED, TOPICS, topicOfField } from '../guide';
@@ -69,9 +69,9 @@ function Layout({ fields, onOpen, current }) {
 
 function CardTable() {
     const { t } = useApp();
-    const rows = [...CLASSIC_CARDS, ...ULTRALIGHT_CARDS].map(({ id, name, units, sectors, sak = [0], atqa }) => [
-        id, name, units * (sectors ? 16 : 4), t(sectors ? 'guide.table.sectors' : 'guide.table.pages', { count: sectors ?? units }),
-        sak.map(toHex).join('/'), sectors ? atqa ? `00 ${toHex(atqa)}` : '–' : '00 44',
+    const rows = CARDS.map(({ id, name, units, unitSize, sectors, sak, atqa }) => [
+        id, name, units * unitSize, t(sectors ? 'guide.table.sectors' : 'guide.table.pages', { count: sectors ?? units }),
+        sak?.map(toHex).join('/') ?? '–', atqa ? `00 ${toHex(atqa)}` : '–',
     ]);
     return (
         <div className="overflow-x-auto">

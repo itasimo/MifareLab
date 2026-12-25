@@ -7,7 +7,7 @@ const INFO_TIME = 8000;
 /** Result of the last action: an error or a confirmation. It floats, so the page below never moves. */
 export default function Notice() {
     const { t, notice, dismissNotice } = useApp();
-    const isInfo = notice?.kind === 'info';
+    const isInfo = notice?.kind === 'info' && !notice.keep;
     useEffect(() => {
         if (!isInfo) return undefined;
         const timer = setTimeout(dismissNotice, INFO_TIME);

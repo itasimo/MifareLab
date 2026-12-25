@@ -1,0 +1,355 @@
+{
+  "welcome": {
+    "hello": "Hallo!",
+    "lang": {
+      "title": "Sprache wählen",
+      "text": "Sie können sie jederzeit in den Einstellungen ändern."
+    },
+    "theme": {
+      "title": "Design wählen",
+      "text": "Es gilt sofort für dieses Fenster."
+    },
+    "ready": {
+      "title": "Alles bereit!",
+      "text": "Eine ausführliche Tour zeigt Ihnen jetzt jede Funktion an einer Beispielkarte. Vorwissen über NFC ist nicht nötig. Sie können jederzeit aufhören und die Tour in den Einstellungen wiederholen."
+    },
+    "tour": "Tour starten",
+    "skip": "Überspringen",
+    "comfort": {
+      "title": "Gut lesbar?",
+      "text": "Passen Sie Größe und Bytes an und beobachten Sie die Zeilen unten."
+    },
+    "level": {
+      "title": "Wie gut kennen Sie NFC-Karten?",
+      "text": "Das bestimmt, wie viel Hilfe Sie sehen. Alles lässt sich später einzeln ändern.",
+      "beginner": "Gar nicht",
+      "beginnerText": "Einfaches Menü, Lektionen und Erklärungen",
+      "both": "Etwas",
+      "bothText": "Alle Seiten, mit Erklärungen",
+      "expert": "Gut",
+      "expertText": "Alle Seiten, ohne Hilfe"
+    },
+    "habits": {
+      "title": "Ihre Gewohnheiten",
+      "text": "Sie passen auch so: Sie können weitergehen."
+    }
+  },
+  "tour": {
+    "chapters": "Kapitel",
+    "exit": "Beenden",
+    "finish": "App verwenden",
+    "sample": {
+      "purse": "Geldbörse",
+      "credit": "Guthaben",
+      "amount": "Betrag",
+      "before": "Vor der Fahrt",
+      "other": "Eine andere Karte",
+      "after": "Nach der Fahrt"
+    },
+    "chapter": {
+      "start": "Erste Schritte",
+      "view": "Anzeigen",
+      "analyze": "Analysieren",
+      "structure": "Struktur",
+      "content": "Inhalt",
+      "create": "Tag erstellen",
+      "diff": "Vergleichen",
+      "project": "Projekt",
+      "audit": "Prüfung",
+      "access": "Zugriffsbits",
+      "simulate": "Simulieren",
+      "scripts": "Skripte",
+      "more": "Hilfe und Einstellungen"
+    },
+    "step": {
+      "welcome": {
+        "title": "Willkommen bei MifareLab",
+        "text": "Ein Dump ist eine Kopie des Speichers einer NFC-Karte, Byte für Byte. MifareLab öffnet ihn, erklärt den Inhalt und bearbeitet ihn. Die App arbeitet nur mit Dateien: Sie liest und beschreibt keine Karten.\nWir haben ein Beispiel geöffnet: eine Fahrkarte mit Guthaben, vor und nach einer Fahrt.\nWeiter geht es mit der Schaltfläche oder den Tasten `←` `→`. Über das Menü oben springen Sie zu einem Kapitel."
+      },
+      "nav": {
+        "title": "Die Seiten",
+        "text": "Jede Seite zeigt dieselbe Karte auf andere Weise. Oben sind die Werkzeuge: anzeigen, analysieren, vergleichen, prüfen.\nUnten ist die Hilfe: Beispiele, Lektionen, Hilfethemen und Einstellungen."
+      },
+      "titlebar": {
+        "title": "Öffnen, exportieren, erklären",
+        "text": "`Öffnen` liest Dumps von Proxmark3, Flipper Zero und MIFARE Classic Tool sowie Binärdateien. Sie können Dateien auch in das Fenster ziehen.\n`Exportieren` speichert in einem anderen Format. `Diese Datei erklären` startet eine Lektion über die geöffnete Datei."
+      },
+      "summary": {
+        "title": "Die Karte in einer Zeile",
+        "text": "Hier stehen der Kartentyp und die Angaben, mit denen sich die Karte beim Leser meldet. Die UID (oder NUID) ist ihre Seriennummer; ATQA und SAK verraten dem Leser die Kartenfamilie.\nDie Schaltfläche `?` neben jedem Eintrag öffnet eine Erklärung. Sie finden sie überall in der App."
+      },
+      "grid": {
+        "title": "Der Speicher, Zeile für Zeile",
+        "text": "Diese Seite zeigt den rohen Inhalt. Bei MIFARE Classic ist jede Zeile ein Block mit 16 Byte, und die Blöcke bilden Sektoren. Bei Ultralight und NTAG ist jede Zeile eine Seite mit 4 Byte.\nDer letzte Block jedes Sektors, der Trailer, enthält die Schlüssel und die Rechte."
+      },
+      "hex": {
+        "title": "So lesen Sie eine Zeile",
+        "text": "Links steht die Blocknummer. In der Mitte stehen die Bytes hexadezimal, je zwei Ziffern von `00` bis `FF`. Rechts stehen dieselben Bytes als Text, mit einem Punkt, wo sie nicht lesbar sind.\nDas markierte Byte `44` ist der Buchstabe D: Hier steht DEMO TRANSIT."
+      },
+      "edit": {
+        "title": "Ein Byte ändern",
+        "text": "Klicken Sie auf ein Byte und tippen Sie zwei Hexziffern: Der Cursor springt von selbst weiter. Mit den Pfeiltasten bewegen Sie sich, und Sie können ganze Folgen einfügen.\nEin weiterer Klick auf dasselbe Byte oder `Esc` hebt die Auswahl auf. Geänderte Bytes wechseln die Farbe. Die Originaldatei ändert sich erst beim Exportieren."
+      },
+      "fix": {
+        "title": "Prüfbytes und Rückgängig",
+        "text": "Manche Bytes hängen von anderen ab: die Prüfung der UID, die Kopien von Werten, die invertierten Zugriffsbits. Ist `Prüfbytes korrigieren` aktiv, passt die App sie beim Tippen an, und die Karte bleibt gültig.\nSchalten Sie es aus, um absichtlich einen Fehler zu erzeugen. `Rückgängig` oder `Strg+Z` nimmt eine Änderung nach der anderen zurück."
+      },
+      "history": {
+        "title": "Der Verlauf",
+        "text": "Jede Änderung bleibt in der Liste, mit Uhrzeit und geänderten Bytes. Ein Klick bringt die Datei zu diesem Stand, vor oder zurück.\nNotieren Sie, warum Sie sie gemacht haben. `Strg+Z` macht rückgängig, `Strg+Y` wiederholt."
+      },
+      "help": {
+        "title": "Die Hilfe an der Seite",
+        "text": "Das `?` neben einer Zeile öffnet diesen Bereich: was der Block ist, wozu er dient, was jedes Feld bedeutet und wer es lesen oder schreiben darf.\nHier sehen Sie den Trailer von Sektor 1. Die Pfeile führen zum nächsten Block, die Links unten zu verwandten Themen."
+      },
+      "export": {
+        "title": "Einen Dump umwandeln",
+        "text": "Das Menü zeigt nur Formate, die zu dieser Karte passen. So können Sie etwa einen Dump von Flipper Zero öffnen und für Proxmark3 speichern.\nKann das gewählte Format nicht gelesene Bytes nicht kennzeichnen, weist die App darauf hin."
+      },
+      "colors": {
+        "title": "Eine Farbe je Feld",
+        "text": "Analysieren zeigt dieselben Bytes, gefärbt nach ihrer Aufgabe: UID, Herstellerdaten, Schlüssel A, Zugriffsbits, Schlüssel B, Daten und Wertblöcke.\nSo erkennen Sie den Aufbau auf einen Blick, ohne Bytes zu zählen."
+      },
+      "popup": {
+        "title": "Zeigen Sie auf ein Feld",
+        "text": "Seine Bedeutung erscheint. Das ist ein Wertblock, das Format von MIFARE Classic für Guthaben und Zähler.\nDie Zahl 1250 steht dreimal da: normal, invertiert und wieder normal. So bemerkt die Karte Schäden. Am Ende steht viermal die Adresse, die meist den Block der Sicherungskopie nennt."
+      },
+      "rights": {
+        "title": "Was jeder Schlüssel darf",
+        "text": "Bei Schlüsseln und Zugriffsbits erscheinen die Rechte des Sektors: welche Vorgänge mit Schlüssel A und mit Schlüssel B erlaubt sind.\nHier darf Schlüssel A das Guthaben lesen und verringern, aber nur B darf es erhöhen. Das ist üblich: A steckt in den Drehkreuzen, B in den Aufladeautomaten."
+      },
+      "mark": {
+        "title": "Eine Markierung anlegen",
+        "text": "Ziehen Sie über Bytes, um sie auszuwählen, und geben Sie ihnen Namen und Farbe. Mit `Umschalt` und einem Klick erweitern Sie die Auswahl.\nMarkierungen halten fest, was Sie herausfinden. Sie gehören zur Karte und erscheinen wieder, wenn Sie einen anderen Dump von ihr öffnen."
+      },
+      "nested": {
+        "title": "Markierungen in Markierungen",
+        "text": "Eine Markierung kann in einer größeren liegen, auf beliebig vielen Ebenen. Hier liegt der Betrag im Guthaben und dieses in der Geldbörse.\nDie Liste rückt sie ein, und unter den Bytes hat jede eine Linie. Ein Klick auf den Namen führt zu den Bytes; das kleine Quadrat ändert die Farbe."
+      },
+      "idea": {
+        "title": "Struktur: ein Decompiler für Karten",
+        "text": "Das ist die mächtigste Seite. Beim Öffnen eines Dumps findet die App selbst heraus, was die Bytes bedeuten: Zahlen, Daten, Zähler, Texte, Prüfsummen, Kopien. Das Ergebnis schreibt sie wie ein Programm, mit Name und Typ für jedes Feld.\nEs funktioniert wie bei Decompilern, etwa Ghidra: Sie beginnen mit einer automatischen Rekonstruktion und verbessern sie mit den richtigen Namen.\nSehen wir sie uns Stück für Stück an."
+      },
+      "kinds": {
+        "title": "Welche Karte ist das?",
+        "text": "Diese Etiketten sagen, was die Karte enthält. `Geldbörse` heißt: Es gibt einen Wert, den Schlüssel A verringern, aber nicht erhöhen darf.\nDas sind keine Meinungen: Ein Klick führt zu den Bytes, die es belegen. Weitere sind etwa NFC-Tag, Protokoll, verschlüsselte Daten und an die UID gebunden."
+      },
+      "listing": {
+        "title": "Links die Bytes",
+        "text": "Das ist der Speicher der Karte, in Felder geteilt. Jeder farbige Kasten ist ein gefundenes Feld, und die Farbe zeigt seine Aufgabe.\nZeigen Sie auf ein Feld, um seinen Namen zu lesen."
+      },
+      "strip": {
+        "title": "Die Karte im Kleinen",
+        "text": "Dieser Streifen ist die ganze Karte, eine Linie je Block: Text, Daten, Trailer, leere oder nicht gelesene Blöcke.\nEin Klick auf eine Linie führt direkt dorthin. Praktisch bei 4K-Karten mit ihren 256 Blöcken."
+      },
+      "code": {
+        "title": "Rechts die Bedeutung",
+        "text": "Jeder Sektor ist eine `struct`, eine Gruppe von Feldern. Jede Zeile hat drei Teile: Typ, Name und Wert.\n`char text_4[16] = \"DEMO TRANSIT\"` heißt: Block 4 enthält einen Text mit 16 Byte. Die Zahl im Namen ist die Blocknummer. Gleiche leere Sektoren teilen sich eine Zeile."
+      },
+      "value": {
+        "title": "Ein Feld, zwei Ansichten",
+        "text": "Bytes und Code sind verbunden: Was Sie auf einer Seite wählen, leuchtet auf der anderen auf.\n`value_t value_5 = 1250` ist das Guthaben, 12,50 €. Die Zeile darunter sagt `value_6 = value_5`: Block 6 ist die Sicherungskopie von Block 5. Das hat die App durch Vergleich erkannt."
+      },
+      "links": {
+        "title": "Verbindungen zwischen Feldern",
+        "text": "Mit einem Feld leuchten auch die verbundenen Felder auf, etwas schwächer.\nHier bedeutet `checksum_8 = crc8_mad(&counter_8, 15)`: Dieses Byte ist eine Prüfsumme, berechnet mit dem CRC-8 des MIFARE-Verzeichnisses über die 15 Bytes ab `counter_8`. Ändern Sie diese Daten, ohne sie neu zu berechnen, kann ein Leser die Karte ablehnen."
+      },
+      "rules": {
+        "title": "Rechte, Block für Block",
+        "text": "Die Zeile in doppelten eckigen Klammern sagt, wer was mit den folgenden Feldern tun darf. `A` ist grün, `B` ist gelb, und `A|B` heißt: einer von beiden.\n`read` ist lesen, `write` schreiben, `inc` erhöhen, `dec` verringern; `never` heißt niemand. Haben alle Blöcke eines Sektors dieselben Regeln, stehen sie einmal über der `struct`."
+      },
+      "trailer": {
+        "title": "Der Trailer hat eigene Regeln",
+        "text": "Der Trailer enthält Schlüssel A, die Zugriffsbits, ein freies Byte und Schlüssel B. Jeder Teil hat eigene Rechte.\n`key B read: never` ist ein gutes Zeichen: Niemand kann Schlüssel B lesen. Wäre er lesbar, gälte er nicht als Schlüssel, und die Karte würde ihn ablehnen. Sind die Zugriffsbits ungültig, steht hier eine Warnung."
+      },
+      "actor": {
+        "title": "Und nur mit Schlüssel A?",
+        "text": "Wählen Sie in diesem Menü einen Schlüssel: Alles, was er nicht ändern darf, verblasst, in den Bytes und im Code.\nWir haben Schlüssel A gewählt: In Sektor 1 bleibt nur das Guthaben hell, denn er darf es verringern. Bei Karten mit Passwort stehen `Ohne Passwort` und `Mit dem Passwort` zur Wahl."
+      },
+      "trust": {
+        "title": "Wie sicher ist das?",
+        "text": "Jedes Feld hat einen Grad an Sicherheit. Sicher: Die Dokumentation legt es fest, oder der Inhalt lässt keinen Zweifel. Wahrscheinlich: Es gibt gute Belege. Vermutung: Es ist nur eine mögliche Lesart.\nGepunktet unterstrichene Namen wie `number_8` sind Vermutungen: Prüfen Sie sie, bevor Sie sich darauf verlassen."
+      },
+      "siblings": {
+        "title": "Mehr Dumps, mehr Ergebnisse",
+        "text": "Die Analyse nutzt auch die anderen Dumps derselben Karte, ob gleichzeitig geöffnet oder im Projekt gespeichert. Hier sind es zwei.\nIm Vergleich findet sie Zähler, die wachsen, Daten, die fortschreiten, und Prüfsummen, die den Daten folgen. Bei nur einem Dump könnte eine Prüfsumme von einem Byte Zufall sein, darum schlägt die App sie nicht vor."
+      },
+      "select": {
+        "title": "So wählen Sie aus",
+        "text": "Erster Klick: das ganze Feld. Zweiter Klick: das einzelne Byte. Dritter Klick oder `Esc`: nichts.\nZiehen Sie für einen beliebigen Bereich, oder erweitern Sie ihn mit `Umschalt` und einem Klick. Im Code genügt ein Klick auf eine Zeile."
+      },
+      "field": {
+        "title": "Name und Typ vergeben",
+        "text": "Im Reiter `Feld` korrigieren Sie die Analyse. `L` springt zum Namen, `T` zum Typ. Nennen Sie dieses Feld `guthaben`: Der neue Name erscheint im ganzen Code.\nGeteilt durch 100 und mit der Einheit € wird aus 1250 der Wert 12.50 €. Sie können auch nur einige Bits nehmen, um Daten im selben Byte zu trennen. `Feld festlegen` bestätigt; `Zurücksetzen` kehrt zur automatischen Analyse zurück."
+      },
+      "write": {
+        "title": "Den Wert ändern",
+        "text": "Doppelklicken Sie auf ein Feld im Code oder drücken Sie `V` und geben Sie den neuen Wert so ein, wie Sie ihn lesen: 2000, ein Datum, einen Text.\nDie App findet die richtigen Bytes und passt auch invertierte Kopie, Sicherung und bekannte Prüfsummen an. Eine Meldung nennt die Änderungen, und ein `Strg+Z` nimmt alles zurück."
+      },
+      "readings": {
+        "title": "Alle Lesarten",
+        "text": "Dieselben Bytes auf jede Art gelesen: Zahlen in beiden Reihenfolgen, mit und ohne Vorzeichen, BCD, Daten in mehreren Formaten, Text, binär.\nSuchen Sie den sinnvollen Wert: Hier ergibt die Unix-Lesart ein glaubhaftes Datum, 2026-12-01. Ein Klick macht sie zum Typ des Feldes. LE und BE sagen, ob das niederwertigste Byte zuerst oder zuletzt kommt."
+      },
+      "search": {
+        "title": "In der Karte suchen",
+        "text": "Vier Arten: Bytes, wobei `?` für eine beliebige Ziffer steht (`E2 ?? 00`), Text, Zahl und Regex. Kennen Sie das Guthaben vom Beleg? Suchen Sie 1250: Die App probiert alle Kodierungen.\nSie können die anderen offenen Dateien und das Projekt einbeziehen. Ein Klick auf ein Ergebnis führt dorthin."
+      },
+      "hypothesis": {
+        "title": "Von Bekanntem ausgehen",
+        "text": "Schreiben Sie, was passiert ist, etwa `1,50 € bezahlt am 3.12.2026 um 17:42`. Die App sucht Felder, die diese Angaben enthalten oder sich genau um diesen Betrag geändert haben.\nEine Hypothese mit `stark` hat mehr Belege, muss aber immer mit einem weiteren Dump geprüft werden."
+      },
+      "checksum": {
+        "title": "Die Regel einer Prüfsumme finden",
+        "text": "Eine Prüfsumme wird aus anderen Bytes berechnet. Wählen Sie 1 oder 2 verdächtige Bytes und klicken Sie auf `Regel suchen`: Die App probiert bekannte Verfahren und ungewöhnliche CRCs, über verschiedene Bereiche, mit und ohne UID.\nBei jedem Ergebnis steht, wie wahrscheinlich ein Zufall ist. Nötig sind mindestens 2 Dumps mit unterschiedlichen Daten, für ein unbekanntes CRC 3 oder mehr."
+      },
+      "map": {
+        "title": "Die Übersicht der Karte",
+        "text": "Wie viele Blöcke es von jeder Art gibt, welche gleich sind, und die Entropie jedes Sektors, also wie zufällig seine Bytes wirken.\nEine Entropie nahe 100 % bedeutet meist verschlüsselte oder komprimierte Daten: Dort nach einer lesbaren Zahl zu suchen, lohnt nicht. Gleiche Blöcke sind oft Sicherungskopien."
+      },
+      "template": {
+        "title": "Arbeit wiederverwenden: Vorlagen",
+        "text": "Haben Sie die Felder einer Karte benannt, speichern Sie die Struktur als Vorlage. Andere Karten desselben Systems werden erkannt und erhalten sofort dieselben Namen.\nEine Vorlage ist auch eine Datei: Sie können sie exportieren, weitergeben und andere importieren. Einige öffentliche Formate kennt die App schon, etwa amiibo und Bambu-Lab-Spulen."
+      },
+      "copy": {
+        "title": "Den Code kopieren",
+        "text": "Diese Schaltfläche kopiert den ganzen dekompilierten Text samt Rechten, zum Einfügen in Notizen oder Berichte.\nDas war die ganze Struktur. Niemand behält alles auf einmal: Sie können die Tour ab diesem Kapitel wiederholen."
+      },
+      "card": {
+        "title": "Inhalt: fertig entschlüsselte Daten",
+        "text": "Wir haben das Beispiel gewechselt: Das ist ein Tag, der einen Link öffnet. Diese Seite sagt in einfachen Worten, was die Karte enthält.\nZuerst kommen ihre Einstellungen. Bei Ultralight und NTAG finden Sie hier auch Passwörter, gesperrte Seiten und Zähler."
+      },
+      "ndef": {
+        "title": "Was ein Telefon liest",
+        "text": "NDEF ist das Format, das jedes Telefon versteht: Links, Texte, WLAN-Netze, Kontakte, Telefonnummern.\nHier sehen Sie jeden Eintrag entschlüsselt. Links werden angezeigt, lassen sich aber nicht öffnen, denn der Inhalt einer fremden Karte kann gefährlich sein."
+      },
+      "mad": {
+        "title": "Das Verzeichnis der Anwendungen",
+        "text": "Das MAD ist das Inhaltsverzeichnis einer MIFARE-Classic-Karte: Es sagt, welcher Sektor zu welcher Anwendung gehört, etwa Nahverkehr, Zutritt oder NDEF.\nViele Karten haben keines, und das ist kein Fehler."
+      },
+      "keys": {
+        "title": "Die Schlüssel",
+        "text": "Alle Schlüssel A und B aus den Sektoren. Sie können sie als Liste speichern, die Proxmark3 und MIFARE Classic Tool lesen.\n`--` heißt unbekannt: Eine Karte verrät geschützte Schlüssel nicht. Kannte sie beim Auslesen niemand, fehlen sie auch in der Datei."
+      },
+      "forms": {
+        "title": "Einen Tag erstellen",
+        "text": "Hier bereiten Sie den Inhalt eines NFC-Tags mit einem Formular vor: Link, WLAN, Kontakt, Ort und mehr. NDEF, das Format der Telefone, müssen Sie nicht kennen.\nSie können mehrere Einträge hinzufügen und ordnen: Meist nutzt das Telefon den ersten."
+      },
+      "room": {
+        "title": "Wie viel Platz es braucht",
+        "text": "Wählen Sie die Karte, und der Balken zeigt den freien Platz. `Dump erstellen` bereitet eine neue Datei mit allen nötigen Strukturen vor; ist die offene Datei für NDEF bereit, können Sie dort hineinschreiben.\nEin echter Tag behält seine eigene UID."
+      },
+      "compare": {
+        "title": "Vergleichen: Was hat sich geändert?",
+        "text": "Bis zu 4 Dumps nebeneinander. Unterschiedliche Bytes sind gefärbt, und gleiche Farben bedeuten gleiche Werte.\nSo versteht man eine Karte am besten: auslesen, benutzen, wieder auslesen. Was sich ändert, sind die gesuchten Daten. Hier hat die Fahrt das Guthaben in Block 5 und 6 und den Block 8 verändert."
+      },
+      "only": {
+        "title": "Nur die Unterschiede",
+        "text": "Blendet gleiche Zeilen aus. Bei einer 1K-Karte bleiben 3 von 64 Blöcken übrig.\nMit `Datei hinzufügen` nehmen Sie einen weiteren Dump auf, sofern er vom selben Kartentyp ist."
+      },
+      "finder": {
+        "title": "Werte finden",
+        "text": "Unten erklärt die App die Unterschiede: Zähler, Werte, Daten, Prüfsummen.\nOben können Sie für jeden Dump eine bekannte Zahl eingeben. Wir haben das Guthaben vorher und nachher eingetragen, 12,50 und 11,00: Hier steht es, samt Format."
+      },
+      "collect": {
+        "title": "Projekt: Dumps sammeln",
+        "text": "Ein Projekt hält viele Dumps zusammen, auch von verschiedenen Karten, und bleibt nach dem Schließen in der App. `Offene Dateien hinzufügen` nimmt die auf, an denen Sie arbeiten.\n`Projekt speichern` erzeugt eine einzige Datei zum Archivieren oder Weitergeben."
+      },
+      "dumps": {
+        "title": "Datum und Notiz",
+        "text": "Dumps sind nach Karte gruppiert und zeitlich geordnet. Dateien sagen meist nicht, wann die Karte gelesen wurde: Prüfen Sie das Datum, denn es bestimmt die Reihenfolge.\nIn der Notiz halten Sie fest, was geschah, etwa „10 € aufgeladen“. Ein Klick auf den Namen öffnet den Dump."
+      },
+      "timeline": {
+        "title": "Die Geschichte jedes Feldes",
+        "text": "Eine Zeile je Feld, eine Spalte je Dump. Sie sehen nur Felder, die sich ändern, mit der Differenz in Klammern und dem Verlauf rechts.\nHier sinkt der Wert um 150, und der Zähler steigt um 1: Eine Fahrt kostet 1,50 €. Namen, die Sie in der Struktur vergeben, finden Sie hier wieder."
+      },
+      "cards": {
+        "title": "Verschiedene Karten vergleichen",
+        "text": "Bei mehreren Karten desselben Systems zeigt jedes Byte seine Aufgabe: überall gleich, aus der UID, je Karte eigen oder mit der Zeit veränderlich.\nSo trennen Sie feste Teile des Systems von persönlichen Daten. Bei nur zwei Karten kann ein Byte zufällig gleich sein: Nehmen Sie weitere hinzu."
+      },
+      "group": {
+        "title": "Gruppenanalyse",
+        "text": "Ab drei Karten desselben Systems ermittelt die App die gemeinsamen Felder und zeigt Karten, die nicht passen. Hier findet sie eine mit falscher Prüfsumme: Jemand hat Daten geändert, ohne sie neu zu berechnen, oder das Lesen ging schief.\nDie gemeinsamen Felder können Sie als Vorlage speichern."
+      },
+      "watch": {
+        "title": "Der überwachte Ordner",
+        "text": "Wählen Sie in der Desktop-App den Ordner, in dem Ihr Lesegerät Dumps speichert. Jede neue Datei kommt von selbst ins Projekt, und eine Meldung nennt die seit dem letzten Lesen derselben Karte geänderten Bytes.\nDie App liest nur: Dateien im Ordner ändert sie nicht."
+      },
+      "purpose": {
+        "title": "Prüfung: Ist die Karte gut eingerichtet?",
+        "text": "Die Prüfung sucht Schwachstellen einer Karte: öffentliche Schlüssel, zu weite Rechte, fehlende Sperren und Passwörter. Sie hilft allen, die ein System betreiben oder seine Sicherheit prüfen.\nWir verwenden ein anderes Beispiel, eine Stadtkarte mit mehreren Problemen."
+      },
+      "severity": {
+        "title": "Wie ernst ist es?",
+        "text": "Hoch: Jeder kann wichtige Daten lesen oder ändern. Mittel: Ein Schutz fehlt oder nützt wenig. Niedrig: besser beheben, aber das Risiko ist begrenzt. Info: gut zu wissen, kein Fehler.\nDie Ergebnisse sind nach Schwere geordnet: Beginnen Sie oben."
+      },
+      "finding": {
+        "title": "So lesen Sie ein Ergebnis",
+        "text": "Der Titel nennt das Problem, der Text erklärt, warum es zählt und was hilft. Darunter stehen die betroffenen Sektoren.\nDieses hier sagt: Einige Sektoren enthalten Daten, nutzen aber allgemein bekannte Schlüssel wie den ab Werk. `Zeigen` öffnet die Struktur genau bei diesen Bytes."
+      },
+      "keyB": {
+        "title": "Ein häufiger Fehler",
+        "text": "Mit den Werkseinstellungen ist Schlüssel B lesbar. Dann schützt er nichts: Die Karte behandelt ihn als gewöhnliche Daten und lehnt ihn als Schlüssel ab.\nSolche Details stehen in den Unterlagen des Herstellers und werden leicht übersehen. Die Prüfung kontrolliert sie für Sie."
+      },
+      "report": {
+        "title": "Die Arbeit weitergeben",
+        "text": "`HTML` erstellt einen vollständigen Bericht: Kartendaten, SHA-256-Fingerabdruck der Datei, Prüfung, Felder, Markierungen und Code. `Drucken / PDF` bereitet denselben Bericht für den Druck vor.\n`CSV` öffnet sich in einer Tabellenkalkulation, `JSON` ist für andere Programme."
+      },
+      "limits": {
+        "title": "Was die Prüfung nicht wissen kann",
+        "text": "Sie beurteilt nur, was im Dump zu sehen ist. Sie probiert keine Schlüssel aus und weiß nicht, was die Leser oder das zentrale System kontrollieren.\nEine Karte ohne Befund kann trotzdem zu einem schwachen System gehören, und umgekehrt."
+      },
+      "bytes": {
+        "title": "Zugriffsbits: der Rechner",
+        "text": "Die Rechte eines Sektors stehen in 3 Bytes, die von Hand schwer zu lesen sind. Hier übersetzen Sie in beide Richtungen: Bytes eingeben und Rechte sehen, oder Rechte wählen und Bytes erhalten.\n`18 77 8E` ist die Einstellung von Sektor 1 unserer Fahrkarte."
+      },
+      "conditions": {
+        "title": "Rechte an den Daten",
+        "text": "Die Zeilen sind die 8 möglichen Kombinationen, die Spalten links die Blöcke des Sektors. Wählen Sie je Block eine Zeile; rechts sehen Sie, welcher Schlüssel lesen, schreiben, erhöhen und verringern darf.\nHier nutzen Block 1 und 2 `1 1 0`, die passende Kombination für eine Geldbörse."
+      },
+      "keys3": {
+        "title": "Rechte an Schlüsseln und Rechten",
+        "text": "Diese Tabelle betrifft den Trailer: wer die Schlüssel und die Zugriffsbits selbst ändern darf.\nVorsicht: Bei manchen Kombinationen kann niemand mehr die Rechte ändern. Auf einer echten Karte gilt das für immer. Die App warnt Sie vorher."
+      },
+      "apply": {
+        "title": "Aus dem Dump lesen, in ihn schreiben",
+        "text": "`Aus Sektor lesen` übernimmt die Rechte des gewählten Sektors. `In Sektor schreiben` trägt Ihre Auswahl in den Dump ein, mit bereits richtigen invertierten Kopien.\nEs ändert sich nur der geöffnete Dump, und unter Anzeigen können Sie es rückgängig machen."
+      },
+      "try": {
+        "title": "Der Simulator",
+        "text": "Hier probieren Sie die Vorgänge eines Lesers an einer Kopie der Karte, ohne Risiko. Wählen Sie Vorgang, Block und Schlüssel, dann `Ausführen`.\nUnten wurde eine Zahlung ohne Anmeldung versucht: Die Karte lehnt ab."
+      },
+      "why": {
+        "title": "Warum ja, warum nein",
+        "text": "Jede Antwort erklärt die Regel der Karte und zeigt die ausgetauschten Bytes. Eine richtige Zahlung hat drei Schritte: Anmeldung, Verringern, Übertragen. Ohne den letzten ändert sich das Guthaben nicht.\nBrauchen Sie das Ergebnis, übernimmt `Auf Datei anwenden` es in den Dump. Grundlage sind die NXP-Datenblätter: Ein Klon kann anders reagieren."
+      },
+      "plugins": {
+        "title": "Ihre Skripte",
+        "text": "Mit etwas JavaScript bringen Sie der App ein eigenes Format bei: Namen und Typen von Feldern, Prüfungen, unbekannte Dateien. Beginnen Sie mit einem Beispiel und drücken Sie `An offener Datei testen`.\nSkripte laufen abgeschottet, ohne Netz und Dateizugriff. Importierte bleiben aus, bis Sie sie einschalten."
+      },
+      "demos": {
+        "title": "Die Beispiele",
+        "text": "Eine Datei für jedes Format und jeden Kartentyp, mit erfundenen Daten: Hotel, Tickets, Ausweise, NFC-Tags, WLAN und mehr. Ein Klick öffnet sie auf der Seite, wo sie am interessantesten ist.\nProbieren Sie frei aus: Sie können nichts kaputt machen."
+      },
+      "lessons": {
+        "title": "Die Lektionen",
+        "text": "Diese Tour erklärt die App. Die Lektionen erklären die Formate: wie eine Proxmark3-Datei aufgebaut ist, wie ein NTAG funktioniert, was jedes Byte bedeutet.\nSie starten von selbst, wenn Sie ein Format zum ersten Mal öffnen, und nutzen Ihre eigene Datei. Hier können Sie das abschalten."
+      },
+      "guide": {
+        "title": "Die Hilfethemen",
+        "text": "Alle Themen an einem Ort, mit Suche. Es sind dieselben Erklärungen, die Sie mit dem `?` öffnen.\nNutzen Sie sie zum Nachschlagen, oder lesen Sie der Reihe nach, wenn Sie neu anfangen."
+      },
+      "options": {
+        "title": "Die App nach Ihrem Geschmack",
+        "text": "Farben, Größen, Format von Daten und Bytes, Startseite, Vorsicht der Analyse, Exportformat: Jede Wahl gilt sofort. Über die Suche finden Sie sie schnell.\nSie können alles in einer Datei für einen anderen Computer speichern oder zu den Standardwerten zurückkehren."
+      },
+      "settings": {
+        "title": "Diese Tour wiederholen",
+        "text": "Hier können Sie die Tour jederzeit wiederholen und über das Kapitelmenü direkt zum gewünschten Teil springen."
+      },
+      "end": {
+        "title": "Jetzt sind Sie dran!",
+        "text": "Sie haben die ganze App gesehen. Öffnen Sie zum Start einen eigenen Dump oder ein Beispiel.\nEin gutes Vorgehen: Sehen Sie sich die Struktur an, benennen Sie die Felder, die Sie erkennen, und fügen Sie dem Projekt einen zweiten Dump derselben Karte hinzu. Die Beispieldateien der Tour schließen sich von selbst."
+      }
+    }
+  }
+}

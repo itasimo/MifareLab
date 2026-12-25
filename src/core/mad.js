@@ -41,8 +41,8 @@ export const isPublisherAllowed = (sector) => sector !== 0x10 && sector < 0x28;
  *   aid: number, status: string|null}[]}|null} Null when the card has no directory or it was not read.
  *   `aid` has the function cluster in its high byte.
  */
-export function decodeMad({ family, card, bytes, known }) {
-    if (family !== 'classic' || !isKnown(known, 16, 48) || !known[57]) return null;
+export function decodeMad({ card, bytes, known }) {
+    if (!card.keyed || !isKnown(known, 16, 48) || !known[57]) return null;
     const gpb = bytes[57];
     const version = gpb & 3;
     // 69h marks a card that was never personalized; bit 7 (DA) says whether a directory exists.

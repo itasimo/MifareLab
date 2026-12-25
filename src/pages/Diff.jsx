@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { HexBytes, RowNumber } from '../components/Bytes';
 import FinderPanel from '../components/FinderPanel';
 import Icon from '../components/Icon';
@@ -7,12 +7,13 @@ import { MAX_DIFF, diffDumps } from '../core/diff';
 import { getSections, unitSize } from '../core/dump';
 import { unitOfInfo } from '../guide';
 import { useApp } from '../state/useApp';
+import { useStage } from '../state/useStage';
 
 /** Compares up to 4 dumps side by side. Equal colors mean equal values. */
 export default function Diff() {
     const { t, dumps, pickFiles, removeDump, showGuide } = useApp();
-    const [onlyDifferences, setOnlyDifferences] = useState(false);
-    const [finding, setFinding] = useState(false);
+    const [onlyDifferences, setOnlyDifferences] = useStage('onlyDifferences', false);
+    const [finding, setFinding] = useStage('finding', false);
     const { groups, count } = useMemo(() => diffDumps(dumps), [dumps]);
     const size = unitSize(dumps[0]);
     const comparing = dumps.length > 1;
@@ -27,7 +28,7 @@ export default function Diff() {
         <div className="flex h-full flex-col">
             <div className="@container flex h-12 shrink-0 items-center gap-x-4 border-b border-line px-5 whitespace-nowrap">
                 <span className="min-w-0 flex-1 truncate">{!comparing ? t('diff.hint') : count ? t('diff.count', { count }) : t('diff.same')}</span>
-                <label className="flex items-center gap-2">
+                <label data-tour="only" className="flex items-center gap-2">
                     <input type="checkbox" checked={onlyDifferences} disabled={!comparing} onChange={(event) => setOnlyDifferences(event.target.checked)} />
                     {t('diff.only')}
                 </label>
@@ -62,7 +63,7 @@ export default function Diff() {
                             <tr><th colSpan={dumps.length + 1} className="pt-4 pb-1 text-left text-xl font-bold">{sector === null ? t('pages') : `${t('sector')} ${sector}`}</th></tr>
                             {rows.map((unit) => (
                                 <tr key={unit}>
-                                    <td><span className="flex items-center gap-2"><RowNumber value={unit} /><RowInfo unit={unit} label={t('guide.open')} /></span></td>
+                                    <td><span className="flex items-center gap-2"><RowNumber value={unit} size={size} /><RowInfo unit={unit} label={t('guide.open')} /></span></td>
                                     {dumps.map((dump, d) => (
                                         <td key={dump.key}>
                                             <span className="flex">

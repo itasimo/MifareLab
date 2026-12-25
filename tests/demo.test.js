@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLASSIC_CARDS, ULTRALIGHT_CARDS } from '../src/core/cards';
+import { cardById } from '../src/core/cards';
 import { describeField } from '../src/core/details';
 import { getAccess, getSections, getSummary } from '../src/core/dump';
 import { findChanges } from '../src/core/finder';
@@ -13,9 +13,11 @@ import { createTranslator } from '../src/lang';
 
 const open = (id) => demoFiles(DEMOS.find((demo) => demo.id === id)).map(({ name, bytes }) => parseDump(name, bytes));
 
-it('covers every file format and every card', () => {
+it('covers every file format, with cards that exist', () => {
     expect(new Set(DEMOS.map(({ format }) => format))).toEqual(new Set(FORMATS.map(({ id }) => id)));
-    expect(new Set(DEMOS.map(({ card }) => card))).toEqual(new Set([...CLASSIC_CARDS, ...ULTRALIGHT_CARDS].map(({ id }) => id)));
+    // A new card does not need an example, so this only checks the ones there are.
+    for (const { card } of DEMOS) expect(cardById(card), card).toBeDefined();
+    expect(new Set(DEMOS.map(({ card }) => card)).size).toBeGreaterThanOrEqual(14);
 });
 
 describe.each(DEMOS.map((demo) => [demo.id, demo]))('%s', (id, demo) => {

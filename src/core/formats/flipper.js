@@ -1,9 +1,7 @@
-import { DumpError, hexRange, parseHex, toHex } from '../bytes';
-import { CLASSIC_CARDS, ULTRALIGHT_CARDS } from '../cards';
+import { DumpError, hexList, hexRange, parseHex, toHex } from '../bytes';
+import { CARDS } from '../cards';
 import { classicFromBlocks, createUltralight, getSummary, mergeUnits, unitCount } from '../dump';
 import { blocksIn, firstBlockOf } from '../classic';
-
-const hexList = (bytes) => Array.from(bytes, toHex).join(' ');
 
 /** Flipper Zero .nfc files (Classic and Ultralight/NTAG). */
 export const flipper = {
@@ -11,7 +9,7 @@ export const flipper = {
     name: 'Flipper Zero',
     extensions: ['nfc'],
     // Ultralight files only store how many pages were read, not which ones.
-    keepsUnknown: (dump) => dump.family === 'classic',
+    keepsUnknown: (dump) => dump.card.keyed,
     supports: (dump) => Boolean(dump.card.flipper),
     detect: (text) => /^Filetype: Flipper NFC device/m.test(text),
     parse(text) {
@@ -25,7 +23,7 @@ export const flipper = {
             const blocks = readUnits(fields, 'Block');
             if (fields.get('Data format version') === '1') hideMissingKeys(fields, blocks);
             const type = fields.get('Mifare Classic type').toUpperCase();
-            return classicFromBlocks(blocks, meta, CLASSIC_CARDS.find((card) => card.flipper === type)?.id);
+            return classicFromBlocks(blocks, meta, CARDS.find((card) => card.keyed && card.flipper === type));
         }
         const pages = readUnits(fields, 'Page');
         if (!pages.size) throw new DumpError('unsupportedDevice', fields.get('Device type'));
@@ -37,12 +35,12 @@ export const flipper = {
         const pagesRead = Number(fields.get('Pages read'));
         // Flipper fills pages it could not read with zeros.
         if (pagesRead) known.fill(0, pagesRead * 4);
-        return createUltralight(bytes, known, meta, ULTRALIGHT_CARDS.find((card) => card.flipper === type), type);
+        return createUltralight(bytes, known, meta, CARDS.find((card) => !card.keyed && card.flipper === type), type);
     },
     serialize(dump) {
         const { uid, atqa, sak } = getSummary(dump);
         if (!uid) throw new DumpError('missingUid');
-        const classic = dump.family === 'classic';
+        const classic = dump.card.keyed;
         const lines = [
             'Filetype: Flipper NFC device',
             'Version: 4',

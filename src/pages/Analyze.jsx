@@ -10,6 +10,7 @@ import { getAccess, getCardKey, getFields, unitSize } from '../core/dump';
 import { topicOfUnit, typeOfUnit, unitOfInfo } from '../guide';
 import { useApp } from '../state/useApp';
 import { useMarkers } from '../state/useMarkers';
+import { useStage } from '../state/useStage';
 
 /** Keys whose permissions are shown while pointing at a trailer field. */
 const KEYS_BY_FIELD = { keyA: 'A', keyB: 'B', access: 'AB' };
@@ -22,7 +23,7 @@ export default function Analyze({ dump }) {
     const { guide, showGuide } = useApp();
     const { markers: saved, addMarker, updateMarker, removeMarker } = useMarkers(getCardKey(dump));
     const markers = useMemo(() => arrangeMarkers(saved), [saved]);
-    const [selection, setSelection] = useState(null); // {anchor, head}
+    const [selection, setSelection] = useStage('marking', null); // {anchor, head}
     const [dragFrom, setDragFrom] = useState(null); // Byte where a drag started
 
     useEffect(() => {
@@ -34,7 +35,7 @@ export default function Analyze({ dump }) {
             window.removeEventListener('pointerup', stop);
             window.removeEventListener('keydown', escape);
         };
-    }, []);
+    }, [setSelection]);
 
     const byteAt = (event) => {
         const index = event.target.dataset?.byte;
@@ -65,7 +66,7 @@ export default function Analyze({ dump }) {
 
     return (
         <div className="flex h-full">
-            <div className="flex-1 overflow-auto p-5 select-none" onPointerDown={start} onPointerOver={extend} onClick={(event) => { const unit = unitOfInfo(event); if (unit !== null) showGuide({ unit }); }}>
+            <div data-tour="fields" className="flex-1 overflow-auto p-5 select-none" onPointerDown={start} onPointerOver={extend} onClick={(event) => { const unit = unitOfInfo(event); if (unit !== null) showGuide({ unit }); }}>
                 <Sections dump={dump}>
                     {(section) => <Section dump={dump} {...section} range={range} markers={markers} explained={guide.at(-1)?.unit ?? -1} />}
                 </Sections>
@@ -180,7 +181,7 @@ const Row = memo(function Row({ dump, unit, selectedFrom, selectedTo, markers, e
     };
     return (
         <div className={`row ${explained ? 'explained' : ''} ${lanes ? 'has-lanes' : ''}`} style={lanes ? { '--lanes': `${lanes * LANE}px` } : undefined}>
-            <RowNumber value={unit} />
+            <RowNumber value={unit} size={size} />
             <span className="flex">
                 {getFields(dump, unit).map(({ kind, start, end }) => (
                     <span key={start} className="field" data-kind={kind}>
