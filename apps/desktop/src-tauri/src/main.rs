@@ -1,6 +1,7 @@
 // Do not open a console window next to the app on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod reader;
 mod watch;
 
 use std::{fs, path::Path};
@@ -83,6 +84,7 @@ fn main() {
         .setup(|app| {
             let state = watch::WatchState::new(watch::restore(app.handle()));
             app.manage(state);
+            app.manage(reader::ReaderState::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -92,7 +94,10 @@ fn main() {
             watch::watch_pick,
             watch::watch_status,
             watch::watch_stop,
-            watch::watch_poll
+            watch::watch_poll,
+            reader::reader_status,
+            reader::reader_scan,
+            reader::reader_cancel
         ])
         .run(tauri::generate_context!())
         .expect("failed to start MifareLab");

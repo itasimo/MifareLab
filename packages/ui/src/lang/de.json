@@ -1576,6 +1576,29 @@
       "unexpected": {
         "title": "Lesen fehlgeschlagen",
         "text": "Versuchen Sie es erneut. Falls es wieder passiert, hilft das Detail unten bei der Ursache."
+      },
+      "readerSilent": {
+        "title": "Das Lesegerät antwortet nicht",
+        "text": "Stelle die Schalter des PN532 auf HSU (beide aus), zieh ihn ab und stecke ihn wieder an."
+      },
+      "readerBusy": {
+        "title": "Das Lesegerät ist belegt",
+        "text": "Ein anderes Programm benutzt es, oder dieser Benutzer darf es nicht öffnen. Schließe das andere Programm und versuche es erneut."
+      }
+    },
+    "usb": {
+      "pages": "{done} Blöcke oder Seiten gelesen",
+      "title": "Karte auf das Lesegerät legen",
+      "text": "Lege sie flach auf die Antenne und lass sie dort liegen.",
+      "keysText": "Sie sind für MIFARE Classic, 12 Hex-Ziffern pro Zeile. Die {count} häufigsten öffentlichen Schlüssel sind schon dabei. Sie bleiben auf diesem Computer.",
+      "problem": {
+        "noNfc": {
+          "title": "Kein Lesegerät angeschlossen",
+          "text": "Schließe einen PN532 mit seriellem USB-Adapter an: Er wird von selbst gefunden. Ist er schon angeschlossen, fehlt vielleicht der Treiber."
+        },
+        "unsupportedCard": {
+          "text": "Sie ist keine MIFARE Classic, keine Ultralight, kein NTAG und keine ST SRI, SRIX oder ST25TB und lässt sich daher nicht als Dump lesen."
+        }
       }
     }
   }

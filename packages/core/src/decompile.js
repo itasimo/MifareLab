@@ -1,3 +1,4 @@
+import { toHex } from './bytes';
 import { blocksIn, firstBlockOf, isTrailer } from './classic';
 import { TYPES, readField } from './decoders';
 import { getSections, unitSize } from './dump';
@@ -109,14 +110,15 @@ export function decompile(dump, { fields, records }) {
                 }
                 push(1, [comment(`// ${free.length} free directory entries`)], free.map(({ id }) => id));
             } else if (field.role === 'padding') {
-                // Zeros over several blocks are one gap.
+                // Zeros over several blocks are one gap, and so are the ones of blocks never written.
                 const gap = [field];
+                const filler = dump.bytes[field.start];
                 for (const other of inside.slice(inside.indexOf(field) + 1)) {
-                    if (other.role !== 'padding' || other.start !== gap.at(-1).end || (!isShared && ruleKey(rulesOf(dump, Math.floor(other.start / size))) !== ruleKey(rulesOf(dump, Math.floor(field.start / size))))) break;
+                    if (other.role !== 'padding' || dump.bytes[other.start] !== filler || other.start !== gap.at(-1).end || (!isShared && ruleKey(rulesOf(dump, Math.floor(other.start / size))) !== ruleKey(rulesOf(dump, Math.floor(field.start / size))))) break;
                     gap.push(other);
                     done.add(other);
                 }
-                push(1, [comment(`// ${gap.at(-1).end - field.start} zero bytes`)], gap.map(({ id }) => id));
+                push(1, [comment(`// ${gap.at(-1).end - field.start} ${filler ? toHex(filler) : 'zero'} bytes`)], gap.map(({ id }) => id));
             } else {
                 push(1, [...declaration(field, name(field)), plain(' = '), ...value(field, context), plain(';'), ...note(field)], [field.id]);
             }

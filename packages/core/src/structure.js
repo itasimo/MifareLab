@@ -82,6 +82,7 @@ function runPasses(work, claimed) {
     addUidCopies(work);
     addTexts(work);
     addChecksums(work);
+    addBlockChecks(work);
     addColumns(work);
     addChanges(work);
     addDates(work);
@@ -148,7 +149,7 @@ class Workspace {
 
     /** Chunks still to be explained that were read and hold something. */
     used() {
-        return this.chunks.filter(({ start, end }) => this.isOpen(start, end) && isKnown(this.known, start, end) && this.bytes.subarray(start, end).some(Boolean));
+        return this.chunks.filter(({ start, end }) => this.isOpen(start, end) && isKnown(this.known, start, end) && !isEmpty(this.bytes, start, end));
     }
 
     /** Whether these bytes were read in every dump of the card. */
@@ -160,6 +161,8 @@ class Workspace {
 /** Fields fixed by the data sheets. */
 const SPEC_TYPES = { counter: 'u16le', stCounter: 'u32le' };
 const isBlank = (bytes, start, end) => bytes.subarray(start, end).every((byte) => byte === 0);
+/** Never written: chips leave the factory with zeros or, like those of ST, with ones. */
+const isEmpty = (bytes, start, end) => isBlank(bytes, start, end) || bytes.subarray(start, end).every((byte) => byte === 0xff);
 
 function addSpecified(work) {
     const { dump } = work;
@@ -358,6 +361,33 @@ function addChecksums(work) {
     }
 }
 
+/**
+ * Backups in memories with small blocks, where the first byte of each block is a check that also counts the address:
+ * between the two copies, some groups of four blocks apart, the content is the same, and the check goes down by as much as the address goes up.
+ */
+function addBlockChecks(work) {
+    const { bytes, size } = work;
+    if (work.keyed || size !== 4) return;
+    const units = work.chunks.flatMap(({ start, end }) => Array.from({ length: (end - start) / 4 }, (_, i) => start / 4 + i));
+    const isUsed = (unit) => work.isFree(unit * 4, unit * 4 + 4) && isKnown(work.known, unit * 4, unit * 4 + 4) && !isEmpty(bytes, unit * 4 + 1, unit * 4 + 4);
+    const isPair = (unit, distance) => units.includes(unit + distance) && isUsed(unit) && isUsed(unit + distance)
+        && ((bytes[unit * 4] - bytes[(unit + distance) * 4]) & 0xff) === distance && [1, 2, 3].every((i) => bytes[unit * 4 + i] === bytes[(unit + distance) * 4 + i]);
+    for (const distance of [4, 8, 12, 16]) {
+        for (const first of units) {
+            let length = 0;
+            while (length < distance && isPair(first + length, distance)) length++;
+            // Each block that agrees is worth 32 bits, but small numbers repeat: three in a row leave no doubt.
+            if (length < 3) continue;
+            for (let unit = first; unit < first + length; unit++) {
+                for (const at of [unit * 4, (unit + distance) * 4]) {
+                    work.add({ start: at, end: at + 1, type: 'hex', role: 'checksum', base: 'check' });
+                    work.add({ start: at + 1, end: at + 4, type: 'hex', role: 'unknown', base: 'data', refs: at === unit * 4 ? [] : [{ kind: 'copyOf', start: unit * 4 + 1, end: unit * 4 + 4 }] });
+                }
+            }
+        }
+    }
+}
+
 function log2Choose(n, k) {
     let bits = 0;
     for (let i = 0; i < k; i++) bits += Math.log2((n - i) / (i + 1));
@@ -382,7 +412,7 @@ function addColumns(work) {
     const runs = [];
     let previous = null;
     for (const chunk of work.chunks) {
-        const partly = isKnown(work.known, chunk.start, chunk.end) && !isBlank(bytes, chunk.start, chunk.end) && work.fields.every((field) => field.end <= chunk.start || field.start >= chunk.end || field.role === 'checksum' || isGiven(field));
+        const partly = isKnown(work.known, chunk.start, chunk.end) && !isEmpty(bytes, chunk.start, chunk.end) && work.fields.every((field) => field.end <= chunk.start || field.start >= chunk.end || field.role === 'checksum' || isGiven(field));
         if (partly && previous) runs.at(-1).push(chunk);
         else if (partly) runs.push([chunk]);
         previous = partly;
@@ -454,18 +484,47 @@ function addChanges(work) {
     }
 }
 
-/** Dates in a single dump. A calendar date in BCD is telling; four bytes in the range of recent Unix times are only a guess. */
+/**
+ * Dates in a single dump. A calendar date in BCD is telling. One number in ten looks like a Unix time of the last years,
+ * so it needs others close in time in the same column of other blocks, or to start after an empty byte in a block with little else.
+ */
 function addDates(work) {
     const { bytes } = work;
+    const isFree = (at, size) => work.isFree(at, at + size) && isKnown(work.known, at, at + size);
+    const isEdge = (at) => work.taken[at] || bytes[at] === 0 || bytes[at] === 0xff;
+    const areas = work.chunks.filter(({ start, end }) => !isDense(bytes.subarray(start, end)));
     for (const { start, end } of work.chunks) {
-        for (const type of ['ymd8', 'dmy8']) for (let at = start; at + 4 <= end; at++) if (work.isFree(at, at + 4) && isKnown(work.known, at, at + 4) && readDate(bytes, at, type) !== null) work.add({ start: at, end: at + 4, type, role: 'date', base: 'date' });
-        for (const type of ['unixle', 'unixbe', 'ymd6', 'dmy6']) {
-            const { size } = TYPES[type];
-            for (let at = start; at + size <= end; at++) {
-                // Only where something starts: at the edge of the block, of another field or after a zero.
-                const starts = at === start || work.taken[at - 1] || bytes[at - 1] === 0;
-                if (starts && work.isFree(at, at + size) && isKnown(work.known, at, at + size) && !isDense(bytes.subarray(start, end)) && readDate(bytes, at, type) !== null) work.add({ start: at, end: at + size, type, role: 'date', base: 'date', trust: 'guess' });
-            }
+        for (const type of ['ymd8', 'dmy8']) for (let at = start; at + 4 <= end; at++) if (isFree(at, 4) && readDate(bytes, at, type) !== null) work.add({ start: at, end: at + 4, type, role: 'date', base: 'date' });
+    }
+    const latest = Date.now() / 1000 + YEAR; // What was written on a card already happened
+    const columns = new Map(); // Type and column -> places
+    for (const { start, end } of areas) {
+        for (const type of ['unixle', 'unixbe']) for (let at = start; at + 4 <= end; at++) {
+            const time = isFree(at, 4) ? readDate(bytes, at, type) : null;
+            if (time === null || time > latest) continue;
+            const key = `${type}${at - start}`;
+            const isAlone = at === start || isEdge(at - 1);
+            columns.set(key, [...(columns.get(key) ?? []), { at, start, end, type, time, isAlone }]);
+        }
+    }
+    const places = [...columns.values()].flatMap((column) => column.map((place) => {
+        const distances = column.map(({ time }) => Math.abs(time - place.time)).filter((distance) => distance && distance < YEAR);
+        return { ...place, near: distances.length, spread: Math.max(0, ...distances) };
+    }));
+    // The closer the times, the less it can be chance: this also tells the right column from its neighbors.
+    for (const { at, type, near } of places.toSorted((a, b) => b.near - a.near || a.spread - b.spread)) {
+        if (near > 1) work.add({ start: at, end: at + 4, type, role: 'date', base: 'date' });
+    }
+    const repeats = (at) => areas.some(({ start, end }) => Array.from({ length: Math.max(0, end - start - 3) }, (_, i) => start + i).some((other) => bytes[other] !== bytes[at] && [1, 2, 3].every((i) => bytes[other + i] === bytes[at + i])));
+    for (const { at, start, end, type, time, near, isAlone } of places) {
+        const others = bytes.subarray(start, end).filter((byte, i) => (start + i < at || start + i >= at + 4) && byte !== 0 && byte !== 0xff);
+        // Round numbers are more often something else, and the same number with another first byte is part of something longer.
+        if (isAlone && time % 256 && (near || (end - start >= 16 && others.length <= 4 && !repeats(at)))) work.add({ start: at, end: at + 4, type, role: 'date', base: 'date', trust: 'guess' });
+    }
+    for (const { start, end } of areas) {
+        for (const type of ['ymd6', 'dmy6']) for (let at = start; at + 3 <= end; at++) {
+            // Only where something starts: at the edge of the block, of another field or after a zero.
+            if ((at === start || work.taken[at - 1] || bytes[at - 1] === 0) && isFree(at, 3) && readDate(bytes, at, type) !== null) work.add({ start: at, end: at + 3, type, role: 'date', base: 'date', trust: 'guess' });
         }
     }
 }
@@ -506,8 +565,11 @@ function addRest(work) {
             const filled = bytes[at] !== 0;
             let to = at;
             while (to < end && !taken[to] && known[to] && (bytes[to] !== 0) === filled) to++;
+            // Bytes never written, on the chips that start from ones
+            const ones = (from) => { let last = from; while (last < to && bytes[last] === 0xff) last++; return last - from; };
+            if (filled) for (let i = at; i < to; i++) if (ones(i) >= 4) { to = i > at ? i : at + ones(at); break; }
             const isEdge = to === end || taken[to];
-            if (!filled) {
+            if (!filled || (to - at >= 4 && ones(at) === to - at)) {
                 work.add({ start: at, end: to, type: 'hex', role: 'padding', base: 'padding', trust: 'certain' });
             } else if (to - at === 1 && !isEdge && (at - start) % 2 === 0) {
                 // A small number followed by its empty high byte
@@ -556,7 +618,7 @@ const suffix = (turn) => (turn < 26 ? String.fromCharCode(97 + turn) : `_${turn 
 function linkCopies(work, fields) {
     const seen = new Map();
     for (const { start, end } of work.chunks) {
-        if (!isKnown(work.known, start, end) || isBlank(work.bytes, start, end) || isDense(work.bytes.subarray(start, end)) === false && new Set(work.bytes.subarray(start, end)).size < 3) continue;
+        if (!isKnown(work.known, start, end) || isEmpty(work.bytes, start, end) || isDense(work.bytes.subarray(start, end)) === false && new Set(work.bytes.subarray(start, end)).size < 3) continue;
         // Value blocks also store their address, which differs between copies.
         const isValue = work.keyed && getValue(work.dump, start / 16);
         const key = isValue ? `value ${isValue.value} ${sectorOfBlock(start / 16)}` : hexRange(work.dump, start, end);
@@ -641,7 +703,7 @@ function describeCard(work, fields) {
     if (first('uidCopy') !== null) kinds.push({ id: 'uidBound', at: first('uidCopy') });
     if (!kinds.length) {
         const text = first('text');
-        const used = work.chunks.find(({ start, end }) => !isBlank(bytes, start, end));
+        const used = work.chunks.find(({ start, end }) => !isEmpty(bytes, start, end));
         kinds.push(used ? { id: 'data', at: text ?? used.start } : { id: 'blank', at: null });
     }
     const block0 = keyed && isKnown(known, 0, 16) ? hexRange(dump, 0, 16, '') : '';

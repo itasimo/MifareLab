@@ -1576,6 +1576,29 @@
       "unexpected": {
         "title": "Lettura non riuscita",
         "text": "Riprova. Se succede ancora, il dettaglio qui sotto aiuta a capire perché."
+      },
+      "readerSilent": {
+        "title": "Il lettore non risponde",
+        "text": "Metti gli interruttori del PN532 su HSU (tutti e due su off), poi scollegalo e ricollegalo."
+      },
+      "readerBusy": {
+        "title": "Il lettore è occupato",
+        "text": "Lo sta usando un altro programma, o questo utente non può aprirlo. Chiudi l'altro programma e riprova."
+      }
+    },
+    "usb": {
+      "pages": "{done} blocchi o pagine letti",
+      "title": "Appoggia una carta sul lettore",
+      "text": "Mettila piatta sull'antenna e lasciala lì.",
+      "keysText": "Servono per le MIFARE Classic, 12 cifre esadecimali per riga. Le {count} chiavi pubbliche più comuni sono già comprese. Restano su questo computer.",
+      "problem": {
+        "noNfc": {
+          "title": "Nessun lettore collegato",
+          "text": "Collega un PN532 con adattatore seriale USB: viene trovato da solo. Se è già collegato, forse manca il driver."
+        },
+        "unsupportedCard": {
+          "text": "Non è una MIFARE Classic, una Ultralight, un NTAG o una ST SRI, SRIX o ST25TB, quindi non si può leggere come dump."
+        }
       }
     }
   }

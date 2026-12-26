@@ -7,9 +7,12 @@ import { useApp } from '../state/useApp';
 import { MAX_KEYS, useKeys } from '../state/useKeys';
 
 /** What can go wrong with a text of its own; anything else is shown as it is. */
-const PROBLEMS = ['noNfc', 'nfcOff', 'cardLost', 'phoneWithoutClassic', 'unsupportedCard', 'noKeys', 'unsupportedSize'];
+const PROBLEMS = ['noNfc', 'nfcOff', 'cardLost', 'phoneWithoutClassic', 'unsupportedCard', 'noKeys', 'unsupportedSize', 'readerSilent', 'readerBusy'];
+/** A USB reader has texts of its own where those of the phone would be wrong. */
+const USB_TEXTS = ['pages', 'title', 'text', 'keysText', 'problem.noNfc.title', 'problem.noNfc.text', 'problem.unsupportedCard.text'];
+const textOf = (key) => `reader.${platform.cardReader.isUsb && USB_TEXTS.includes(key) ? 'usb.' : ''}${key}`;
 
-/** Reads a card with the phone: it listens as long as the page is open. */
+/** Reads a card with the phone or with a USB reader: it listens as long as the page is open. */
 export default function Reader() {
     const { t, openReading, dumps, pickFiles } = useApp();
     const { keys, saveKeys } = useKeys();
@@ -29,6 +32,18 @@ export default function Reader() {
         return () => document.removeEventListener('visibilitychange', look);
     }, []);
 
+    const trouble = problem?.code ?? (status && !status.available ? 'noNfc' : status && !status.enabled ? 'nfcOff' : null);
+    // A USB reader can be plugged in while the page is open.
+    const isMissing = platform.cardReader.isUsb && trouble === 'noNfc';
+    useEffect(() => {
+        if (!isMissing) return undefined;
+        const timer = setInterval(() => platform.cardReader.status().then((next) => {
+            setStatus(next);
+            if (next.available) setProblem(null);
+        }, console.error), 1500);
+        return () => clearInterval(timer);
+    }, [isMissing]);
+
     const isReady = Boolean(status?.available && status.enabled) && !problem;
     useEffect(() => {
         if (!isReady) return undefined;
@@ -40,7 +55,7 @@ export default function Reader() {
             if (!isActive || error?.code === 'cancelled') return;
             const code = error?.code ?? error?.message;
             if (code === 'nfcOff') return setStatus((last) => ({ ...last, enabled: false })); // Asked again on the way back
-            return setProblem(PROBLEMS.includes(code) ? { code } : { code: 'unexpected', detail: String(error?.message ?? error) });
+            return setProblem(PROBLEMS.includes(code) ? { code, detail: code === 'readerBusy' ? error.message : undefined } : { code: 'unexpected', detail: String(error?.message ?? error) });
         }).finally(() => isActive && setProgress(null));
         return () => {
             isActive = false;
@@ -52,7 +67,6 @@ export default function Reader() {
         setAttempt((count) => count + 1);
     }, []);
 
-    const trouble = problem?.code ?? (status && !status.available ? 'noNfc' : status && !status.enabled ? 'nfcOff' : null);
     return (
         <div className="flex h-full flex-col items-center gap-5 overflow-auto p-5 text-center low:flex-row low:items-start low:justify-center low:gap-12 low:p-3">
             <div className="relative my-4 low:my-auto flex h-44 w-44 shrink-0 items-center justify-center">
@@ -61,13 +75,13 @@ export default function Reader() {
             </div>
             <div className="contents low:my-auto low:flex low:max-w-md low:flex-col low:items-center low:gap-3">
             <div className="max-w-md" role="status">
-                <h1 className="text-2xl font-bold">{t(trouble ? `reader.problem.${trouble}.title` : progress ? 'reader.reading' : 'reader.title')}</h1>
-                <p className="mt-1 text-muted">{trouble ? t(`reader.problem.${trouble}.text`) : t(progress ? 'reader.hold' : 'reader.text')}</p>
+                <h1 className="text-2xl font-bold">{t(textOf(trouble ? `problem.${trouble}.title` : progress ? 'reading' : 'title'))}</h1>
+                <p className="mt-1 text-muted">{t(textOf(trouble ? `problem.${trouble}.text` : progress ? 'hold' : 'text'))}</p>
                 {problem?.detail && <p className="mt-1 text-sm break-words text-muted">{problem.detail}</p>}
             </div>
             {progress && <Progress {...progress} />}
             {trouble === 'nfcOff' && <button className="button active px-5! py-2!" onClick={() => platform.cardReader.openSettings()}>{t('reader.turnOn')}</button>}
-            {problem && <button className="button active px-5! py-2!" onClick={again}>{t('reader.again')}</button>}
+            {problem && !isMissing && <button className="button active px-5! py-2!" onClick={again}>{t('reader.again')}</button>}
             {status?.available && !status.classic && !trouble && <p className="max-w-md rounded-lg border border-line p-3 text-sm">{t('reader.noClassic')}</p>}
             {dumps.length > 0 && !trouble && <label className="flex items-center gap-2"><input type="checkbox" checked={compare} onChange={(event) => setCompare(event.target.checked)} />{t('reader.compare', { name: dumps[0].name })}</label>}
             <button className="button flex items-center gap-2" onClick={() => pickFiles()}><Icon name="folder" />{t('reader.import')}</button>
@@ -82,7 +96,7 @@ function Progress({ done, total }) {
     return (
         <div className="w-full max-w-sm">
             <div className="h-2 overflow-hidden rounded-full bg-raised"><div className="h-full bg-accent transition-[width]" style={{ width: total ? `${(done / total) * 100}%` : '100%' }} /></div>
-            <p className="mt-1 text-sm text-muted">{total ? t('reader.sectors', { done, total }) : t('reader.pages', { done })}</p>
+            <p className="mt-1 text-sm text-muted">{total ? t('reader.sectors', { done, total }) : t(textOf('pages'), { done })}</p>
         </div>
     );
 }
@@ -101,7 +115,7 @@ function Keys({ keys, onSave }) {
     return (
         <details className="w-full max-w-md rounded-lg border border-line p-3 text-left">
             <summary className="cursor-pointer font-bold">{t('reader.keys', { count: keys.length })}</summary>
-            <p className="my-2 text-sm text-muted">{t('reader.keysText', { count: PUBLIC_KEYS.length })}</p>
+            <p className="my-2 text-sm text-muted">{t(textOf('keysText'), { count: PUBLIC_KEYS.length })}</p>
             <textarea className="h-32 w-full rounded-md border border-line bg-surface p-2 uppercase" value={value} spellCheck={false} autoCapitalize="characters" autoComplete="off" placeholder="FFFFFFFFFFFF" aria-label={t('reader.keysLabel')} onChange={(event) => setText(event.target.value)} />
             {(wrong > 0 || count > MAX_KEYS) && <p className="text-sm text-danger">{wrong ? t('reader.keysWrong', { count: wrong }) : t('reader.keysMany', { count: MAX_KEYS })}</p>}
             <div className="mt-2 flex gap-2">

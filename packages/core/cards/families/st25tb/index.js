@@ -74,7 +74,14 @@ export default {
         return [...(dump.card.reloads ? [0, 1, 2, 3, 4] : []), ...COUNTERS, ...(system === null ? [] : [system])];
     },
     chunksOf(dump) {
-        const chunks = dump.card.base.chunksOf(dump);
+        const { userStart, userEnd } = dump.card;
+        const chunks = [];
+        // Groups of four blocks from a multiple of four, as applications use them: block 7 stays alone.
+        for (let unit = userStart; unit <= userEnd && unit * 4 < dump.bytes.length;) {
+            const next = Math.min((unit & ~3) + 4, userEnd + 1, dump.bytes.length / 4);
+            chunks.push({ start: unit * 4, end: next * 4, unit });
+            unit = next;
+        }
         // Blocks 0-4 are plain memory on the chips without OTP.
         return dump.card.reloads ? chunks : [{ start: 0, end: 16, unit: 0 }, { start: 16, end: 20, unit: 4 }, ...chunks];
     },

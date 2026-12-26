@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { audit } from '../src/audit';
 import { parseHex } from '../src/bytes';
+import { codeText, decompile } from '../src/decompile';
 import { parseDump } from '../src/formats';
+import { findHypotheses, parseFacts } from '../src/hypotheses';
 import { dumpFromReading } from '../src/reading';
-import { analyze } from '../src/structure';
+import { analyze, valueOf } from '../src/structure';
 
 // Cases met in tags read with a phone and in dumps found online.
 
@@ -72,4 +74,71 @@ it('finds a checksum that covers each sector, even where little is written', () 
         9: '000000000000001000000000F8010000', 10: '0080C0FFFF1FFF00000000000000009B', 14: '00000000000000000000000000FF1FE2',
     }));
     expect(fields.filter(({ role }) => role === 'checksum').map(({ start }) => start)).toEqual(expect.arrayContaining([111, 239]));
+});
+
+describe('files with damage', () => {
+    it('lose only the byte that misses a digit', () => {
+        const lines = Array.from({ length: 64 }, (_, block) => `Block ${block}: ${block === 16 ? '7B B6 95 34 19 E5 4A 73 BC 36 0F A7 F8 1D 3F B' : '00 '.repeat(16).trim()}`);
+        const dump = open(`Filetype: Flipper NFC device\nVersion: 3\nDevice type: Mifare Classic\nUID: 0F 1C 44 FC\nATQA: 00 04\nSAK: 08\nMifare Classic type: 1K\nData format version: 2\n${lines.join('\n')}\n`);
+        expect([...dump.known.subarray(256, 272)]).toEqual([...Array(15).fill(1), 0]);
+        expect(dump.bytes[270]).toBe(0x3f);
+    });
+});
+
+describe('dates', () => {
+    const datesOf = (dump) => analyze(dump).fields.filter(({ role }) => role === 'date').map((field) => [field.start, field.type, valueOf(dump, field).slice(0, 10)]);
+    it('are read in the column where the rides of a card agree, not one byte before', () => {
+        // Same layout as an EasyCard: a sequence, then the time
+        const dump = classic({ 13: '610FCD6E52110F004A001232A4331200', 16: '6110CC6E520000004A001233AABBCC00', 17: '6100CA6E52000A004A00120511223300' });
+        expect(datesOf(dump).filter(([, type]) => type.startsWith('unix'))).toEqual([[209, 'unixle', '2013-10-28'], [257, 'unixle', '2013-10-28'], [273, 'unixle', '2013-10-28']]);
+    });
+    it('are not seen in text, round numbers and random bytes', () => {
+        expect(datesOf(classic({ 1: '504C4100000000000000000000000000' }))).toEqual([]);
+        expect(datesOf(classic({ 1: '00000000000000000000005F00000000' }))).toEqual([]);
+        expect(datesOf(classic({ 1: '610FCD52A3990F124A771232A4331288' }))).toEqual([]);
+    });
+});
+
+/** An SRI4K, blank but for the given blocks. */
+function sri4k(blocks) {
+    const all = Object.fromEntries(Array.from({ length: 128 }, (_, block) => [block, 'FFFFFFFF']));
+    return dumpFromReading({ kind: 'st25tb', uid: 'D0021C0102030405', blocks: { ...all, 255: 'FFFFFFFE', ...blocks } });
+}
+
+describe('ST memories', () => {
+    it('show blocks never written as padding', () => {
+        const { fields } = analyze(sri4k({ 8: '01020304' }));
+        expect(fields.filter(({ start, source }) => start >= 36 && source === 'auto').every(({ role }) => role === 'padding')).toBe(true);
+        const dump = sri4k({ 8: '01020304' });
+        const code = codeText(decompile(dump, analyze(dump)));
+        expect(code).toMatch(/\d+ FF bytes/);
+        expect(code).not.toContain('zero bytes');
+    });
+    it('show a backup whose blocks have a check byte that counts the address', () => {
+        const blocks = { 16: 'E1123456', 17: 'D7ABCDEF', 18: 'E0000102', 19: 'E4040013', 20: 'DD123456', 21: 'D3ABCDEF', 22: 'DC000102', 23: 'E0040013' };
+        const { fields } = analyze(sri4k(blocks));
+        expect(fields.filter(({ role }) => role === 'checksum').map(({ start }) => start)).toEqual([64, 68, 72, 76, 80, 84, 88, 92]);
+        expect(fields.find(({ start }) => start === 81).refs).toEqual([{ kind: 'copyOf', start: 65, end: 68 }]);
+        const other = analyze(sri4k({ ...blocks, 20: 'DE123456', 21: 'D4ABCDEF', 22: 'DD000102' })).fields;
+        expect(other.some(({ role }) => role === 'checksum')).toBe(false);
+    });
+});
+
+describe('hypotheses about small numbers', () => {
+    // Block 5 has the layout of a filament tag: weight and diameter; block 6 temperatures
+    const dump = classic({ 5: 'FF6A13FFE80300000000E03F00000000', 6: '3700080001002D00E600BE0000000000' });
+    const first = (sentence) => { const [best] = findHypotheses(dump, [], parseFacts(sentence)); return best && [best.start, best.type]; };
+    it('finds them where they make sense', () => {
+        expect(first('1000 g')).toEqual([84, 'u32le']);
+        expect(first('55 °C')).toEqual([96, 'u16le']);
+        expect(first('230 °C')).toEqual([104, 'u16le']);
+        expect(first('190')).toEqual([106, 'u16le']);
+        expect(first('77')).toBeUndefined();
+    });
+    it('finds numbers with decimals, also as floats', () => {
+        expect(first('1.75 mm')).toEqual([88, 'f32le']);
+        expect(first('5,5 h')).toEqual([96, 'u16le']);
+        expect(parseFacts('1.75 mm')).toEqual([{ raw: '1.75', kind: 'number', value: 1.75 }]);
+        expect(parseFacts('1.50')).toEqual([{ raw: '1.50', kind: 'amount', value: 150 }]);
+    });
 });

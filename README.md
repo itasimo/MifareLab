@@ -13,7 +13,7 @@ View, analyze, compare and convert MIFARE, NTAG and ST SRI/SRIX card dumps, on y
 ![Languages: English, Italian, German](https://img.shields.io/badge/languages-EN_·_IT_·_DE-9b6bff)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-2fb457)](LICENSE)
 
-[Get started](#get-started) · [Features](#features) · [Cards and files](#cards-and-files) · [Android](#android) · [Command line](#command-line) · [Development](#development)
+[Get started](#get-started) · [Features](#features) · [Cards and files](#cards-and-files) · [Desktop reader](#reading-cards-on-desktop) · [Android](#android) · [Command line](#command-line) · [Development](#development)
 
 [![MifareLab turns the bytes of a card into code, shows the MIFARE and NTAG cards it knows, then reads a card with a phone](docs/trailer.webp)](docs/trailer.mp4)
 
@@ -29,6 +29,21 @@ A dump is a copy of the memory of a card: hundreds of bytes that say nothing by 
 - **Clear**: every byte explains itself, and a lesson walks you through your first file
 - **Private**: it works offline, and your files stay on your device
 - **Read-only**: MifareLab does not write to cards and does not recover keys
+
+What it does today:
+
+| | |
+| --- | --- |
+| **Reads cards** | With the NFC of an Android phone, or on desktop with a PN532 reader on USB |
+| **Opens dumps** | From Proxmark3, Flipper Zero, MIFARE Classic Tool and others, and converts between them |
+| **Finds the structure by itself** | Values, dates, counters, texts, logs, backups and encrypted areas |
+| **Says how sure it is** | Each field is certain, likely or a guess, and the facts of the data sheets are kept apart |
+| **Identifies checksums** | It recognizes the known ones, and solves unknown 8 and 16-bit ones from examples |
+| **Compares dumps** | Up to 4 side by side, and any number over time in a project |
+| **Tests your ideas** | Write what you remember, and it shows the bytes that could hold it |
+| **Explains every byte** | In hex, as colored fields and as code, all in sync |
+| **Can be extended** | JavaScript plugins, templates to share, and one file for each kind of card |
+| **Makes reports** | HTML, PDF, CSV and JSON, also from the [command line](#command-line) |
 
 ## Get started
 
@@ -180,6 +195,15 @@ Chip names come from the block 0 patterns in the Proxmark3 client. A file can ma
 
 </details>
 
+## Reading cards on desktop
+
+Connect a **PN532** board through a USB serial adapter (CH340, CP210x, FTDI or Prolific), open *Read card* and put the card on the antenna. The app finds the reader by itself.
+
+- Set the switches of the board to **HSU**: both off on the common PN532 V2 and V3 modules
+- If the reader is not found, the driver of the adapter may be missing. On Windows, look in *Windows Update → Optional updates*
+- It is made to read **MIFARE Classic, Ultralight, NTAG** and **ST SRI, SRIX, SRT and ST25TB**. MIFARE Classic opens with the well-known public keys or the ones you add; what no key opens stays marked as not read
+- Nothing is ever written to the card
+
 ## Android
 
 The Android app has the same pages as the desktop one, arranged for a phone. It needs Android 7.0 or later.
@@ -204,9 +228,16 @@ node dist-cli/index.js report dumps/ --out reports/
 
 ## What comes next
 
-- [Reading cards from a USB reader on desktop](https://github.com/itasimo/MifareLab/issues/1). Help is welcome, above all if you have a reader
+- More USB readers, such as the ACR122U: [help is welcome](https://github.com/itasimo/MifareLab/issues/1), above all if you have one
+- Opening the traces recorded by a Proxmark3, to explain what card and reader say to each other
 
-So far the app was tested with example files and simulated readings, not with real cards. If a dump opens in the wrong way, please [open an issue](https://github.com/itasimo/MifareLab/issues).
+### What was tested
+
+- **Files**: 376 public files from GitHub. Every dump that opened was recognized as the card it says it is. The others were cards or file formats not supported, lists of keys, or damaged files
+- **Real cards**: an NTAG213 with an Android phone, and an ST SRI4K key fob with a PN532
+- **Not yet**: MIFARE Classic and Ultralight cards were only read in simulations
+
+If a dump opens in the wrong way, please [open an issue](https://github.com/itasimo/MifareLab/issues).
 
 ## Development
 
@@ -253,7 +284,7 @@ Android installs an update only if it is signed with the same key as before. To 
 └── design/          # Icon sources and unused font files (not shipped)
 ```
 
-The apps are thin: each one gives the interface its own `platform.js` and nothing else. The Android plugin only talks to the card; what the answers mean is decided by `packages/core/src/reading.js`, which has tests.
+The apps are thin: each one gives the interface its own `platform.js` and nothing else. The Android plugin and the PN532 reader (`apps/desktop/src-tauri/src/reader`) only talk to the card; what the answers mean is decided by `packages/core/src/reading.js`, which has tests.
 
 - **To add a file format**, write a module like the ones in `packages/core/src/formats` and list it in `index.js` there.
 - **To add a card**, add a file to `packages/core/cards`. The program finds it by itself: nothing else has to change. See [how a card file works](packages/core/cards/README.md).

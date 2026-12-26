@@ -97,10 +97,13 @@ function readUnits(fields, label) {
     const units = new Map();
     for (const [key, value] of fields) {
         const match = key.match(/^(Block|Page) (\d+)$/);
-        if (match && match[1] === label) units.set(Number(match[2]), parseHex(value));
+        if (match && match[1] === label) units.set(Number(match[2]), parseHex(repair(value)));
     }
     return units;
 }
+
+/** Some shared files lost a digit at the end of a line: only that byte is unknown, not the whole card. */
+const repair = (line) => line.replace(/(?<=^|\s)[0-9a-f](?=\s|$)/gi, '??');
 
 function readMeta(fields) {
     const meta = {};

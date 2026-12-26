@@ -2,10 +2,11 @@
  * Makes a dump of what a card answered to a reader. The reader only sends commands and hands over the answers; what
  * they mean, and what is missing, is decided here, so every reader gives the same result.
  */
+import { SYSTEM_BLOCK, chipCode } from '../cards/families/st25tb/memory';
 import { DumpError, parseHex } from './bytes';
 import { cardsOf } from './cards';
 import { blocksIn, firstBlockOf, keyBUsable } from './classic';
-import { classicFromBlocks, createUltralight, getAccess, getUid, mergeUnits } from './dump';
+import { classicFromBlocks, createDump, createUltralight, getAccess, getUid, mergeUnits } from './dump';
 import { FORMATS } from './formats';
 
 /** Format of dumps that come from a card and not from a file. */
@@ -15,12 +16,12 @@ const read = (hex) => parseHex(hex).bytes;
 
 /**
  * @typedef {Object} Reading Every value is hex text, unless it says otherwise
- * @property {'classic'|'pages'} kind
+ * @property {'classic'|'pages'|'st25tb'} kind
  * @property {string} uid
- * @property {string} atqa Most significant byte first
- * @property {number} sak
+ * @property {string} [atqa] Most significant byte first. Cards of type B have no ATQA and SAK
+ * @property {number} [sak]
  * @property {number} [sectors] Classic: how many the card has
- * @property {Object<string, string>} [blocks] Classic: the blocks that could be read
+ * @property {Object<string, string>} [blocks] Classic and ST: the blocks that could be read, by address
  * @property {{sector: number, keyA?: string, keyB?: string}[]} [keys] Classic: the keys that opened each sector
  * @property {Object<string, string>} [pages] Ultralight and NTAG: answers of READ, 16 bytes each, by first page
  * @property {string} [version]
@@ -33,9 +34,10 @@ const read = (hex) => parseHex(hex).bytes;
  * @param {number} [time] When it was read, in milliseconds since 1970
  */
 export function dumpFromReading(reading, time = Date.now()) {
-    const meta = { uid: read(reading.uid), atqa: [...read(reading.atqa)], sak: reading.sak };
+    const meta = { uid: read(reading.uid), atqa: [...read(reading.atqa ?? '')], sak: reading.sak };
     if (meta.atqa.length !== 2) delete meta.atqa;
-    const dump = reading.kind === 'classic' ? classic(reading, meta) : pages(reading, meta);
+    if (meta.sak === undefined) delete meta.sak;
+    const dump = { classic, pages, st25tb }[reading.kind](reading, meta);
     const uid = [...(getUid(dump) ?? [])].map((byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
     // Two readings of a card differ by when they were made. This works as a file name too.
     const [day, hour] = new Date(time - new Date(time).getTimezoneOffset() * 60000).toISOString().split('T');
@@ -97,6 +99,19 @@ function pages({ pages: answers, version, signature, counters = [] }, meta) {
         for (let page = first; length && page <= last; page++) known.fill(0, page * 4, page * 4 + length);
     }
     return dump;
+}
+
+/** ST cards: block 255 has the lock bits, and files keep it right after the last block of the memory. */
+function st25tb({ blocks }, meta) {
+    const { [SYSTEM_BLOCK]: system, ...memory } = blocks;
+    const count = Math.max(...Object.keys(memory).map(Number)) + 1;
+    const fitting = cardsOf('st25tb').filter(({ units }) => units > count); // One more than the memory: block 255
+    const card = fitting.find(({ codes }) => codes.includes(chipCode(meta.uid))) ?? fitting[0];
+    if (!count || !card) throw new DumpError('unsupportedSize', `${count}`);
+    const units = new Map(Object.entries(memory).map(([block, hex]) => [Number(block), parseHex(hex)]));
+    if (system) units.set(card.units - 1, parseHex(system));
+    const { bytes, known } = mergeUnits(units, card.units, 4);
+    return createDump('st25tb', bytes, known, meta, card);
 }
 
 /** The format that keeps the most of a dump read from a card. */

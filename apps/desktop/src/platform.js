@@ -1,7 +1,10 @@
-import { invoke, isTauri } from '@tauri-apps/api/core';
+import { Channel, invoke, isTauri } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
 const withBytes = (file) => ({ ...file, bytes: Uint8Array.from(file.bytes) });
+
+/** Commands can overtake each other, and a late `cancel` would stop the scan that comes after it. */
+let ending = Promise.resolve();
 
 const desktop = {
     kind: 'desktop',
@@ -25,6 +28,24 @@ const desktop = {
         stop: () => invoke('watch_stop'),
         /** Files that appeared since the last call, each with its time. */
         poll: async (extensions) => (await invoke('watch_poll', { extensions })).map(withBytes),
+    },
+    /** A PN532 on a USB serial port. It can be plugged in at any time, so its state is asked again and again. */
+    cardReader: {
+        isUsb: true,
+        status: () => invoke('reader_status'),
+        /** Waits for a card. See `Reading` in `packages/core/src/reading.js`. */
+        async scan(keys, onMessage) {
+            const mine = ending;
+            await mine;
+            if (mine !== ending) throw { code: 'cancelled', message: 'cancelled' };
+            const onProgress = new Channel();
+            onProgress.onmessage = onMessage;
+            return invoke('reader_scan', { keys, onProgress });
+        },
+        cancel() {
+            ending = invoke('reader_cancel').catch(console.error);
+            return ending;
+        },
     },
 };
 

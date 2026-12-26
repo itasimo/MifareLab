@@ -27,6 +27,31 @@ function pageReading(count, change = {}) {
     return { kind: 'pages', uid: '04A1B2C3D4E580', atqa: '0044', sak: 0, pages, ...change };
 }
 
+describe('ST cards', () => {
+    /** What a chip with this many blocks answers, with a block that holds its own number. */
+    const stReading = (code, count, change = {}) => {
+        const blocks = Object.fromEntries(Array.from({ length: count }, (_, block) => [block, block.toString(16).padStart(2, '0').repeat(4)]));
+        return { kind: 'st25tb', uid: `D002${(code << 2).toString(16).padStart(2, '0').toUpperCase()}0102030405`, blocks: { ...blocks, 5: 'FEFFFFFF', 6: 'FFFFFFFF', 255: 'FFFFFFFE' }, ...change };
+    };
+    it('are named by the code in the UID, with block 255 at the end', () => {
+        for (const [code, count, id] of [[3, 128, 'srix4k'], [7, 128, 'sri4k'], [15, 64, 'sri2k'], [6, 16, 'sri512'], [12, 16, 'srt512']]) {
+            const dump = dumpFromReading(stReading(code, count));
+            expect(dump.card.id).toBe(id);
+            expect(row(dump, count - 1, 4)).toBe((count - 1).toString(16).padStart(2, '0').toUpperCase().repeat(4));
+            expect(row(dump, count, 4)).toBe('FFFFFFFE');
+            expect(getSummary(dump)).toMatchObject({ unknownBytes: 0 });
+        }
+    });
+    it('keep what was not read as unknown, and can be saved', () => {
+        const dump = dumpFromReading(stReading(7, 128, { blocks: { 5: 'FEFFFFFF', 6: 'FFFFFFFF', 7: '01020304' } }));
+        expect(row(dump, 7, 4)).toBe('01020304');
+        expect(row(dump, 8, 4)).toBe('--------');
+        const whole = dumpFromReading(stReading(7, 128));
+        const format = bestFormat(whole);
+        expect([...parseDump('card.nfc', serializeDump(whole, format.id)).bytes]).toEqual([...whole.bytes]);
+    });
+});
+
 describe('MIFARE Classic', () => {
     it('puts the keys that worked in the trailers and leaves the others unknown', () => {
         const time = new Date(2026, 4, 3, 9, 8, 7).getTime();
