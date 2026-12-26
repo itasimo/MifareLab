@@ -110,7 +110,7 @@ export default function App() {
                     {DumpPage && main && page !== 'diff' && <SummaryBar dump={main} />}
                     <div className="@container/window flex min-h-0 flex-1 max-phone:flex-col">
                         <main className="min-h-0 min-w-0 flex-1">
-                            {OtherPage ? <OtherPage onNavigate={leaveTo} /> : main ? <DumpPage key={main.key} dump={main} at={at} onNavigate={leaveTo} /> : <EmptyState onNavigate={setPage} />}
+                            {OtherPage ? <OtherPage at={at} onNavigate={leaveTo} /> : main ? <DumpPage key={main.key} dump={main} at={at} onNavigate={leaveTo} /> : <EmptyState onNavigate={setPage} />}
                         </main>
                         {guide.length > 0 && page !== 'guide' ? <GuidePanel /> : lesson && <TutorialPanel dump={main} onNavigate={setPage} />}
                     </div>

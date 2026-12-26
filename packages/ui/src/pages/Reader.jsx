@@ -12,9 +12,15 @@ const PROBLEMS = ['noNfc', 'nfcOff', 'cardLost', 'phoneWithoutClassic', 'unsuppo
 const USB_TEXTS = ['pages', 'title', 'text', 'keysText', 'problem.noNfc.title', 'problem.noNfc.text', 'problem.unsupportedCard.text'];
 const textOf = (key) => `reader.${platform.cardReader.isUsb && USB_TEXTS.includes(key) ? 'usb.' : ''}${key}`;
 
-/** Reads a card with the phone or with a USB reader: it listens as long as the page is open. */
-export default function Reader() {
-    const { t, openReading, dumps, pickFiles } = useApp();
+/**
+ * Reads a card with the phone or with a USB reader: it listens as long as the page is open.
+ * @param {{at?: 'diff'|'project'}} props What the card is for: to be compared with the open dumps, or, one card after the
+ *   other, for the project. Otherwise it is opened
+ */
+export default function Reader({ at: target, onNavigate }) {
+    const { t, openReading, dumps, pickFiles, project } = useApp();
+    const isAdding = target === 'project' || (target === 'diff' && dumps.length > 0);
+    const [added, setAdded] = useState([]); // For the project: {id, name, card, isKnown}, newest first
     const { keys, saveKeys } = useKeys();
     const [status, setStatus] = useState(null); // {available, enabled, classic}
     const [progress, setProgress] = useState(null); // {done, total}
@@ -22,7 +28,7 @@ export default function Reader() {
     const [attempt, setAttempt] = useState(0);
     const [compare, setCompare] = useState(false);
     const latest = useRef();
-    useEffect(() => { latest.current = { keys, compare, openReading }; });
+    useEffect(() => { latest.current = { keys, compare: compare || (isAdding && target === 'diff'), openReading, addDumps: project.addDumps }; });
 
     // NFC is turned on in the settings of Android, so its state is asked again on the way back.
     useEffect(() => {
@@ -49,8 +55,15 @@ export default function Reader() {
         if (!isReady) return undefined;
         let isActive = true;
         const { keys: own } = latest.current;
-        platform.cardReader.scan([...own, ...PUBLIC_KEYS], (next) => isActive && setProgress(next)).then((reading) => {
-            if (isActive) latest.current.openReading(dumpFromReading(reading), latest.current.compare);
+        platform.cardReader.scan([...own, ...PUBLIC_KEYS], (next) => isActive && setProgress(next), { isNew: isAdding }).then(async (reading) => {
+            if (!isActive) return;
+            const dump = dumpFromReading(reading);
+            if (target !== 'project') return void latest.current.openReading(dump, latest.current.compare);
+            const isKnown = !latest.current.addDumps([dump]);
+            setAdded((list) => [{ id: crypto.randomUUID(), name: dump.name, card: dump.card.name, isKnown }, ...list]);
+            // A phone may see the same card again before it is taken away.
+            await new Promise((resolve) => { setTimeout(resolve, 1000); });
+            if (isActive) setAttempt((count) => count + 1);
         }).catch((error) => {
             if (!isActive || error?.code === 'cancelled') return;
             const code = error?.code ?? error?.message;
@@ -61,7 +74,7 @@ export default function Reader() {
             isActive = false;
             platform.cardReader.cancel().catch(console.error);
         };
-    }, [isReady, attempt, keys]);
+    }, [isReady, attempt, keys, isAdding, target]);
     const again = useCallback(() => {
         setProblem(null);
         setAttempt((count) => count + 1);
@@ -75,16 +88,19 @@ export default function Reader() {
             </div>
             <div className="contents low:my-auto low:flex low:max-w-md low:flex-col low:items-center low:gap-3">
             <div className="max-w-md" role="status">
-                <h1 className="text-2xl font-bold">{t(textOf(trouble ? `problem.${trouble}.title` : progress ? 'reading' : 'title'))}</h1>
+                <h1 className="text-2xl font-bold">{t(textOf(trouble ? `problem.${trouble}.title` : progress ? 'reading' : added.length ? 'next' : 'title'))}</h1>
                 <p className="mt-1 text-muted">{t(textOf(trouble ? `problem.${trouble}.text` : progress ? 'hold' : 'text'))}</p>
                 {problem?.detail && <p className="mt-1 text-sm break-words text-muted">{problem.detail}</p>}
             </div>
             {progress && <Progress {...progress} />}
+            {isAdding && !trouble && !progress && <p className="max-w-md rounded-lg border border-line p-3 text-sm">{t(`reader.for.${target}`)}</p>}
+            {added.length > 0 && <ul className="w-full max-w-md text-left" aria-label={t('project.added', { count: added.length })}>{added.map(({ id, name, card, isKnown }) => <li key={id} className="flex items-center gap-2 border-b border-line py-1"><Icon name={isKnown ? 'info' : 'check'} className="h-4 w-4 shrink-0 text-accent" /><span className="min-w-0 flex-1 truncate">{name}</span><span className="text-sm text-muted">{isKnown ? t('reader.known') : card}</span></li>)}</ul>}
+            {isAdding && <button className={`button px-5! ${added.length ? 'active' : ''}`} onClick={() => onNavigate(target)}>{t(added.length ? 'reader.done' : 'reader.back')}</button>}
             {trouble === 'nfcOff' && <button className="button active px-5! py-2!" onClick={() => platform.cardReader.openSettings()}>{t('reader.turnOn')}</button>}
             {problem && !isMissing && <button className="button active px-5! py-2!" onClick={again}>{t('reader.again')}</button>}
             {status?.available && !status.classic && !trouble && <p className="max-w-md rounded-lg border border-line p-3 text-sm">{t('reader.noClassic')}</p>}
-            {dumps.length > 0 && !trouble && <label className="flex items-center gap-2"><input type="checkbox" checked={compare} onChange={(event) => setCompare(event.target.checked)} />{t('reader.compare', { name: dumps[0].name })}</label>}
-            <button className="button flex items-center gap-2" onClick={() => pickFiles()}><Icon name="folder" />{t('reader.import')}</button>
+            {dumps.length > 0 && !trouble && !isAdding && <label className="flex items-center gap-2"><input type="checkbox" checked={compare} onChange={(event) => setCompare(event.target.checked)} />{t('reader.compare', { name: dumps[0].name })}</label>}
+            {!isAdding && <button className="button flex items-center gap-2" onClick={() => pickFiles()}><Icon name="folder" />{t('reader.import')}</button>}
             {status?.classic && <Keys keys={keys} onSave={saveKeys} />}
             </div>
         </div>

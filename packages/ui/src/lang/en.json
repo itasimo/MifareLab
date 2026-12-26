@@ -175,7 +175,11 @@
     "only": "Only show differences",
     "count": "{count} different bytes",
     "same": "The files are identical.",
-    "hint": "Add up to 3 files to compare with this one."
+    "hint": "Add up to 3 files to compare with this one.",
+    "hintReader": "Add up to 3 files or cards to compare with this one.",
+    "project": "From project",
+    "projectNone": "No other dump in the project can be compared with this one: it takes the same kind of card and memory size.",
+    "projectEmpty": "The project is empty. Cards you read are added to it by themselves."
   },
   "settings": {
     "tour": "App tour",
@@ -1093,7 +1097,8 @@
       "card": "of the card",
       "varying": "change over time",
       "unknown": "not read"
-    }
+    },
+    "scan": "Read cards"
   },
   "audit": {
     "title": "Configuration audit",
@@ -1600,6 +1605,14 @@
           "text": "It is not a MIFARE Classic, an Ultralight, an NTAG or an ST SRI, SRIX or ST25TB, so it cannot be read as a dump."
         }
       }
-    }
+    },
+    "next": "Next card",
+    "for": {
+      "diff": "The card will be compared with the open dumps. If it is the one you just read, lift it and put it back.",
+      "project": "Read as many cards as you want, one after the other: each goes into the project."
+    },
+    "known": "already there, unchanged",
+    "done": "Done",
+    "back": "Back"
   }
 }

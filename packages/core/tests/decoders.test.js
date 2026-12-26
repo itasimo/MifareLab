@@ -13,6 +13,8 @@ describe('field types', () => {
         ['ymd6', [0x27, 0x02, 0x30], undefined], ['days1997', [0, 0], '1997-01-01'], ['days2000', [0, 31], '2000-02-01'], ['minutes', [0x05, 0x9f], '23:59'], ['minutes', [0x05, 0xa0], undefined],
         // 2024-05-17 13:45:10 as a FAT date and time
         ['dosbe', [0x58, 0xb1, 0x6d, 0xa5], '2024-05-17 13:45:10'], ['dosdatele', [0xb1, 0x58], '2024-05-17'],
+        // The same day with day, month and years from 2000 in 5, 4 and 7 bits
+        ['dmy16be', [0x8a, 0x98], '2024-05-17'], ['dmy16le', [0x98, 0x8a], '2024-05-17'], ['dmy16be', [0x8e, 0x98], undefined],
         ['text', [0x43, 0x69, 0x61, 0x6f, 0, 0], 'Ciao'], ['text', [0xe8], 'è'], ['bool', [1], 'true'], ['bool', [2], undefined], ['hex', [1, 0xab], '01 AB'],
     ])('%s %j', (type, bytes, text) => expect(read(type, ...bytes)).toBe(text));
 

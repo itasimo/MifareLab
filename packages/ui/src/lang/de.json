@@ -175,7 +175,11 @@
     "only": "Nur Unterschiede anzeigen",
     "count": "{count} unterschiedliche Bytes",
     "same": "Die Dateien sind identisch.",
-    "hint": "Fügen Sie bis zu 3 Dateien zum Vergleich hinzu."
+    "hint": "Fügen Sie bis zu 3 Dateien zum Vergleich hinzu.",
+    "hintReader": "Füge bis zu 3 Dateien oder Karten hinzu, um sie mit dieser zu vergleichen.",
+    "project": "Aus dem Projekt",
+    "projectNone": "Kein anderer Dump im Projekt lässt sich mit diesem vergleichen: Kartentyp und Speichergröße müssen gleich sein.",
+    "projectEmpty": "Das Projekt ist leer. Gelesene Karten kommen von selbst hinein."
   },
   "settings": {
     "tour": "App-Tour",
@@ -1093,7 +1097,8 @@
       "card": "je Karte",
       "varying": "ändern sich",
       "unknown": "nicht gelesen"
-    }
+    },
+    "scan": "Karten lesen"
   },
   "audit": {
     "title": "Prüfung der Konfiguration",
@@ -1600,6 +1605,14 @@
           "text": "Sie ist keine MIFARE Classic, keine Ultralight, kein NTAG und keine ST SRI, SRIX oder ST25TB und lässt sich daher nicht als Dump lesen."
         }
       }
-    }
+    },
+    "next": "Nächste Karte",
+    "for": {
+      "diff": "Die Karte wird mit den offenen Dumps verglichen. Ist es die eben gelesene, heb sie an und lege sie wieder auf.",
+      "project": "Lies so viele Karten, wie du willst, eine nach der anderen: Jede kommt ins Projekt."
+    },
+    "known": "schon da, unverändert",
+    "done": "Fertig",
+    "back": "Zurück"
   }
 }

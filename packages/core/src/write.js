@@ -46,6 +46,11 @@ const toBcd = (text, size) => (text.length > size * 2 ? null : text.padStart(siz
 
 /** The plain number that a type stores for a value, as when it only takes some bits. */
 function toRaw(type, number) {
+    if (type.startsWith('dmy16')) {
+        const date = new Date(number * 1000);
+        const years = date.getUTCFullYear() - 2000;
+        return years < 0 || years > 127 ? null : (date.getUTCDate() << 11) | ((date.getUTCMonth() + 1) << 7) | years;
+    }
     if (type.startsWith('dos')) {
         const date = new Date(number * 1000);
         const years = date.getUTCFullYear() - 1980;
@@ -186,11 +191,11 @@ export function writeField(dump, field, text, { fields }, { follow = true } = {}
         for (let turn = 0; turn < 3; turn++) {
             let isStable = true;
             for (const target of open) {
-                const { algorithm, start, end, withUid } = target.refs.find(({ kind }) => kind === 'covers');
+                const { algorithm, start, end, withUid, offset } = target.refs.find(({ kind }) => kind === 'covers');
                 const rule = CHECKSUMS.find(({ id }) => id === algorithm);
                 if (!rule || !isKnown(next.known, start, end)) continue;
                 const uid = withUid ? getUid(next) : null;
-                const sum = rule.compute(uid ? Uint8Array.from([...uid, ...next.bytes.subarray(start, end)]) : next.bytes.subarray(start, end));
+                const sum = rule.compute(uid ? Uint8Array.from([...uid, ...next.bytes.subarray(start, end)]) : next.bytes.subarray(start, end), offset);
                 const bytes = toBytes(sum, rule.width, target.type.endsWith('le') || rule.width === 1);
                 if (bytes.every((byte, i) => next.bytes[target.start + i] === byte)) {
                     // The directory's was already updated with the byte.

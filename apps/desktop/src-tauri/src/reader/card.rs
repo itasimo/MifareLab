@@ -87,7 +87,14 @@ pub struct CardReader<'a> {
     is_cancelled: &'a dyn Fn() -> bool,
     /// How many sectors, pages or blocks were read, and how many there are (0 when unknown).
     on_progress: &'a dyn Fn(u32, u32),
+    /// UID of a card that was already read: it is left alone until it goes away.
+    skip: Option<String>,
+    /// Searches in a row that did not find it.
+    misses: u8,
 }
+
+/// A card that lies still can miss a search or two.
+const GONE_AFTER: u8 = 4;
 
 impl<'a> CardReader<'a> {
     pub fn new(link: &'a mut dyn Link, is_cancelled: &'a dyn Fn() -> bool, on_progress: &'a dyn Fn(u32, u32)) -> Answer<Self> {
@@ -95,7 +102,22 @@ impl<'a> CardReader<'a> {
         link.command(&[0x12, 0x04])?;
         // One try for each search, or the PN532 waits for a card for ever and cannot be stopped (7.3.1, item 5).
         link.command(&[0x32, 0x05, 0xff, 0x01, 0x01])?;
-        Ok(Self { link, is_cancelled, on_progress })
+        Ok(Self { link, is_cancelled, on_progress, skip: None, misses: 0 })
+    }
+
+    pub fn skipping(mut self, uid: Option<String>) -> Self {
+        self.skip = uid;
+        self
+    }
+
+    /// Whether this is the card to leave alone. Any other card, or none for a while, ends the wait.
+    fn is_skipped(&mut self, uid: Option<&[u8]>) -> bool {
+        let is_same = uid.is_some_and(|uid| self.skip.as_deref() == Some(hex(uid).as_str()));
+        self.misses = if is_same { 0 } else { self.misses.saturating_add(1) };
+        if (uid.is_some() && !is_same) || self.misses >= GONE_AFTER {
+            self.skip = None;
+        }
+        is_same
     }
 
     fn check_cancelled(&self) -> Answer<()> {
@@ -106,6 +128,9 @@ impl<'a> CardReader<'a> {
     pub fn poll(&mut self, keys: &[Key]) -> Answer<Option<Reading>> {
         self.check_cancelled()?;
         if let Some(card) = self.select_a()? {
+            if self.is_skipped(Some(&card.uid)) {
+                return Ok(None);
+            }
             let mut reading = Reading { uid: hex(&card.uid), atqa: Some(hex(&card.atqa)), sak: Some(card.sak), ..Reading::default() };
             if let Some(sectors) = sectors_of(card.sak) {
                 self.read_classic(&card, sectors, keys, &mut reading)?;
@@ -117,7 +142,11 @@ impl<'a> CardReader<'a> {
             return Ok(Some(reading));
         }
         self.check_cancelled()?;
-        let Some(uid) = self.select_st()? else { return Ok(None) };
+        let found = self.select_st()?;
+        if self.is_skipped(found.as_deref()) {
+            return Ok(None);
+        }
+        let Some(uid) = found else { return Ok(None) };
         self.read_st(uid).map(Some)
     }
 
@@ -487,6 +516,26 @@ mod tests {
             assert_eq!(code(Fake { leaves_after: 12, ..Fake::with(card) }), "cardLost");
         }
         assert!(read(&mut Fake { card: None, ..Fake::with(Card::Phone) }, &[]).unwrap().is_none());
+    }
+
+    #[test]
+    fn leaves_a_card_alone_until_it_goes_away() {
+        for (card, uid) in [(Card::Ntag { pages: 45 }, "04010203040506"), (Card::St { blocks: 16 }, "D0021C0102030405")] {
+            let mut fake = Fake::with(card);
+            let mut reader = CardReader::new(&mut fake, &|| false, &|_, _| {}).unwrap().skipping(Some(uid.to_owned()));
+            for _ in 0..10 {
+                assert!(reader.poll(&[]).unwrap().is_none());
+            }
+            // Another card is read at once.
+            reader.skip = Some("AABBCCDD".to_owned());
+            assert_eq!(reader.poll(&[]).unwrap().unwrap().uid, uid);
+        }
+        let mut empty = Fake { card: None, ..Fake::with(Card::Phone) };
+        let mut reader = CardReader::new(&mut empty, &|| false, &|_, _| {}).unwrap().skipping(Some("AABBCCDD".to_owned()));
+        for left in (0..GONE_AFTER).rev() {
+            assert!(reader.poll(&[]).unwrap().is_none());
+            assert_eq!(reader.skip.is_some(), left > 0);
+        }
     }
 
     #[test]

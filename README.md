@@ -202,6 +202,7 @@ Connect a **PN532** board through a USB serial adapter (CH340, CP210x, FTDI or P
 - Set the switches of the board to **HSU**: both off on the common PN532 V2 and V3 modules
 - If the reader is not found, the driver of the adapter may be missing. On Windows, look in *Windows Update → Optional updates*
 - It is made to read **MIFARE Classic, Ultralight, NTAG** and **ST SRI, SRIX, SRT and ST25TB**. MIFARE Classic opens with the well-known public keys or the ones you add; what no key opens stays marked as not read
+- *Read card* is also in **Diff**, to compare a card with the open dumps, and in **Project**, to read many cards one after the other. Diff can also take dumps *From project*. A card left on the reader is not read twice
 - Nothing is ever written to the card
 
 ## Android

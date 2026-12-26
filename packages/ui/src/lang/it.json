@@ -175,7 +175,11 @@
     "only": "Mostra solo le differenze",
     "count": "{count} byte diversi",
     "same": "I file sono identici.",
-    "hint": "Aggiungi fino a 3 file da confrontare con questo."
+    "hint": "Aggiungi fino a 3 file da confrontare con questo.",
+    "hintReader": "Aggiungi fino a 3 file o carte da confrontare con questo.",
+    "project": "Dal progetto",
+    "projectNone": "Nel progetto non ci sono altri dump da confrontare con questo: servono lo stesso tipo di carta e la stessa memoria.",
+    "projectEmpty": "Il progetto è vuoto. Le carte che leggi ci finiscono da sole."
   },
   "settings": {
     "tour": "Tour dell'app",
@@ -1093,7 +1097,8 @@
       "card": "propri della carta",
       "varying": "cambiano nel tempo",
       "unknown": "non letti"
-    }
+    },
+    "scan": "Leggi carte"
   },
   "audit": {
     "title": "Verifica della configurazione",
@@ -1600,6 +1605,14 @@
           "text": "Non è una MIFARE Classic, una Ultralight, un NTAG o una ST SRI, SRIX o ST25TB, quindi non si può leggere come dump."
         }
       }
-    }
+    },
+    "next": "Prossima carta",
+    "for": {
+      "diff": "La carta sarà confrontata con i dump aperti. Se è quella appena letta, sollevala e riappoggiala.",
+      "project": "Leggi tutte le carte che vuoi, una dopo l'altra: ognuna finisce nel progetto."
+    },
+    "known": "già presente, invariata",
+    "done": "Fatto",
+    "back": "Indietro"
   }
 }

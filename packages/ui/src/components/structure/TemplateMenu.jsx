@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { LIBRARY } from '@mifarelab/core/library';
 import { createTemplate } from '@mifarelab/core/templates';
 import { useApp } from '../../state/useApp';
+import { useDismiss } from '../../state/useDismiss';
 import { useStage } from '../../state/useStage';
 import Icon from '../Icon';
 
@@ -12,16 +13,7 @@ export default function TemplateMenu({ dump, analysis }) {
     const [open, setOpen] = useStage('templating', false);
     const [name, setName] = useState('');
     const root = useRef(null);
-    useEffect(() => {
-        if (!open) return undefined;
-        const close = (event) => { if (event.key === 'Escape' || (event.type === 'pointerdown' && !root.current.contains(event.target))) setOpen(false); };
-        window.addEventListener('pointerdown', close);
-        window.addEventListener('keydown', close);
-        return () => {
-            window.removeEventListener('pointerdown', close);
-            window.removeEventListener('keydown', close);
-        };
-    }, [open, setOpen]);
+    useDismiss(root, open, setOpen);
     const usable = templates.filter(({ family }) => family === dump.family);
     const known = settings.library ? LIBRARY.filter(({ family }) => family === dump.family) : [];
     const save = (event) => {

@@ -129,14 +129,14 @@ function findTrailers(cards) {
 /** A checksum that holds on the other cards but not on one: a bad copy, or data changed by hand. */
 function findChecksums(cards, fields) {
     for (const field of fields.filter(({ role }) => role === 'checksum')) {
-        const { algorithm, start, end, withUid } = field.refs.find(({ kind }) => kind === 'covers');
+        const { algorithm, start, end, withUid, offset } = field.refs.find(({ kind }) => kind === 'covers');
         const rule = CHECKSUMS.find(({ id }) => id === algorithm);
         const results = cards.map(({ dump }) => {
             const uid = withUid ? getUid(dump) : null;
             if (!isKnown(dump.known, start, end) || !isKnown(dump.known, field.start, field.end) || (withUid && !uid)) return null;
             const data = dump.bytes.subarray(start, end);
             if (!data.some(Boolean)) return null;
-            return rule.compute(uid ? Uint8Array.from([...uid, ...data]) : data) === storedChecksum(dump.bytes, field.start, rule.width, field.type.endsWith('le') ? 'le' : 'be');
+            return rule.compute(uid ? Uint8Array.from([...uid, ...data]) : data, offset) === storedChecksum(dump.bytes, field.start, rule.width, field.type.endsWith('le') ? 'le' : 'be');
         });
         const readers = results.filter((result) => result !== null);
         if (isMajority(readers.filter(Boolean).length, readers.length)) cards.forEach(({ findings }, i) => { if (results[i] === false) findings.push({ id: 'checksum', start: field.start, end: field.end, vars: { name: field.name } }); });

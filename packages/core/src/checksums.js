@@ -28,13 +28,25 @@ export function crc({ width, poly, init = 0, reflected = false, xorout = 0 }) {
     };
 }
 
-/** Well-known checksums. `id` is the function name in the decompiled view. */
+const sum = (data) => data.reduce((a, b) => a + b, 0);
+const xor = (data) => data.reduce((a, b) => a ^ b, 0);
+/** The two halves of every byte added up: small memories often keep their check in what is left of a block. */
+const nibbles = (data) => data.reduce((a, b) => a + (b >> 4) + (b & 15), 0);
+
+/**
+ * Well-known checksums. `id` is the function name in the decompiled view. Those that are `addressable` also take a
+ * number to count in, usually the address of the block: then a block copied to another place no longer passes.
+ * Those `inBlock` are only met in the byte left over in a small block, so they are not tried on longer data.
+ */
 export const CHECKSUMS = [
-    { id: 'xor8', name: 'XOR', width: 1, compute: (data) => data.reduce((a, b) => a ^ b, 0) },
-    { id: 'xor8_inv', name: 'XOR (inverted)', width: 1, compute: (data) => data.reduce((a, b) => a ^ b, 0xff) },
-    { id: 'sum8', name: 'Sum', width: 1, compute: (data) => data.reduce((a, b) => (a + b) & 255, 0) },
-    { id: 'sum8_inv', name: 'Sum (inverted)', width: 1, compute: (data) => data.reduce((a, b) => (a + b) & 255, 0) ^ 0xff },
-    { id: 'sum8_neg', name: 'Sum (negated)', width: 1, compute: (data) => -data.reduce((a, b) => a + b, 0) & 0xff },
+    { id: 'xor8', name: 'XOR', width: 1, addressable: true, compute: (data, offset = 0) => (xor(data) ^ offset) & 0xff },
+    { id: 'xor8_inv', name: 'XOR (inverted)', width: 1, addressable: true, compute: (data, offset = 0) => (xor(data) ^ offset ^ 0xff) & 0xff },
+    { id: 'sum8', name: 'Sum', width: 1, addressable: true, compute: (data, offset = 0) => (sum(data) + offset) & 0xff },
+    { id: 'sum8_inv', name: 'Sum (inverted)', width: 1, addressable: true, compute: (data, offset = 0) => ((sum(data) + offset) & 0xff) ^ 0xff },
+    { id: 'sum8_neg', name: 'Sum (negated)', width: 1, addressable: true, compute: (data, offset = 0) => -(sum(data) + offset) & 0xff },
+    { id: 'nibbles8', name: 'Sum of nibbles', width: 1, addressable: true, inBlock: true, compute: (data, offset = 0) => (nibbles(data) + offset) & 0xff },
+    { id: 'nibbles8_inv', name: 'Sum of nibbles (inverted)', width: 1, addressable: true, inBlock: true, compute: (data, offset = 0) => ((nibbles(data) + offset) & 0xff) ^ 0xff },
+    { id: 'nibbles8_neg', name: 'Sum of nibbles (negated)', width: 1, addressable: true, inBlock: true, compute: (data, offset = 0) => -(nibbles(data) + offset) & 0xff },
     { id: 'crc8', name: 'CRC-8', width: 1, compute: crc({ width: 8, poly: 0x07 }) },
     { id: 'crc8_mad', name: 'CRC-8 MAD', width: 1, compute: crc({ width: 8, poly: 0x1d, init: 0xc7 }) },
     { id: 'crc8_maxim', name: 'CRC-8 Maxim', width: 1, compute: crc({ width: 8, poly: 0x31, reflected: true }) },
@@ -70,7 +82,7 @@ export const MIN_EVIDENCE = 9;
 export function solveChecksum(samples, { at, width, ranges }) {
     const orders = width === 1 ? ['be'] : ['be', 'le'];
     const withUid = samples.every(({ uid }) => uid) ? [false, true] : [false];
-    const algorithms = CHECKSUMS.filter((algorithm) => algorithm.width === width);
+    const algorithms = CHECKSUMS.filter((algorithm) => algorithm.width === width && !algorithm.inBlock);
     const cases = ranges.flatMap(([start, end], rank) => withUid.map((uid) => {
         const seen = new Map();
         for (const sample of samples) {

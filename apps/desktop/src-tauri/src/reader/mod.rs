@@ -84,10 +84,10 @@ fn connect() -> Result<Pn532, ReadError> {
     Err(problem)
 }
 
-/// Waits for a card and reads it.
-fn scan(keys: &[Key], is_cancelled: &dyn Fn() -> bool, on_progress: &dyn Fn(u32, u32)) -> Result<Reading, ReadError> {
+/// Waits for a card and reads it. `skip` is the UID of one to leave alone until it is taken away.
+fn scan(keys: &[Key], skip: Option<String>, is_cancelled: &dyn Fn() -> bool, on_progress: &dyn Fn(u32, u32)) -> Result<Reading, ReadError> {
     let mut link = connect()?;
-    let mut reader = CardReader::new(&mut link, is_cancelled, on_progress)?;
+    let mut reader = CardReader::new(&mut link, is_cancelled, on_progress)?.skipping(skip);
     loop {
         if let Some(reading) = reader.poll(keys)? {
             return Ok(reading);
@@ -114,14 +114,14 @@ pub async fn reader_status() -> Status {
 }
 
 #[tauri::command]
-pub async fn reader_scan(state: State<'_, ReaderState>, keys: Vec<String>, on_progress: Channel<Progress>) -> Result<Reading, ReadError> {
+pub async fn reader_scan(state: State<'_, ReaderState>, keys: Vec<String>, skip: Option<String>, on_progress: Channel<Progress>) -> Result<Reading, ReadError> {
     let shared = state.inner().clone();
     let turn = shared.turn.fetch_add(1, Ordering::SeqCst) + 1;
     let keys: Vec<Key> = keys.iter().filter_map(|key| parse_key(key)).collect();
     let work = move || {
         let _port = shared.port.lock().unwrap_or_else(|broken| broken.into_inner());
         let is_cancelled = || shared.turn.load(Ordering::SeqCst) != turn;
-        scan(&keys, &is_cancelled, &|done, total| {
+        scan(&keys, skip, &is_cancelled, &|done, total| {
             let _ = on_progress.send(Progress { done, total });
         })
     };
@@ -154,7 +154,7 @@ mod tests {
         let start = std::time::Instant::now();
         let is_late = || start.elapsed().as_secs() > 20;
         let keys = [[0xff; 6], [0xa0, 0xa1, 0xa2, 0xa3, 0xa4, 0xa5], [0xd3, 0xf7, 0xd3, 0xf7, 0xd3, 0xf7]];
-        let reading = scan(&keys, &is_late, &|_, _| {}).unwrap();
+        let reading = scan(&keys, None, &is_late, &|_, _| {}).unwrap();
         println!("{}", serde_json::to_string(&reading).unwrap());
         eprintln!("{} ms", start.elapsed().as_millis());
     }

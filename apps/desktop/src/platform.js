@@ -5,6 +5,8 @@ const withBytes = (file) => ({ ...file, bytes: Uint8Array.from(file.bytes) });
 
 /** Commands can overtake each other, and a late `cancel` would stop the scan that comes after it. */
 let ending = Promise.resolve();
+/** UID of the last card that was read. */
+let last = null;
 
 const desktop = {
     kind: 'desktop',
@@ -34,13 +36,15 @@ const desktop = {
         isUsb: true,
         status: () => invoke('reader_status'),
         /** Waits for a card. See `Reading` in `packages/core/src/reading.js`. */
-        async scan(keys, onMessage) {
+        async scan(keys, onMessage, { isNew = false } = {}) {
             const mine = ending;
             await mine;
             if (mine !== ending) throw { code: 'cancelled', message: 'cancelled' };
             const onProgress = new Channel();
             onProgress.onmessage = onMessage;
-            return invoke('reader_scan', { keys, onProgress });
+            const reading = await invoke('reader_scan', { keys, skip: isNew ? last : null, onProgress });
+            last = reading.uid;
+            return reading;
         },
         cancel() {
             ending = invoke('reader_cancel').catch(console.error);

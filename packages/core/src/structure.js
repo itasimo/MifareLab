@@ -82,6 +82,7 @@ function runPasses(work, claimed) {
     addUidCopies(work);
     addTexts(work);
     addChecksums(work);
+    addAddressChecks(work);
     addBlockChecks(work);
     addColumns(work);
     addChanges(work);
@@ -335,7 +336,7 @@ function addChecksums(work) {
     for (const [key, contents] of samples) {
         const width = Number(key.at(-1));
         const list = [...contents.values()];
-        for (const algorithm of CHECKSUMS.filter((entry) => entry.width === width)) {
+        for (const algorithm of CHECKSUMS.filter((entry) => entry.width === width && !entry.inBlock)) {
             for (const order of width === 1 ? ['le'] : ['le', 'be']) {
                 for (const useUid of uid ? [false, true] : [false]) {
                     const hits = list.filter(({ bytes, at, from, to, uid: own }) => {
@@ -347,7 +348,7 @@ function addChecksums(work) {
                     });
                     if (!hits.length) continue;
                     // Bits of evidence: what the matches are worth, less the ways to pick them and the rules tried.
-                    const evidence = hits.length * width * 8 - log2Choose(list.length, hits.length) - Math.log2(samples.size * CHECKSUMS.length * 2);
+                    const evidence = hits.length * width * 8 - log2Choose(list.length, hits.length) - Math.log2(samples.size * CHECKSUMS.filter(({ inBlock }) => !inBlock).length * 2);
                     if (evidence >= MIN_EVIDENCE) found.push({ evidence, width, order, useUid, algorithm, hits });
                 }
             }
@@ -358,6 +359,59 @@ function addChecksums(work) {
             if (bytes !== work.bytes) continue;
             work.add({ start: at, end: at + width, type: width === 1 ? 'u8' : `u16${order}`, role: 'checksum', base: 'checksum', trust: evidence > 20 ? 'certain' : 'likely', refs: [{ kind: 'covers', start: from, end: to, algorithm: algorithm.id, withUid: useUid, valid: true }] });
         }
+    }
+}
+
+/** Below this many bits of evidence a rule tried on every block of a card could hold by chance. */
+const MIN_BLOCK_EVIDENCE = 16;
+
+/**
+ * Memories with small blocks often give up their first or last byte to check the other three. Many count the
+ * number of the block in too, so that a block copied to another address no longer passes. Each rule is tried on
+ * every block: one that holds in many of them is no coincidence. Blocks that hide their content another way do not
+ * pass, and are left alone.
+ */
+function addAddressChecks(work) {
+    const { bytes, size } = work;
+    if (work.keyed || size !== 4) return;
+    const units = work.chunks.flatMap(({ start, end }) => Array.from({ length: (end - start) / 4 }, (_, i) => start / 4 + i))
+        .filter((unit) => work.isFree(unit * 4, unit * 4 + 4) && isKnown(work.known, unit * 4, unit * 4 + 4) && !isEmpty(bytes, unit * 4, unit * 4 + 4));
+    const rules = CHECKSUMS.filter(({ width, addressable }) => width === 1 && addressable)
+        .flatMap((rule) => (rule.id.startsWith('xor') ? [0, 1] : [0, 1, -1]).map((sign) => ({ rule, sign })));
+    const places = [[0, 1, 4], [3, 0, 3]]; // Check byte, then the data it covers
+    let best = null;
+    for (const [check, from, to] of places) {
+        for (const { rule, sign } of rules) {
+            // Without the address, equal blocks are one piece of evidence; with it, every block is another.
+            const seen = new Set();
+            let tried = 0;
+            let hits = 0;
+            for (const unit of units) {
+                const data = bytes.subarray(unit * 4 + from, unit * 4 + to);
+                const key = sign ? unit : data.join();
+                if (seen.has(key)) continue;
+                seen.add(key);
+                tried++;
+                if (rule.compute(data, sign * unit) === bytes[unit * 4 + check]) hits++;
+            }
+            if (hits < 4) continue;
+            const evidence = hits * 8 - log2Choose(tried, hits) - Math.log2(rules.length * places.length);
+            if (evidence >= MIN_BLOCK_EVIDENCE && evidence > (best?.evidence ?? 0)) best = { evidence, rule, sign, check, from, to };
+        }
+    }
+    if (!best) return;
+    const { rule, sign, check, from, to } = best;
+    const contents = new Map(); // Data -> first block with it
+    for (const unit of units) {
+        const at = unit * 4;
+        const data = bytes.subarray(at + from, at + to);
+        if (rule.compute(data, sign * unit) !== bytes[at + check]) continue;
+        work.add({ start: at + check, end: at + check + 1, type: 'hex', role: 'checksum', base: 'check', trust: 'certain', refs: [{ kind: 'covers', start: at + from, end: at + to, algorithm: rule.id, offset: sign * unit, valid: true }] });
+        // The same data in another block, with its own check, is a backup.
+        const key = data.join();
+        const first = contents.get(key);
+        if (first === undefined) contents.set(key, unit);
+        else if (sign && new Set(data).size > 1) work.add({ start: at + from, end: at + to, type: 'hex', role: 'unknown', base: 'data', refs: [{ kind: 'copyOf', start: first * 4 + from, end: first * 4 + to }] });
     }
 }
 
@@ -405,37 +459,82 @@ const readDate = (bytes, at, type) => {
     return time !== null && time >= from && time <= to ? time : null;
 };
 const DATE_TYPES = ['unixle', 'unixbe', 'ymd8', 'dmy8', 'dosle', 'dosbe', 'ymd6', 'dmy6'];
+/** Dates in 16 bits fit two numbers in three: only a column of them, in a log, can tell. */
+const SHORT_DATES = ['dosdatele', 'dosdatebe', 'dmy16le', 'dmy16be'];
 
-/** Logs: at least three blocks in a row with a date, or a number that grows by one, in the same place. */
+/**
+ * Logs: at least three blocks in a row with a date, or a number that grows by one, in the same place. In memories
+ * with small blocks an entry is often a single block, so they are looked at one by one too.
+ */
 function addColumns(work) {
     const { bytes } = work;
-    const runs = [];
-    let previous = null;
-    for (const chunk of work.chunks) {
-        const partly = isKnown(work.known, chunk.start, chunk.end) && !isEmpty(bytes, chunk.start, chunk.end) && work.fields.every((field) => field.end <= chunk.start || field.start >= chunk.end || field.role === 'checksum' || isGiven(field));
-        if (partly && previous) runs.at(-1).push(chunk);
-        else if (partly) runs.push([chunk]);
-        previous = partly;
+    // Encrypted areas hold anything, dates included.
+    const blocks = work.size === 4 ? work.chunks.filter(({ start, end }) => !isDense(bytes.subarray(start, end))).flatMap(({ start, end }) => Array.from({ length: (end - start) / 4 }, (_, i) => ({ start: start + i * 4, end: start + i * 4 + 4 }))) : [];
+    for (const [rows, least] of [[blocks, 4], [work.chunks, 3]]) {
+        const runs = [];
+        let previous = null;
+        for (const row of rows) {
+            const partly = isKnown(work.known, row.start, row.end) && !isEmpty(bytes, row.start, row.end) && work.fields.every((field) => field.end <= row.start || field.start >= row.end || field.role === 'checksum' || isGiven(field));
+            if (partly && previous) runs.at(-1).push(row);
+            else if (partly) runs.push([row]);
+            previous = partly;
+        }
+        for (const run of runs.filter(({ length }) => length >= least)) addColumnsOf(work, run, least);
     }
-    for (const run of runs.filter(({ length }) => length > 2)) {
-        for (const type of DATE_TYPES) {
-            const { size } = TYPES[type];
-            for (let column = 0; column + size <= 16; column++) {
-                const times = run.map(({ start, end }) => (start + column + size <= end ? readDate(bytes, start + column, type) : null));
+}
+
+/**
+ * The times of a log are spread over the whole of their low half: seconds, or the time of day after a date. When
+ * that half is small in every entry, the high half is something else, such as a short date, and the low half a
+ * number of its own.
+ */
+function isSmallTail(bytes, places, type) {
+    if (!['unixle', 'unixbe', 'dosle', 'dosbe'].includes(type)) return false;
+    return places.length > 2 && places.every((at) => bytes[type.endsWith('le') ? at + 1 : at + 2] < 0x10);
+}
+
+/** Places of the values that are not null, in groups that follow each other. */
+function stretchesOf(values) {
+    const stretches = [];
+    values.forEach((value, i) => {
+        if (value === null) return;
+        if (i && values[i - 1] !== null) stretches.at(-1).push(i);
+        else stretches.push([i]);
+    });
+    return stretches;
+}
+
+/** `least` is how many entries in a row make a log. */
+function addColumnsOf(work, run, least) {
+    const { bytes } = work;
+    const length = run[0].end - run[0].start;
+    for (const type of [...DATE_TYPES, ...SHORT_DATES]) {
+        const { size } = TYPES[type];
+        // Short dates are easy to meet by chance, so they need a longer log.
+        const shortest = size < 3 ? Math.max(least, 4) : least;
+        for (let column = 0; column + size <= length; column++) {
+            const times = run.map(({ start }) => readDate(bytes, start + column, type));
+            // A log can begin or end next to a block of another kind, such as the pointer to its newest entry.
+            for (const stretch of stretchesOf(times)) {
+                const found = stretch.map((i) => times[i]);
+                // Only small blocks keep a log beside blocks of another kind, and then it needs one more entry.
+                const isPart = stretch.length < run.length;
+                if ((isPart && least < 4) || stretch.length < (isPart ? Math.max(shortest, 4) : shortest)) continue;
                 // Equal bytes everywhere are a constant; dates in a log differ.
-                if (times.includes(null) || new Set(times).size < 2 || Math.max(...times) - Math.min(...times) > 3 * YEAR) continue;
-                for (const { start } of run) work.add({ start: start + column, end: start + column + size, type, role: 'date', base: 'date' });
+                if (new Set(found).size < 2 || Math.max(...found) - Math.min(...found) > 3 * YEAR || isSmallTail(bytes, stretch.map((i) => run[i].start + column), type)) continue;
+                for (const i of stretch) work.add({ start: run[i].start + column, end: run[i].start + column + size, type, role: 'date', base: 'date' });
             }
         }
-        for (const type of ['u16le', 'u16be', 'u8']) {
-            const { size, number } = TYPES[type];
-            for (let column = 0; column + size <= 16; column++) {
-                const values = run.map(({ start }) => number(bytes.subarray(start + column, start + column + size)));
-                // A ring buffer jumps back once, where the newest entry meets the oldest.
-                const jumps = values.slice(1).filter((value, i) => value !== values[i] + 1);
-                const isRing = !jumps.length || (values.length > 3 && jumps.length === 1 && jumps[0] === Math.max(...values) - values.length + 1);
-                if (isRing) for (const { start } of run) work.add({ start: start + column, end: start + column + size, type, role: 'counter', base: 'sequence' });
-            }
+    }
+    for (const type of ['u16le', 'u16be', 'u8']) {
+        const { size, number } = TYPES[type];
+        for (let column = 0; column + size <= length; column++) {
+            if (run.length < Math.max(least, 3)) break;
+            const values = run.map(({ start }) => number(bytes.subarray(start + column, start + column + size)));
+            // A ring buffer jumps back once, where the newest entry meets the oldest.
+            const jumps = values.slice(1).filter((value, i) => value !== values[i] + 1);
+            const isRing = !jumps.length || (values.length > 3 && jumps.length === 1 && jumps[0] === Math.max(...values) - values.length + 1);
+            if (isRing) for (const { start } of run) work.add({ start: start + column, end: start + column + size, type, role: 'counter', base: 'sequence' });
         }
     }
 }

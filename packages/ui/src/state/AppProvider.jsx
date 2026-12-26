@@ -176,6 +176,8 @@ export default function AppProvider({ children }) {
             }
             return { ...dump, file: bytes, key: crypto.randomUUID() };
         }));
+        // The project keeps every reading, even one that cannot be compared: a card may not be there to be read again.
+        if (files[0].dump) addDumps(parsed);
         const next = compare ? [...dumps, ...parsed] : parsed;
         if (next.length > MAX_DIFF) throw new DumpError('tooMany');
         if (!next.every((dump) => isComparable(next[0], dump))) throw new DumpError('typeMismatch');
@@ -184,8 +186,7 @@ export default function AppProvider({ children }) {
             return;
         }
         setDumps(next);
-        // The project keeps every reading: a card may not be there to be read again.
-        if (settings.autoProject || files[0].dump) addDumps(parsed);
+        if (settings.autoProject && !files[0].dump) addDumps(parsed);
         if (compare && dumps.length) return;
         startTutorial(chapters ?? (settings.tutorial ? chaptersOf(next[0]).filter((id) => !settings.lessons[id]) : []));
     }), [attempt, dumps, settings.tutorial, settings.lessons, settings.plugins, settings.autoProject, startTutorial, readProject, addDumps, addTemplate, plugins]);
@@ -198,6 +199,9 @@ export default function AppProvider({ children }) {
         if (page) setGoal({ page });
         return setDumps(next.slice(0, MAX_DIFF).map((dump) => ({ ...dump, key: crypto.randomUUID() })));
     }, [dumps]);
+
+    /** Adds a dump that is already read to the comparison. */
+    const compareDump = useCallback((dump) => setDumps((current) => (current.length < MAX_DIFF ? [...current, { ...dump, key: crypto.randomUUID() }] : current)), []);
 
     /** Opens a dump that comes from a card, like a file in the format that keeps the most of it. */
     const openReading = useCallback((dump, compare = false) => {
@@ -260,7 +264,7 @@ export default function AppProvider({ children }) {
 
     const value = useMemo(() => ({
         t, settings, dumps, notice, loadFiles, openReading, pickFiles, removeDump, exportDump, editDump, undoEdit, redoEdit, showVersion, noteVersion, saveText, theme, goal, watch, ...plugins,
-        attempt, openDumps, project, ...templates,
+        attempt, openDumps, compareDump, project, ...templates,
         savePlugin: ({ name, source }) => saveText(`${name}.${PLUGIN_EXTENSION}`, new TextEncoder().encode(source)),
         saveSettings: () => saveText(`mifarelab.${SETTINGS_EXTENSION}`, new TextEncoder().encode(serializeSettings(settings))),
         resetSettings: () => setSettings((current) => ({ ...current, ...defaultSettings(), lang: current.lang })),
@@ -273,7 +277,7 @@ export default function AppProvider({ children }) {
         updateSettings: (change) => setSettings((current) => ({ ...current, ...change })),
         dismissNotice: () => setNotice(null),
         ...scene, // Last: it takes the place of the files, the project and the rest
-    }), [scene, startTour, moveTour, endTour, t, settings, dumps, notice, loadFiles, openReading, pickFiles, removeDump, exportDump, editDump, undoEdit, redoEdit, showVersion, noteVersion, saveText, attempt, openDumps, project, templates, plugins, watch, theme, goal, guide, openGuide, showGuide, backGuide, closeGuide, tutorial, startTutorial, moveTutorial, closeTutorial]);
+    }), [scene, startTour, moveTour, endTour, t, settings, dumps, notice, loadFiles, openReading, pickFiles, removeDump, exportDump, editDump, undoEdit, redoEdit, showVersion, noteVersion, saveText, attempt, openDumps, compareDump, project, templates, plugins, watch, theme, goal, guide, openGuide, showGuide, backGuide, closeGuide, tutorial, startTutorial, moveTutorial, closeTutorial]);
 
     return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

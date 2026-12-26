@@ -38,6 +38,8 @@ const DAYS_2000 = Date.UTC(2000, 0, 1) / 1000;
 
 /** FAT date: 7 bits of years from 1980, 4 of month, 5 of day. */
 const dosDate = (n) => day(1980 + (n >> 9), (n >> 5) & 15, n & 31);
+/** Day in 5 bits, month in 4, years from 2000 in 7: the order of FAT turned around, as in some vending keys. */
+const dmyDate = (n) => day(2000 + (n & 127), (n >> 7) & 15, n >> 11);
 /** FAT date in the high half and time in the low one: 5 bits of hours, 6 of minutes, 5 of seconds in steps of two. */
 const dosTime = (n) => {
     const date = dosDate(Math.floor(n / 65536));
@@ -93,6 +95,7 @@ export const TYPES = {
     unixle: date(4, little, 19, (n) => n, true), unixbe: date(4, big, 19, (n) => n, true),
     dosle: date(4, little, 19, dosTime), dosbe: date(4, big, 19, dosTime),
     dosdatele: date(2, little, 10, dosDate), dosdatebe: date(2, big, 10, dosDate),
+    dmy16le: date(2, little, 10, dmyDate), dmy16be: date(2, big, 10, dmyDate),
     ymd8: date(4, bcdDate(4, false), 10), dmy8: date(4, bcdDate(4, true), 10),
     ymd6: date(3, bcdDate(2, false), 10), dmy6: date(3, bcdDate(2, true), 10),
     days1970: date(2, big, 10, (n) => n * DAY),

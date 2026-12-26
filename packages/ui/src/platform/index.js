@@ -15,7 +15,7 @@ import { web } from './web';
  * @property {{minimize: Function, maximize: Function, close: Function}|null} windowControls
  * @property {((open: boolean) => Promise<void>)|null} setDevTools
  * @property {{status: Function, pick: Function, stop: Function, poll: Function}|null} watcher Follows a folder
- * @property {{status: Function, scan: Function, cancel: Function, openSettings?: Function, isUsb?: boolean}|null} cardReader Reads cards with the phone, or with a USB reader
+ * @property {{status: Function, scan: Function, cancel: Function, openSettings?: Function, isUsb?: boolean}|null} cardReader Reads cards with the phone, or with a USB reader. `scan(keys, onProgress, {isNew})`: with `isNew`, the card read before has to be taken away first
  * @property {((onFiles: (files: Object[]) => void) => () => void)|null} onFilesReceived Files sent by other apps
  * @property {((background: string, isDark: boolean) => Promise<void>)|null} setColors Colors the bars of the system
  */

@@ -420,6 +420,8 @@ body {
     .bar { gap: 0.25rem; overflow-x: auto; padding-inline: 0.75rem; font-size: 0.875rem; }
     .bar > * { flex-shrink: 0; }
     .bar::-webkit-scrollbar { display: none; }
+    /* What scrolls also cuts: an open menu has to come out. */
+    .bar:has(> .relative > [aria-expanded="true"]) { overflow: visible; }
 }
 /* Fingers are wider than a pointer. */
 @media (hover: none) and (pointer: coarse) {

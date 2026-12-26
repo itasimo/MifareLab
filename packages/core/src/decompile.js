@@ -151,7 +151,7 @@ function declaration(field, nameToken) {
 function value(field, { dump, nameAt, uidName }) {
     const covers = field.refs.find(({ kind }) => kind === 'covers');
     if (covers) {
-        return [call(covers.algorithm), plain('('), ...(covers.withUid ? [uidName(), plain(', ')] : []), plain('&'), nameAt(covers.start), plain(', '), number(String(covers.end - covers.start)), plain(')'), ...(covers.valid ? [] : [comment(' /* does not match */')])];
+        return [call(covers.algorithm), plain('('), ...(covers.withUid ? [uidName(), plain(', ')] : []), plain('&'), nameAt(covers.start), plain(', '), number(String(covers.end - covers.start)), ...(covers.offset ? [plain(covers.offset < 0 ? ', -' : ', '), number(`0x${Math.abs(covers.offset).toString(16).toUpperCase()}`)] : []), plain(')'), ...(covers.valid ? [] : [comment(' /* does not match */')])];
     }
     const copy = field.refs.find(({ kind }) => kind === 'copyOf');
     if (copy) return [nameAt(copy.start)];

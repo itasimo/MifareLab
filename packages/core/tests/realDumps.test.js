@@ -122,6 +122,47 @@ describe('ST memories', () => {
         const other = analyze(sri4k({ ...blocks, 20: 'DE123456', 21: 'D4ABCDEF', 22: 'DD000102' })).fields;
         expect(other.some(({ role }) => role === 'checksum')).toBe(false);
     });
+
+    /** Blocks whose bytes in memory are `data` and a check made by `rule` from them and the block number. */
+    const checked = (first, datas, rule, at) => Object.fromEntries(datas.map((data, i) => {
+        const block = first + i;
+        const memory = [...data];
+        memory.splice(at, 0, rule(data, block) & 0xff);
+        return [block, memory.map((byte) => byte.toString(16).padStart(2, '0')).join('')];
+    }));
+    const DATA = [[0x12, 0x34, 0x56], [0x00, 0x07, 0xd0], [0xa1, 0x02, 0x33], [0x41, 0x42, 0x43], [0x10, 0x00, 0x01], [0x7f, 0x80, 0x81]];
+    it.each([
+        ['sum8', -1, 3, (data, block) => data[0] + data[1] + data[2] - block],
+        ['xor8_inv', 1, 0, (data, block) => ~(data[0] ^ data[1] ^ data[2] ^ block)],
+        ['nibbles8', 0, 3, (data) => data.reduce((sum, byte) => sum + (byte >> 4) + (byte & 15), 0)],
+    ])('find the rule of a check byte in every block: %s', (algorithm, sign, at, rule) => {
+        const dump = sri4k(checked(40, DATA, rule, at));
+        const checks = analyze(dump).fields.filter(({ role }) => role === 'checksum');
+        expect(checks.map(({ start }) => start)).toEqual(DATA.map((_, i) => (40 + i) * 4 + at));
+        expect(checks[1].refs[0]).toMatchObject({ kind: 'covers', algorithm, offset: sign * 41, start: 41 * 4 + (at ? 0 : 1) });
+        if (sign) expect(codeText(decompile(dump, analyze(dump)))).toContain(`${algorithm}(`);
+        // A block that breaks the rule is left alone; the others still follow it.
+        const broken = analyze(sri4k({ ...checked(40, DATA, rule, at), 42: 'A1023300' })).fields.filter(({ role }) => role === 'checksum');
+        expect(broken.map(({ start }) => start)).not.toContain(42 * 4 + at);
+    });
+    it('do not see a check byte in plain data', () => {
+        const plain = Object.fromEntries(DATA.map((data, i) => [40 + i, [...data, 0x5a + i].map((byte) => byte.toString(16).padStart(2, '0')).join('')]));
+        expect(analyze(sri4k(plain)).fields.some(({ role }) => role === 'checksum')).toBe(false);
+    });
+    it('find a log with a short date in every block, beside a block of another kind', () => {
+        // Day, month and years in 16 bits, then an amount; the block after the log points at its newest entry.
+        const entries = (count, type) => Object.fromEntries(Array.from({ length: count }, (_, i) => {
+            const date = type === 'dos' ? ((44 << 9) | (5 << 5) | (10 + i)) : (((10 + i) << 11) | (5 << 7) | 24);
+            return [60 + i, (date * 65536 + 100 * i + 25).toString(16).padStart(8, '0')];
+        }));
+        for (const type of ['dos', 'dmy']) {
+            const dump = sri4k({ ...entries(5, type), 65: '9C3A77E1' });
+            const dates = analyze(dump).fields.filter(({ role }) => role === 'date');
+            expect(dates.map((field) => [field.start, valueOf(dump, field)])).toEqual(Array.from({ length: 5 }, (_, i) => [(60 + i) * 4, `2024-05-${10 + i}`]));
+            // Three short dates in a row are too easy to meet by chance.
+            expect(analyze(sri4k(entries(3, type))).fields.some(({ role }) => role === 'date')).toBe(false);
+        }
+    });
 });
 
 describe('hypotheses about small numbers', () => {

@@ -2,10 +2,12 @@ import { useMemo } from 'react';
 import { HexBytes } from '../components/Bytes';
 import FinderPanel from '../components/FinderPanel';
 import Icon from '../components/Icon';
+import ProjectMenu from '../components/ProjectMenu';
 import { RowInfo } from '../components/InfoButton';
 import { MAX_DIFF, diffDumps } from '@mifarelab/core/diff';
 import { getSections, unitSize, unitNumber } from '@mifarelab/core/dump';
 import { unitOfInfo } from '../guide';
+import { platform } from '../platform';
 import { useApp } from '../state/useApp';
 import { useStage } from '../state/useStage';
 
@@ -15,7 +17,7 @@ const WIDE = { 1: '', 2: '@min-[56rem]/window:grid-cols-[repeat(16,max-content)]
 const NARROW = { 1: '', 2: 'max-phone:max-w-32', 3: 'max-phone:max-w-18', 4: 'max-phone:max-w-14' };
 
 /** Compares up to 4 dumps side by side. Equal colors mean equal values. */
-export default function Diff() {
+export default function Diff({ onNavigate }) {
     const { t, dumps, pickFiles, removeDump, showGuide } = useApp();
     const [onlyDifferences, setOnlyDifferences] = useStage('onlyDifferences', false);
     const [finding, setFinding] = useStage('finding', false);
@@ -32,7 +34,7 @@ export default function Diff() {
     return (
         <div className="flex h-full flex-col">
             <div className="bar @container flex h-12 shrink-0 items-center gap-x-4 border-b border-line px-5 whitespace-nowrap">
-                <span className="min-w-0 flex-1 truncate max-phone:text-xs max-phone:leading-tight max-phone:whitespace-normal">{!comparing ? t('diff.hint') : count ? t('diff.count', { count }) : t('diff.same')}</span>
+                <span className="min-w-0 flex-1 truncate max-phone:text-xs max-phone:leading-tight max-phone:whitespace-normal">{!comparing ? t(platform.cardReader ? 'diff.hintReader' : 'diff.hint') : count ? t('diff.count', { count }) : t('diff.same')}</span>
                 <label data-tour="only" className={`flex items-center gap-2 ${comparing ? '' : 'max-phone:hidden'} max-phone:min-w-0 max-phone:flex-1 max-phone:basis-0 max-phone:text-xs max-phone:leading-tight max-phone:whitespace-normal`}>
                     <input type="checkbox" className="shrink-0" checked={onlyDifferences} disabled={!comparing} onChange={(event) => setOnlyDifferences(event.target.checked)} />
                     {t('diff.only')}
@@ -41,6 +43,10 @@ export default function Diff() {
                 <button className="button flex items-center gap-1" aria-label={t('diff.add')} title={t('diff.add')} disabled={dumps.length >= MAX_DIFF} onClick={() => pickFiles(true)}>
                     <Icon name="plus" className="h-4 w-4" /><span className="hidden @3xl:inline">{t('diff.add')}</span>
                 </button>
+                {platform.cardReader && <button className="button flex items-center gap-1" aria-label={t('nav.reader')} title={t('nav.reader')} disabled={dumps.length >= MAX_DIFF} onClick={() => onNavigate('reader', 'diff')}>
+                    <Icon name="waves" className="h-4 w-4" /><span className="hidden @3xl:inline">{t('nav.reader')}</span>
+                </button>}
+                <ProjectMenu />
             </div>
             <div className="flex min-h-0 flex-1 max-phone:flex-col">
             <div className="min-w-0 flex-1 overflow-auto" onClick={(event) => { const unit = unitOfInfo(event); if (unit !== null) showGuide({ unit }); }}>

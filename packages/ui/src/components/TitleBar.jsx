@@ -4,6 +4,7 @@ import { NFC_FORMAT, bestFormat } from '@mifarelab/core/reading';
 import { TOPIC_BY_PAGE } from '../guide';
 import { platform } from '../platform';
 import { useApp } from '../state/useApp';
+import { useDismiss } from '../state/useDismiss';
 import { useStage } from '../state/useStage';
 import { chaptersOf } from '../tutorial';
 import Icon from './Icon';
@@ -59,19 +60,7 @@ function ExportMenu({ dump }) {
     const preferred = settings.exportFormat === 'same' ? (dump.format === NFC_FORMAT ? bestFormat(dump).id : dump.format) : settings.exportFormat;
     const [open, setOpen] = useStage('exporting', false);
     const root = useRef(null);
-
-    useEffect(() => {
-        if (!open) return undefined;
-        const close = (event) => {
-            if (event.key === 'Escape' || (event.type === 'pointerdown' && !root.current.contains(event.target))) setOpen(false);
-        };
-        window.addEventListener('pointerdown', close);
-        window.addEventListener('keydown', close);
-        return () => {
-            window.removeEventListener('pointerdown', close);
-            window.removeEventListener('keydown', close);
-        };
-    }, [open, setOpen]);
+    useDismiss(root, open, setOpen);
 
     return (
         <div ref={root} className="relative">
