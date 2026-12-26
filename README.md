@@ -34,7 +34,7 @@ What it does today:
 
 | | |
 | --- | --- |
-| **Reads cards** | With the NFC of an Android phone, or on desktop with a PN532 reader on USB |
+| **Reads cards** | With the NFC of an Android phone, or on desktop with a PN532 reader on USB (partial support) |
 | **Opens dumps** | From Proxmark3, Flipper Zero, MIFARE Classic Tool and others, and converts between them |
 | **Finds the structure by itself** | Values, dates, counters, texts, logs and their pointers, backups, fields hidden by XOR and encrypted areas |
 | **Says how sure it is** | Each field is certain, likely or a guess, and the facts of the data sheets are kept apart |
@@ -71,6 +71,7 @@ No card at hand? Open **Learn → Examples**: 17 examples with invented data cov
 Open a file and **Structure** lays it out like a decompiler: values and their backups, dates, counters, texts, logs, and checksums with the rule behind them. Hex and code scroll together, and every block shows who can read or write it.
 
 - Rename fields, change their type or split them into bits
+- **Same field elsewhere**: define `250` as `2.50 €` once, and it lists the places that are probably the same thing, such as the other entries of a log and the copies, with their values. They are found from the layout of the card, never because a value looks alike, and only the ones you tick are defined
 - **Edit by value**: change `1250` to `2000`, and the bytes, inverted copies, backup and known checksums follow
 - **Hypotheses**: write "paid €1.50 at 17:42" and get the fields that could hold it
 - **Tools**: search with wildcards, a solver for unknown 8 and 16-bit checksums, a map of entropy and equal blocks
@@ -108,7 +109,7 @@ Open a file and **Structure** lays it out like a decompiler: values and their ba
 | **History** | Every edit, with notes, and a click to go back or forward |
 | **Scripts** | Small JavaScript programs that add fields, checks and formats. They run isolated, without network or files |
 | **Followed folder** | On desktop, new dumps saved by another program are compared with the last one of the same card |
-| **Your way** | Four menu layouts, light and dark themes, colors, text size, and a tour that explains it all |
+| **Your way** | Four menu layouts, light and dark themes, colors, text size, and a tour that explains it all. Drag the edge of a panel to make it bigger, such as the bytes against the code in Structure; a double click brings it back |
 
 ## Cards and files
 
@@ -197,6 +198,8 @@ Chip names come from the block 0 patterns in the Proxmark3 client. A file can ma
 
 ## Reading cards on desktop
 
+> **Partial support.** Reading on desktop was tested only with a PN532 board, and on a real card only with an ST SRI4K key fob. Other readers are not supported yet, and the other cards were tested only in simulations.
+
 Connect a **PN532** board through a USB serial adapter (CH340, CP210x, FTDI or Prolific), open *Read card* and put the card on the antenna. The app finds the reader by itself.
 
 - Set the switches of the board to **HSU**: both off on the common PN532 V2 and V3 modules
@@ -235,7 +238,8 @@ node dist-cli/index.js report dumps/ --out reports/
 ### What was tested
 
 - **Files**: 376 public files from GitHub. Every dump that opened was recognized as the card it says it is. The others were cards or file formats not supported, lists of keys, or damaged files
-- **Real cards**: an NTAG213 with an Android phone, and an ST SRI4K key fob with a PN532
+- **Real cards**: an NTAG213 with an Android phone, and an ST SRI4K key fob with a PN532 V2 on Windows. On the key fob the analysis found by itself the check byte of each block, which counts the block address, the dates of its log and its production date
+- **Analysis**: every new pattern (checks that count the address, fields hidden by XOR, log pointers, day counts, copies) has tests with made-up data, and was run again on the 376 public files to make sure it adds nothing false. On them, *Same field elsewhere* offers places for about one field in eight
 - **Not yet**: MIFARE Classic and Ultralight cards were only read in simulations
 
 If a dump opens in the wrong way, please [open an issue](https://github.com/itasimo/MifareLab/issues).

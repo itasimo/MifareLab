@@ -6,6 +6,7 @@ import { unitNumber, unitSize } from '@mifarelab/core/dump';
 import { overlap, referrersOf, toIdentifier } from '@mifarelab/core/structure';
 import { editableText, encodeField, writeField } from '@mifarelab/core/write';
 import { useApp } from '../../state/useApp';
+import SimilarPlaces from './SimilarPlaces';
 
 const GROUPS = ['number', 'date', 'text', 'raw'];
 const INPUT = 'min-w-0 rounded-md border border-line bg-surface px-2 py-0.5';
@@ -13,7 +14,7 @@ const INPUT = 'min-w-0 rounded-md border border-line bg-surface px-2 py-0.5';
 /** Names and types the selection, and shows everything it could mean. */
 export default function FieldEditor({ dump, selection, current, analysis, onShow, onSelect }) {
     const { t, attempt, editDump, showInfo, settings } = useApp();
-    const { program: { fields }, user, setField, resetFields } = analysis;
+    const { program: { fields }, user, setField, defineFields, resetFields } = analysis;
     const [draft, setDraft] = useState(() => ({
         name: current?.name ?? '', type: current?.type ?? 'hex', bits: current?.bits ?? null, lsb: Boolean(current?.lsb),
         scale: current?.scale ?? '', unit: current?.unit ?? '', comment: current?.comment ?? '',
@@ -95,6 +96,7 @@ export default function FieldEditor({ dump, selection, current, analysis, onShow
                 <label className="contents"><span className="text-muted">{t('structure.comment')}</span><input className={INPUT} maxLength={200} value={draft.comment} onChange={(event) => change({ comment: event.target.value })} /></label>
             </form>
             <div className="min-w-60 flex-1">
+                {current?.source === 'user' && <SimilarPlaces dump={dump} field={current} saved={user.find((other) => other.start === current.start && other.end === current.end)} fields={fields} onApply={defineFields} onSelect={onSelect} />}
                 {uses.length > 0 && <p className="mb-1.5 flex flex-wrap gap-1.5">{uses.slice(0, 12).map(({ kind, target }, i) => <button key={`${kind}${target.id}${i}`} className="chip" onClick={() => onShow(target.id)}><span className="text-muted">{t(`structure.ref.${kind}`)}</span> {target.name}</button>)}</p>}
                 <ul data-tour="readings" className="grid grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))] gap-x-3" aria-label={t('structure.readings')}>
                     {readings.map(({ type, start: from, end: to, text }) => (

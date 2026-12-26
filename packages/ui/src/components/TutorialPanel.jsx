@@ -3,6 +3,7 @@ import { blocksIn, firstBlockOf } from '@mifarelab/core/classic';
 import { getAccess } from '@mifarelab/core/dump';
 import { resolveStep } from '../tutorial';
 import { useApp } from '../state/useApp';
+import { Panel } from './Resizer';
 import { AccessTable } from './FieldPopup';
 import { Fields } from './GuidePanel';
 import Icon from './Icon';
@@ -22,7 +23,7 @@ export default function TutorialPanel({ dump, onNavigate }) {
     useEffect(() => body.current.focus(), [index]);
     const access = step.sector !== undefined && getAccess(dump, step.sector);
     return (
-        <aside className="side-panel flex w-96 shrink-0 flex-col border-l border-line" aria-label={t('nav.tutorial')}>
+        <Panel as="aside" id="side" edge="left" min={240} reserve={320} className="side-panel shrink-0 border-l border-line w-96" inner="flex-col" aria-label={t('nav.tutorial')}>
             <div className="flex items-center gap-2 border-b border-line p-2 pl-4">
                 <Icon name="lesson" className="h-6 w-6 text-accent" />
                 <div className="min-w-0 flex-1 leading-tight">
@@ -52,7 +53,7 @@ export default function TutorialPanel({ dump, onNavigate }) {
                 {!last && <button className="button text-muted" onClick={() => moveTutorial(nextChapter, chapter)}>{t('tutorial.skip')}</button>}
                 <button className="button active ml-auto flex items-center gap-1 px-4!" onClick={() => (last ? closeTutorial() : moveTutorial(index + 1))}>{t(last ? 'tutorial.finish' : 'tutorial.forward')}{!last && <Icon name="next" className="h-4 w-4" />}</button>
             </div>
-        </aside>
+        </Panel>
     );
 }
 

@@ -30,9 +30,14 @@ function useFields(dump) {
         const clean = cleanField(field, size);
         save([...fields.filter((other) => !overlap(other, clean)), clean]);
     }, [fields, save, size]);
+    /** Defines several fields at once, as the places the user picked that mean the same as another. */
+    const defineFields = useCallback((list) => {
+        const clean = list.map((field) => cleanField(field, size));
+        save([...fields.filter((other) => !clean.some((field) => overlap(other, field))), ...clean]);
+    }, [fields, save, size]);
     /** Goes back to the automatic analysis in a range. */
     const resetFields = useCallback(({ start, end }) => save(fields.filter((field) => field.start >= end || field.end <= start)), [fields, save]);
-    return { user: fields, setField, resetFields };
+    return { user: fields, setField, defineFields, resetFields };
 }
 
 const NONE = [];
@@ -44,7 +49,7 @@ const NONE = [];
 export function useAnalysis(dump) {
     const { dumps, templates, project, stage, settings } = useApp();
     const plugins = usePluginReading(dump);
-    const { user: saved, setField, resetFields } = useFields(dump);
+    const { user: saved, setField, defineFields, resetFields } = useFields(dump);
     const user = stage ? NONE : saved;
     const [chosen, setChosen] = useState(null); // Name of a template, '' for none, null for the one that fits
     const card = getCardKey(dump);
@@ -63,5 +68,5 @@ export function useAnalysis(dump) {
         return chosen === null ? findTemplate(dump, templates) ?? findTemplate(dump, known) : [...templates, ...known].find(({ name }) => name === chosen) ?? null;
     }, [chosen, dump, templates, settings.library]);
     const program = useMemo(() => analyze(dump, { siblings, user, template, plugins: plugins.fields, minTrust: settings.minTrust }), [dump, siblings, user, template, plugins, settings.minTrust]);
-    return { program, plugins, siblings, template, user, setField, resetFields, chooseTemplate: setChosen };
+    return { program, plugins, siblings, template, user, setField, defineFields, resetFields, chooseTemplate: setChosen };
 }

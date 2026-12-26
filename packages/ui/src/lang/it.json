@@ -973,6 +973,8 @@
       "unixbe": "Unix BE",
       "dosbe": "DOS BE",
       "dosdatebe": "Data DOS BE",
+      "dmy16le": "Data GG/MM/AA LE",
+      "dmy16be": "Data GG/MM/AA BE",
       "bcd": "BCD",
       "bool": "Sì/no",
       "ymd8": "AAAAMMGG",
@@ -1620,5 +1622,17 @@
     "known": "già presente, invariata",
     "done": "Fatto",
     "back": "Indietro"
+  },
+  "resize": "Cambia la dimensione",
+  "resizeHint": "Trascina per cambiare la dimensione. Doppio clic: torna com’era.",
+  "similar": {
+    "title": "Posti che probabilmente sono la stessa cosa: {count}",
+    "hint": "Trovati da come è fatta la carta, non dai valori: stesso punto in blocchi fatti allo stesso modo, e copie. Scegli tu quali definire allo stesso modo.",
+    "layout": "stessa struttura",
+    "copy": "copia",
+    "all": "Tutti",
+    "none": "Nessuno",
+    "apply": "Definisci ({count})",
+    "done": "Campi definiti: {count}"
   }
 }

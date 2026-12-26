@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from '../components/Icon';
+import { Panel } from '../components/Resizer';
 import TopicArticle from '../components/TopicArticle';
 import { GROUPS, TOPICS } from '../guide';
 import { useApp } from '../state/useApp';
@@ -16,7 +17,7 @@ export default function Guide() {
     const groups = GROUPS.map((group) => ({ ...group, topics: group.topics.filter(matches) })).filter(({ topics }) => topics.length);
     return (
         <div className="flex h-full">
-            <nav className="flex w-72 shrink-0 flex-col gap-4 overflow-auto border-r border-line p-3" aria-label={t('nav.guide')}>
+            <Panel as="nav" id="guide-list" edge="right" min={180} reserve={320} className="w-72 shrink-0 border-r border-line" inner="flex-col gap-4 overflow-auto p-3" aria-label={t('nav.guide')}>
                 <label className="flex items-center gap-2 rounded-md border border-line bg-surface px-2 py-1">
                     <Icon name="search" className="h-4 w-4 text-muted" />
                     <input className="min-w-0 flex-1 bg-transparent outline-none" value={query} placeholder={t('guide.search')} aria-label={t('guide.search')} onChange={(event) => setQuery(event.target.value)} />
@@ -30,7 +31,7 @@ export default function Guide() {
                     </div>
                 ))}
                 {!groups.length && <p className="text-muted">{t('guide.none')}</p>}
-            </nav>
+            </Panel>
             <article key={topic} className="min-w-0 flex-1 overflow-auto p-6 select-text">
                 <div className="flex max-w-2xl flex-col gap-5">
                     <h1 className="text-2xl font-bold">{t(`topic.${topic}.title`)}</h1>

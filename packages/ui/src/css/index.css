@@ -521,3 +521,12 @@ body {
     :root:not([data-motion="on"]) .tour-text { animation: none; }
     :root:not([data-motion="on"]) .waves { display: none; }
 }
+
+/* The line that changes the size of a panel: it shows only where the pointer or the keyboard is. */
+.resizer::after { content: ""; position: absolute; inset: 0; margin: auto; background: var(--accent); opacity: 0; transition: opacity 0.15s; }
+.resizer[aria-orientation="vertical"]::after { width: 2px; }
+.resizer[aria-orientation="horizontal"]::after { height: 2px; }
+.resizer:hover::after, .resizer:focus-visible::after, .resizing .resizer::after, .resizing-row .resizer::after { opacity: 1; }
+.resizer:focus-visible { outline: none; }
+body.resizing, body.resizing * { cursor: col-resize !important; user-select: none; }
+body.resizing-row, body.resizing-row * { cursor: row-resize !important; user-select: none; }

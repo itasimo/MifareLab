@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActionBar } from '../components/ActionBar';
 import CodeEditor from '../components/CodeEditor';
 import Icon from '../components/Icon';
+import { Panel } from '../components/Resizer';
 import { cleanReading, describeForPlugin, runPlugin } from '@mifarelab/core/plugins';
 import { readField } from '@mifarelab/core/decoders';
 import { EXAMPLES } from '../scripts';
@@ -68,14 +69,14 @@ export default function Scripts() {
             {!settings.plugins && !stage && <p className="border-b border-line px-5 py-2 text-danger">{t('plugin.off')}</p>}
             {!plugin ? <p className="max-w-3xl p-5 text-muted">{t('plugin.empty')}</p> : (
                 <div className="flex min-h-0 flex-1">
-                    {!isSmall && <ul data-tour="scripts" className="flex w-60 shrink-0 flex-col gap-1 overflow-auto border-r border-line p-2">
+                    {!isSmall && <Panel id="script-list" edge="right" min={140} reserve={320} className="w-60 shrink-0 border-r border-line"><ul data-tour="scripts" className="flex min-w-0 flex-1 flex-col gap-1 overflow-auto p-2">
                         {plugins.map(({ id, name, enabled }) => (
                             <li key={id} className="flex items-center gap-1">
                                 <input type="checkbox" className="ml-1" checked={enabled} aria-label={t('plugin.enable', { name })} title={t('plugin.enable', { name })} onChange={(event) => updatePlugin(id, { enabled: event.target.checked })} />
                                 <button className={`button min-w-0 flex-1 truncate text-left ${id === plugin.id ? 'active' : ''}`} onClick={() => choose(id)}>{name || t('plugin.untitled')}</button>
                             </li>
                         ))}
-                    </ul>}
+                    </ul></Panel>}
                     <div className="flex min-w-0 flex-1 flex-col">
                         {!isSmall && <div className="flex items-center gap-2 border-b border-line px-3 py-1.5">
                             <button className="button active flex items-center gap-1.5" onClick={test}><Icon name="play" className="h-4 w-4" />{t(main ? 'plugin.test' : 'plugin.check')}</button>
@@ -87,7 +88,7 @@ export default function Scripts() {
                         {isSmall && (
                             <button className="script-run button active m-1.5 flex shrink-0 items-center justify-center gap-1.5" onClick={test}><Icon name="play" className="h-5 w-5" />{t(main ? 'plugin.test' : 'plugin.check')}</button>
                         )}
-                        <div data-tour="script-output" className={`h-44 shrink-0 overflow-auto border-t border-line px-3 py-2 select-text ${isSmall ? (output ? 'max-h-[40%]' : 'hidden') : ''}`} role="log" aria-label={t('plugin.output')}>
+                        <Panel id="script-output" edge="top" min={60} reserve={120} className={`h-44 shrink-0 border-t border-line ${isSmall ? (output ? 'max-h-[40%]' : 'hidden') : ''}`}><div data-tour="script-output" className="min-w-0 flex-1 overflow-auto px-3 py-2 select-text" role="log" aria-label={t('plugin.output')}>
                             {isSmall && output && <button className="button float-right" aria-label={t('plugin.closeOutput')} onClick={() => setOutput(null)}><Icon name="close" className="h-5 w-5" /></button>}
                             {!output ? <p className="text-muted">{t(main ? 'plugin.testHint' : 'plugin.noFile')}</p> : <>
                                 {output.error && <p className="text-danger">{output.error === 'timeout' ? t('plugin.timeout') : output.error}</p>}
@@ -98,7 +99,7 @@ export default function Scripts() {
                                 {output.checks?.map(({ title, text, severity }, i) => <p key={i}><span className="severity mr-2" data-severity={severity}>{t(`audit.severity.${severity}`)}</span>{title}. {text}</p>)}
                                 {output.logs.map((line, i) => <p key={i} className="whitespace-pre-wrap text-muted">{line}</p>)}
                             </>}
-                        </div>
+                        </div></Panel>
                     </div>
                 </div>
             )}

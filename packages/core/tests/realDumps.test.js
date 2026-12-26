@@ -5,6 +5,7 @@ import { codeText, decompile } from '../src/decompile';
 import { parseDump } from '../src/formats';
 import { findHypotheses, parseFacts } from '../src/hypotheses';
 import { dumpFromReading } from '../src/reading';
+import { findSimilar } from '../src/similar';
 import { analyze, valueOf } from '../src/structure';
 
 // Cases met in tags read with a phone and in dumps found online.
@@ -204,6 +205,23 @@ describe('ST memories', () => {
         expect(counts.map(({ start, type, refs }) => [start, type, refs[0].epoch])).toEqual([[178, 'bcd', 2000], [190, 'bcd', 2000]]);
         expect(codeText(decompile(dump, analyze(dump)))).toContain('days_since(2000,');
         expect(analyze(sri4k({ 40: '17052023', 44: `5A01${days}` })).fields.some(({ role }) => role === 'days')).toBe(false);
+    });
+    it('offer to define the same field in blocks laid out the same way and in copies, never by value', () => {
+        // A log of amounts in cents, and elsewhere one block with the same amount as the first entry.
+        const log = Object.fromEntries(Array.from({ length: 6 }, (_, i) => [60 + i, ((((10 + i) << 11) | (5 << 7) | 24) * 65536 + 100 * i + 25).toString(16).padStart(8, '0')]));
+        const blocks = { ...log, 90: '00000019', 100: '12AB34CD', 110: '12AB34CD' };
+        const amount = { start: 62 * 4 + 2, end: 62 * 4 + 4, name: 'amount_62', type: 'u16be', scale: 100, unit: '€' };
+        const dump = sri4k(blocks);
+        const { fields } = analyze(dump, { user: [amount] });
+        const similar = findSimilar(dump, fields, fields.find(({ source }) => source === 'user'));
+        expect(similar.map(({ unit, reason }) => [unit, reason])).toEqual([[61, 'layout'], [63, 'layout'], [60, 'layout'], [64, 'layout'], [65, 'layout']]);
+        expect(similar[0]).toMatchObject({ start: 246, end: 248, name: 'amount_61' });
+        expect(similar[0].text).toMatch(/^1.25 €$/);
+        // The lone block with the same number is not offered: only the place counts.
+        expect(similar.some(({ unit }) => unit === 90)).toBe(false);
+        const copy = { start: 400, end: 404, name: 'serial', type: 'u32be' };
+        const withCopy = analyze(dump, { user: [copy] }).fields;
+        expect(findSimilar(dump, withCopy, withCopy.find(({ source }) => source === 'user')).map(({ start, reason, name }) => [start, reason, name])).toEqual([[440, 'copy', 'serial_copy_110']]);
     });
     it('find copies of a block at any distance, but not of small numbers', () => {
         expect(fieldAt(sri4k({ 40: '12AB34CD', 77: '12AB34CD' }), 308).refs).toEqual([{ kind: 'copyOf', start: 160, end: 164 }]);

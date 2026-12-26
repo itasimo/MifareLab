@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LANGUAGES, createTranslator } from '../src/lang';
 import touch from '../src/lang/touch.json';
 import { FORMATS } from '@mifarelab/core/formats';
+import { TYPES } from '@mifarelab/core/decoders';
 import { ACCENTS, LEVELS, SECTIONS, accentFor, cleanSettings, contrast, defaultSettings, levelOf, parseSettings, readable, serializeSettings } from '../src/state/settings';
 
 const items = SECTIONS.flatMap(({ items }) => items);
@@ -41,6 +42,15 @@ describe('settings', () => {
             for (const accent of [...Object.keys(ACCENTS), '#000000', '#ffffff', '#808080', '#ffff00', '#0000ff']) expect(contrast(accentFor(accent, theme), surface), `${theme} ${accent}`).toBeGreaterThanOrEqual(4.5);
         }
         expect(readable('#ffffff', 'dark')).toBe('#ffffff');
+    });
+});
+
+describe('names', () => {
+    it('exist for every type of field, in every language', () => {
+        for (const lang of Object.keys(LANGUAGES)) {
+            const t = createTranslator(lang, false);
+            expect(Object.keys(TYPES).filter((type) => t(`structure.types.${type}`) === `structure.types.${type}`), lang).toEqual([]);
+        }
     });
 });
 

@@ -6,6 +6,7 @@ import { getAccess, getFields, unitCount, unitNumber, unitSize } from '@mifarela
 import { clusterKey } from '@mifarelab/core/mad';
 import { RELATED, placeOfUnit, topicOfField, topicOfUnit } from '../guide';
 import { useApp } from '../state/useApp';
+import { Panel } from './Resizer';
 import { AsciiBytes, HexBytes } from './Bytes';
 import { AccessTable, Details } from './FieldPopup';
 import Icon from './Icon';
@@ -28,7 +29,7 @@ export default function GuidePanel() {
     const isBlock = target.unit !== undefined && main && target.unit < unitCount(main);
     const topic = target.topic ?? 'dump';
     return (
-        <aside className="side-panel flex w-96 shrink-0 flex-col border-l border-line" aria-label={t('nav.guide')}>
+        <Panel as="aside" id="side" edge="left" min={240} reserve={320} className="side-panel shrink-0 border-l border-line w-96" inner="flex-col" aria-label={t('nav.guide')}>
             <div className="flex items-center gap-1 border-b border-line p-2">
                 {guide.length > 1 && <button className="button" aria-label={t('guide.back')} title={t('guide.back')} onClick={backGuide}><Icon name="back" /></button>}
                 <Icon name="book" className="ml-1 h-5 w-5 text-accent" />
@@ -38,7 +39,7 @@ export default function GuidePanel() {
             <div key={guide.length + JSON.stringify(target)} className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4 select-text">
                 {isBlock ? <BlockGuide dump={main} unit={target.unit} onOpen={openTopic} /> : <TopicArticle topic={topic} onOpen={openTopic} />}
             </div>
-        </aside>
+        </Panel>
     );
 }
 

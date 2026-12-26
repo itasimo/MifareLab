@@ -973,6 +973,8 @@
       "unixbe": "Unix BE",
       "dosbe": "DOS BE",
       "dosdatebe": "DOS date BE",
+      "dmy16le": "Date D/M/Y LE",
+      "dmy16be": "Date D/M/Y BE",
       "bcd": "BCD",
       "bool": "Yes/no",
       "ymd8": "YYYYMMDD",
@@ -1620,5 +1622,17 @@
     "known": "already there, unchanged",
     "done": "Done",
     "back": "Back"
+  },
+  "resize": "Change the size",
+  "resizeHint": "Drag to change the size. Double click: back to the start.",
+  "similar": {
+    "title": "Places that are probably the same thing: {count}",
+    "hint": "Found from how the card is laid out, not from the values: the same place in blocks laid out the same way, and copies. You choose which ones to define the same way.",
+    "layout": "same layout",
+    "copy": "copy",
+    "all": "All",
+    "none": "None",
+    "apply": "Define ({count})",
+    "done": "Fields defined: {count}"
   }
 }

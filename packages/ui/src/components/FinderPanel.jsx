@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { unitNumber, unitSize } from '@mifarelab/core/dump';
 import { findChanges, findNumbers } from '@mifarelab/core/finder';
 import { useApp } from '../state/useApp';
+import { Panel } from './Resizer';
 
 const MAX_RESULTS = 40;
 
@@ -22,7 +23,7 @@ export default function FinderPanel({ dumps }) {
     const wanted = numbers.join();
     const found = useMemo(() => (complete ? findNumbers(dumps, wanted.split(',').map(Number)) : null), [complete, dumps, wanted]);
     return (
-        <aside className="side-panel flex w-80 shrink-0 flex-col gap-3 overflow-auto border-l border-line p-4">
+        <Panel as="aside" id="side" edge="left" min={240} reserve={320} className="side-panel shrink-0 border-l border-line w-80" inner="flex-col gap-3 overflow-auto p-4">
             <p className="text-muted">{t('finder.known')}</p>
             {dumps.map(({ key, name }) => (
                 <label key={key} className="flex items-center gap-2">
@@ -34,7 +35,7 @@ export default function FinderPanel({ dumps }) {
             <hr className="border-line" />
             <p className="text-muted">{t(dumps.length > 1 ? 'finder.text' : 'finder.noChanges')}</p>
             {dumps.length > 1 && (changes.length ? <Results results={changes} dump={dumps[0]} /> : <p>{t('finder.nothing')}</p>)}
-        </aside>
+        </Panel>
     );
 }
 

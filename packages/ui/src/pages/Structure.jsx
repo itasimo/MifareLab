@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AsciiBytes, HexBytes, RowNumber } from '../components/Bytes';
 import Icon from '../components/Icon';
+import { Panel } from '../components/Resizer';
 import CardMap from '../components/structure/CardMap';
 import ChecksumTool from '../components/structure/ChecksumTool';
 import FieldEditor from '../components/structure/FieldEditor';
@@ -167,17 +168,17 @@ export default function Structure({ dump, at }) {
                 <button data-tour="copy" className="button flex items-center gap-1.5" title={t('structure.copy')} aria-label={t('structure.copy')} onClick={() => navigator.clipboard.writeText(codeText(lines)).then(() => showInfo('structure.copied'))}><Icon name="copy" className="h-4 w-4" /></button>
             </div>
             <div className="flex min-h-0 flex-1">
-                <div data-tour="listing" className={`flex min-h-0 max-w-[66%] min-w-0 shrink-0 max-phone:w-full max-phone:max-w-none ${phone && side !== 'bytes' ? 'hidden!' : ''}`}>
+                <Panel id="structure-bytes" edge="right" min={200} reserve={240} data-tour="listing" className={`min-h-0 max-w-[66%] min-w-0 shrink-0 max-phone:w-full max-phone:max-w-none ${phone && side !== 'bytes' ? 'hidden!' : ''}`}>
                     <Strip kinds={map.kinds} dump={dump} onShow={(start) => { const field = fieldAt(start); if (field) show(select(field)); }} />
                     <div ref={listing} className="min-w-0 flex-1 overflow-auto px-3 py-2 select-none max-phone:px-2 max-phone:[--around:2.25rem]" role="group" aria-label={t('structure.bytes')} onPointerDown={press} onPointerOver={drag} onClick={(event) => event.nativeEvent.pointerType === 'touch' && press(event)}>
                         <Listing dump={dump} fields={fields} selection={selection} linked={linked} locked={locked} />
                     </div>
-                </div>
+                </Panel>
                 <div ref={code} data-tour="code" className={`code min-h-0 min-w-0 flex-1 overflow-auto border-l border-line py-2 max-phone:border-0 ${phone && side !== 'code' ? 'hidden!' : ''}`} role="group" aria-label={t('structure.code')} onClick={(event) => { const id = event.target.dataset?.field ?? event.target.closest('[data-fields]')?.dataset.fields.split(' ')[0]; if (id) showField(id, 'code'); }} onDoubleClick={() => { setTab('field'); requestAnimationFrame(() => document.querySelector('[data-input="value"]')?.select()); }}>
                     <Code lines={lines} current={current?.id} linked={linked} locked={locked} fields={byId} />
                 </div>
             </div>
-            <div data-tour="tools" className={`flex max-h-[45%] low:max-h-[35%] shrink-0 ${phone && tab === 'field' && !selection ? '' : 'h-60'} flex-col border-t border-line ${phone && guide.length ? 'hidden!' : ''}`}>
+            <Panel id="structure-tools" edge="top" min={80} reserve={120} data-tour="tools" inner="flex-col" className={`max-h-[45%] low:max-h-[35%] shrink-0 ${phone && tab === 'field' && !selection ? '' : 'h-60'} border-t border-line ${phone && guide.length ? 'hidden!' : ''}`}>
                 <div className="flex shrink-0 items-center gap-1 border-b border-line px-3 py-1 max-phone:px-1 [&::-webkit-scrollbar]:hidden" role="tablist">
                     {TABS.map(([id, icon]) => <button key={id} role="tab" aria-selected={tab === id} className={`button flex shrink-0 items-center gap-1.5 py-0.5! max-phone:min-w-0 max-phone:flex-1 max-phone:flex-col max-phone:gap-0 max-phone:px-0! max-phone:text-xs ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}><Icon name={icon} className="h-4 w-4" />{t(`structure.tab.${id}`)}</button>)}
                 </div>
@@ -188,7 +189,7 @@ export default function Structure({ dump, at }) {
                     {tab === 'checksum' && <ChecksumTool dump={dump} selection={selection} analysis={analysis} fieldAt={fieldAt} onSelect={show} />}
                     {tab === 'map' && <CardMap dump={dump} map={map} onSelect={show} />}
                 </div>
-            </div>
+            </Panel>
         </div>
     );
 }

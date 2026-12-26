@@ -973,6 +973,8 @@
       "unixbe": "Unix BE",
       "dosbe": "DOS BE",
       "dosdatebe": "DOS-Datum BE",
+      "dmy16le": "Datum T/M/J LE",
+      "dmy16be": "Datum T/M/J BE",
       "bcd": "BCD",
       "bool": "Ja/nein",
       "ymd8": "JJJJMMTT",
@@ -1620,5 +1622,17 @@
     "known": "schon da, unverändert",
     "done": "Fertig",
     "back": "Zurück"
+  },
+  "resize": "Größe ändern",
+  "resizeHint": "Ziehen, um die Größe zu ändern. Doppelklick: zurück zum Anfang.",
+  "similar": {
+    "title": "Stellen, die wahrscheinlich dasselbe sind: {count}",
+    "hint": "Gefunden aus dem Aufbau der Karte, nicht aus den Werten: dieselbe Stelle in gleich aufgebauten Blöcken, und Kopien. Du wählst, welche gleich definiert werden.",
+    "layout": "gleicher Aufbau",
+    "copy": "Kopie",
+    "all": "Alle",
+    "none": "Keine",
+    "apply": "Definieren ({count})",
+    "done": "Felder definiert: {count}"
   }
 }

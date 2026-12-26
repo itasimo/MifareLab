@@ -34,7 +34,8 @@
     "lesson.data.text": "Qui l'applicazione scrive ciò che le serve: un nome, una scadenza, un codice. La carta non sa cosa significhi: conserva 16 byte e basta.\nQuindi nessuno standard ti dice il significato di questi byte. Se c'è del testo lo leggi in Struttura. Per il resto il modo migliore è confrontare: fai un dump, usa la carta, fanne un altro e guarda cosa è cambiato nella pagina Confronta.",
     "lesson.finish.text": "Ora puoi esplorare il file. Tocca il numero di una riga per la spiegazione di quel punto preciso, con i byte della tua carta.\nPuoi rivedere queste lezioni quando vuoi da Impara, nella scheda Tutorial.",
     "tutorial.next.analyze": "I campi colorati: toccali.",
-    "tour.step.welcome.text": "Un dump è la copia, byte per byte, della memoria di una carta NFC. MifareLab lo apre, spiega cosa c'è dentro e lo modifica. Legge le carte con il telefono, ma non ci scrive.\nAbbiamo aperto un esempio: una carta dei trasporti con del credito, prima e dopo una corsa.\nVai avanti con il pulsante. Dal menu qui sopra puoi saltare a un capitolo."
+    "tour.step.welcome.text": "Un dump è la copia, byte per byte, della memoria di una carta NFC. MifareLab lo apre, spiega cosa c'è dentro e lo modifica. Legge le carte con il telefono, ma non ci scrive.\nAbbiamo aperto un esempio: una carta dei trasporti con del credito, prima e dopo una corsa.\nVai avanti con il pulsante. Dal menu qui sopra puoi saltare a un capitolo.",
+    "resizeHint": "Sposta la linea per cambiare la dimensione. Doppio tocco: torna com’era."
   },
   "en": {
     "marker.hint": "Tap a byte to see what it is. From there, Marker lets you give it a name.",
@@ -71,7 +72,8 @@
     "lesson.data.text": "Here the application writes what it needs: a name, an expiry date, a code. The card does not know what it means: it just keeps 16 bytes.\nSo no standard tells you the meaning of these bytes. If there is text, you can read it in Structure. For the rest, the best way is to compare: make a dump, use the card, make another and see what changed on the Compare page.",
     "lesson.finish.text": "Now you can explore the file. Tap the number of a row for an explanation of that exact spot, with the bytes of your card.\nYou can go through these lessons again whenever you like from Learn, in the Tutorial tab.",
     "tutorial.next.analyze": "Colored fields: tap them.",
-    "tour.step.welcome.text": "A dump is a byte-by-byte copy of the memory of an NFC card. MifareLab opens it, explains what is inside and edits it. It reads cards with the phone, but never writes to them.\nWe opened an example: a transport card with some credit, before and after a ride.\nMove on with the button. The menu above jumps to a chapter."
+    "tour.step.welcome.text": "A dump is a byte-by-byte copy of the memory of an NFC card. MifareLab opens it, explains what is inside and edits it. It reads cards with the phone, but never writes to them.\nWe opened an example: a transport card with some credit, before and after a ride.\nMove on with the button. The menu above jumps to a chapter.",
+    "resizeHint": "Move the line to change the size. Double tap: back to the start."
   },
   "de": {
     "marker.hint": "Tippen Sie auf ein Byte, um zu sehen, was es ist. Mit Markierung geben Sie ihm dort einen Namen.",
@@ -108,6 +110,7 @@
     "lesson.data.text": "Hier schreibt die Anwendung, was sie braucht: einen Namen, ein Ablaufdatum, einen Code. Die Karte kennt die Bedeutung nicht: Sie bewahrt nur 16 Bytes auf.\nKein Standard verrät also, was diese Bytes bedeuten. Text lesen Sie unter Struktur. Für den Rest hilft am besten Vergleichen: Machen Sie einen Dump, benutzen Sie die Karte, machen Sie einen zweiten und sehen Sie auf der Seite Vergleichen, was sich geändert hat.",
     "lesson.finish.text": "Jetzt können Sie die Datei erkunden. Tippen Sie auf die Nummer einer Zeile für die Erklärung genau dieser Stelle, mit den Bytes Ihrer Karte.\nSie können diese Lektionen jederzeit unter Lernen, im Tab Tutorial wiederholen.",
     "tutorial.next.analyze": "Farbige Felder: Tippen Sie darauf.",
-    "tour.step.welcome.text": "Ein Dump ist eine Kopie des Speichers einer NFC-Karte, Byte für Byte. MifareLab öffnet ihn, erklärt den Inhalt und bearbeitet ihn. Die App liest Karten mit dem Telefon, beschreibt sie aber nie.\nWir haben ein Beispiel geöffnet: eine Fahrkarte mit Guthaben, vor und nach einer Fahrt.\nWeiter geht es mit der Schaltfläche. Über das Menü oben springen Sie zu einem Kapitel."
+    "tour.step.welcome.text": "Ein Dump ist eine Kopie des Speichers einer NFC-Karte, Byte für Byte. MifareLab öffnet ihn, erklärt den Inhalt und bearbeitet ihn. Die App liest Karten mit dem Telefon, beschreibt sie aber nie.\nWir haben ein Beispiel geöffnet: eine Fahrkarte mit Guthaben, vor und nach einer Fahrt.\nWeiter geht es mit der Schaltfläche. Über das Menü oben springen Sie zu einem Kapitel.",
+    "resizeHint": "Die Linie verschieben, um die Größe zu ändern. Doppeltippen: zurück zum Anfang."
   }
 }

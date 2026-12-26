@@ -3,6 +3,7 @@ import { hexRange } from '@mifarelab/core/bytes';
 import { placeOfByte } from '@mifarelab/core/dump';
 import { versionsOf } from '@mifarelab/core/versions';
 import { useApp } from '../state/useApp';
+import { Panel } from './Resizer';
 import Icon from './Icon';
 
 const MAX_RANGES = 3;
@@ -13,7 +14,7 @@ export default function HistoryPanel({ dump, onClose, onShow }) {
     const versions = useMemo(() => versionsOf(dump), [dump]);
     const place = ([start]) => placeOfByte(dump, start);
     return (
-        <aside data-tour="history" className="side-panel flex w-80 shrink-0 flex-col border-l border-line" aria-label={t('history.title')}>
+        <Panel as="aside" id="side" edge="left" min={240} reserve={320} data-tour="history" className="side-panel shrink-0 border-l border-line w-80" inner="flex-col" aria-label={t('history.title')}>
             <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-4">
                 <Icon name="history" className="h-5 w-5 text-accent" /><h2 className="font-bold">{t('history.title')}</h2>
                 <button className="button ml-auto" aria-label={t('dismiss')} onClick={onClose}><Icon name="close" className="h-4 w-4" /></button>
@@ -33,6 +34,6 @@ export default function HistoryPanel({ dump, onClose, onShow }) {
                 ))}
             </ol>
             <p className="border-t border-line p-3 text-sm text-muted">{t('history.hint')}</p>
-        </aside>
+        </Panel>
     );
 }
