@@ -999,7 +999,13 @@
       "sameKey": "stessa chiave di",
       "sameKeyBy": "riusata in",
       "uid": "UID",
-      "uidBy": "ripetuto in"
+      "uidBy": "ripetuto in",
+      "xorWith": "XOR con",
+      "xorWithBy": "maschera",
+      "pointsTo": "punta a",
+      "pointsToBy": "puntata da",
+      "daysOf": "giorni fino a",
+      "daysOfBy": "contata in"
     },
     "map": {
       "text": "Testo",

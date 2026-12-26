@@ -87,6 +87,10 @@ function runPasses(work, claimed) {
     addColumns(work);
     addChanges(work);
     addDates(work);
+    addMasks(work);
+    addPointers(work);
+    addDayCounts(work);
+    addBlockCopies(work);
     addDense(work);
     addRest(work);
     return work;
@@ -400,6 +404,7 @@ function addAddressChecks(work) {
         }
     }
     if (!best) return;
+    work.blockRule = best;
     const { rule, sign, check, from, to } = best;
     const contents = new Map(); // Data -> first block with it
     for (const unit of units) {
@@ -522,7 +527,8 @@ function addColumnsOf(work, run, least) {
                 if ((isPart && least < 4) || stretch.length < (isPart ? Math.max(shortest, 4) : shortest)) continue;
                 // Equal bytes everywhere are a constant; dates in a log differ.
                 if (new Set(found).size < 2 || Math.max(...found) - Math.min(...found) > 3 * YEAR || isSmallTail(bytes, stretch.map((i) => run[i].start + column), type)) continue;
-                for (const i of stretch) work.add({ start: run[i].start + column, end: run[i].start + column + size, type, role: 'date', base: 'date' });
+                const added = stretch.filter((i) => work.add({ start: run[i].start + column, end: run[i].start + column + size, type, role: 'date', base: 'date' }));
+                if (added.length === stretch.length) work.logs = [...(work.logs ?? []), { rows: stretch.map((i) => run[i].start), times: found, length }];
             }
         }
     }
@@ -621,11 +627,169 @@ function addDates(work) {
         if (isAlone && time % 256 && (near || (end - start >= 16 && others.length <= 4 && !repeats(at)))) work.add({ start: at, end: at + 4, type, role: 'date', base: 'date', trust: 'guess' });
     }
     for (const { start, end } of areas) {
-        for (const type of ['ymd6', 'dmy6']) for (let at = start; at + 3 <= end; at++) {
+        for (let at = start; at + 3 <= end; at++) {
             // Only where something starts: at the edge of the block, of another field or after a zero.
-            if ((at === start || work.taken[at - 1] || bytes[at - 1] === 0) && isFree(at, 3) && readDate(bytes, at, type) !== null) work.add({ start: at, end: at + 3, type, role: 'date', base: 'date', trust: 'guess' });
+            if (!(at === start || work.taken[at - 1] || bytes[at - 1] === 0) || !isFree(at, 3)) continue;
+            const type = shortBcdDate(work, at);
+            if (type) work.add({ start: at, end: at + 3, type, role: 'date', base: 'date', trust: 'guess' });
         }
     }
+}
+
+/** The 4-byte blocks of a memory with small blocks, outside encrypted areas. */
+const smallBlocks = (work) => (work.size === 4 ? work.chunks.filter(({ start, end }) => !isDense(work.bytes.subarray(start, end))).flatMap(({ start, end }) => Array.from({ length: (end - start) / 4 }, (_, i) => start / 4 + i)) : []);
+const isPlain = (work, unit) => work.isFree(unit * 4, unit * 4 + 4) && isKnown(work.known, unit * 4, unit * 4 + 4) && !isEmpty(work.bytes, unit * 4, unit * 4 + 4);
+const toHexWord = (bytes) => `0x${Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0').toUpperCase()).join('')}`;
+/** Below this many bits of evidence a field read through a mask could be chance. */
+const MIN_MASK_EVIDENCE = 12;
+
+/**
+ * Fields hidden by XOR with something else of the card, so that the same bytes mean nothing on another card: the
+ * UID, or another block. Only what comes out tells: a small number, which random bytes seldom give, and a block
+ * that then passes the check of the others. A block that is only near another one is a near copy, not a mask, so
+ * other blocks count as masks only with that check.
+ */
+function addMasks(work) {
+    const { bytes, uid } = work;
+    const units = smallBlocks(work);
+    if (!units.length) return;
+    const masks = [];
+    if (uid?.length >= 4) {
+        for (const [from, reversed] of [[0, false], [uid.length - 4, false], [0, true]]) {
+            const source = reversed ? uid.toReversed() : uid;
+            const key = source.subarray(from, from + 4).join();
+            if (!masks.some((mask) => mask.key === key)) masks.push({ key, bytes: source.subarray(from, from + 4), ref: { kind: 'uid', start: from, end: from + 4, reversed, xor: true } });
+        }
+    }
+    const rule = work.blockRule;
+    if (rule) {
+        for (const unit of units) {
+            const block = bytes.subarray(unit * 4, unit * 4 + 4);
+            if (isKnown(work.known, unit * 4, unit * 4 + 4) && new Set(block).size > 2) masks.push({ unit, bytes: block, ref: { kind: 'xorWith', start: unit * 4, end: unit * 4 + 4 } });
+        }
+    }
+    const candidates = units.filter((unit) => isPlain(work, unit));
+    const trials = Math.log2(Math.max(1, candidates.length * masks.length));
+    for (const unit of candidates) {
+        const block = bytes.subarray(unit * 4, unit * 4 + 4);
+        let best = null;
+        for (const mask of masks) {
+            if (mask.unit === unit) continue;
+            const open = block.map((byte, i) => byte ^ mask.bytes[i]);
+            if (open.every((byte) => byte === 0)) continue; // A copy
+            const checked = rule && rule.rule.compute(open.subarray(rule.from, rule.to), rule.sign * unit) === open[rule.check];
+            if (mask.unit !== undefined && !checked) continue;
+            // The data: all of it, or the bytes the check covers.
+            const data = checked ? open.subarray(rule.from, rule.to) : open;
+            const zeros = data.filter((byte) => byte === 0).length;
+            if (zeros < data.length - 1) continue;
+            const evidence = zeros * 8 + (checked ? 8 : 0) - trials;
+            if (evidence >= MIN_MASK_EVIDENCE && evidence > (best?.evidence ?? 0)) best = { evidence, mask, open };
+        }
+        if (best) work.add({ start: unit * 4, end: unit * 4 + 4, type: 'hex', role: 'masked', base: 'masked', trust: 'likely', refs: [best.mask.ref], opened: toHexWord(best.open) });
+    }
+}
+
+/**
+ * The pointer of a log that fills up in a ring: in a block next to it, the only number is the place of the newest
+ * entry, or of the next one to write, counted from 0 or from 1. Also when it is masked.
+ */
+function addPointers(work) {
+    for (const { rows, times, length } of work.logs ?? []) {
+        if (rows.length < 4) continue;
+        const newest = Math.max(...times);
+        if (times.filter((time) => time === newest).length > 1) continue;
+        const index = times.indexOf(newest);
+        const places = new Set([index, index + 1, (index + 1) % rows.length]);
+        const target = { kind: 'pointsTo', start: rows[index], end: rows[index] + length };
+        for (const at of [rows[0] - length, rows.at(-1) + length]) {
+            const masked = work.fields.find((field) => field.role === 'masked' && field.start === at);
+            if (masked) {
+                const value = parseInt(masked.opened.slice(2), 16);
+                if (places.has(value) || places.has(value >>> 24)) Object.assign(masked, { role: 'pointer', refs: [...masked.refs, target] });
+                continue;
+            }
+            if (at < 0 || !work.isFree(at, at + length) || !isKnown(work.known, at, at + length)) continue;
+            const used = Array.from({ length }, (_, i) => at + i).filter((i) => work.bytes[i] !== 0 && work.bytes[i] !== 0xff);
+            if (used.length === 1 && places.has(work.bytes[used[0]])) work.add({ start: used[0], end: used[0] + 1, type: 'u8', role: 'pointer', base: 'newest', refs: [target] });
+        }
+    }
+}
+
+const EPOCHS = [1970, 1980, 1990, 1995, 1997, 2000];
+const isGuess = ({ source, trust }) => source === 'auto' && trust === 'guess';
+const COUNTS = [['u16be', 2], ['u16le', 2], ['bcd', 2]];
+
+/**
+ * A date of the card counted again in days from an epoch, often beside other data of the same moment. Each place
+ * and epoch tried could match by chance, so it counts only where the number repeats in another block too.
+ */
+function addDayCounts(work) {
+    const dates = work.fields.filter(({ role, type }) => role === 'date' && TYPES[type]?.group === 'date' && !TYPES[type].hasTime);
+    const lone = dates.filter((field) => !(work.logs ?? []).some(({ rows, length }) => rows.some((row) => field.start >= row && field.start < row + length)));
+    if (!lone.length) return;
+    const found = new Map(); // Value text -> places
+    for (const date of lone) {
+        const time = readDate(work.bytes, date.start, date.type);
+        if (time === null) continue;
+        for (const epoch of EPOCHS) {
+            const days = Math.round((time - Date.UTC(epoch, 0, 1) / 1000) / DAY);
+            if (days < 365 || days > 9999) continue;
+            for (const { start, end } of work.chunks) {
+                for (let at = start; at + 2 <= end; at += 2) {
+                    if (!isKnown(work.known, at, at + 2) || work.fields.some((field) => field.start < at + 2 && field.end > at && !isGuess(field))) continue;
+                    for (const [type] of COUNTS) {
+                        if (TYPES[type].number(work.bytes.subarray(at, at + 2)) !== days) continue;
+                        const key = `${type} ${epoch} ${date.start}`;
+                        found.set(key, [...(found.get(key) ?? []), { at, type, epoch, date }]);
+                    }
+                }
+            }
+        }
+    }
+    for (const places of found.values()) {
+        if (places.length < 2) continue;
+        // A match that repeats says more than a lone guess on the same bytes.
+        for (const { at } of places) {
+            for (const field of work.fields.filter((other) => other.start < at + 2 && other.end > at && isGuess(other))) {
+                work.fields.splice(work.fields.indexOf(field), 1);
+                work.taken.fill(0, field.start, field.end);
+            }
+        }
+        for (const { at, type, epoch, date } of places) work.add({ start: at, end: at + 2, type, role: 'days', base: 'days', trust: 'guess', refs: [{ kind: 'daysOf', start: date.start, end: date.end, epoch }] });
+    }
+}
+
+/** In memories with small blocks, data is often kept twice or more, anywhere: each later block is a copy. */
+function addBlockCopies(work) {
+    const first = new Map();
+    for (const unit of smallBlocks(work)) {
+        if (!isPlain(work, unit)) continue;
+        const block = work.bytes.subarray(unit * 4, unit * 4 + 4);
+        // Small numbers and repeated bytes are equal by chance.
+        if (new Set(block).size < 3) continue;
+        const key = block.join();
+        if (!first.has(key)) first.set(key, unit);
+        else work.add({ start: unit * 4, end: unit * 4 + 4, type: 'hex', role: 'unknown', base: 'data', refs: [{ kind: 'copyOf', start: first.get(key) * 4, end: first.get(key) * 4 + 4 }] });
+    }
+}
+
+/** The digits of a century, also with the halves of the byte the other way round. */
+const CENTURIES = [0x19, 0x20, 0x91, 0x02];
+
+/**
+ * Three bytes of BCD can be a date either way round, year first or last. The year goes last when its century
+ * follows; otherwise the reading closer to the other dates of the card wins, and year first when there are none.
+ */
+function shortBcdDate(work, at) {
+    const { bytes } = work;
+    const [first, last] = ['ymd6', 'dmy6'].map((type) => readDate(bytes, at, type));
+    if (first === null || last === null) return first !== null ? 'ymd6' : last !== null ? 'dmy6' : null;
+    if (at + 3 < bytes.length && CENTURIES.includes(bytes[at + 3]) && !work.taken[at + 3]) return 'dmy6';
+    const others = work.fields.filter(({ role, type }) => role === 'date' && TYPES[type]?.group === 'date').map((field) => readDate(bytes, field.start, field.type)).filter((time) => time !== null);
+    if (!others.length) return 'ymd6';
+    const distance = (time) => Math.min(...others.map((other) => Math.abs(other - time)));
+    return distance(last) < distance(first) ? 'dmy6' : 'ymd6';
 }
 
 /** Shannon entropy in bits per byte. */

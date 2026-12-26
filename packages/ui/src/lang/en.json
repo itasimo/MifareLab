@@ -999,7 +999,13 @@
       "sameKey": "same key as",
       "sameKeyBy": "reused in",
       "uid": "UID",
-      "uidBy": "repeated in"
+      "uidBy": "repeated in",
+      "xorWith": "XOR with",
+      "xorWithBy": "masks",
+      "pointsTo": "points to",
+      "pointsToBy": "pointed by",
+      "daysOf": "days until",
+      "daysOfBy": "counted in"
     },
     "map": {
       "text": "Text",

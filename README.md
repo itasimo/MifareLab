@@ -36,9 +36,9 @@ What it does today:
 | --- | --- |
 | **Reads cards** | With the NFC of an Android phone, or on desktop with a PN532 reader on USB |
 | **Opens dumps** | From Proxmark3, Flipper Zero, MIFARE Classic Tool and others, and converts between them |
-| **Finds the structure by itself** | Values, dates, counters, texts, logs, backups and encrypted areas |
+| **Finds the structure by itself** | Values, dates, counters, texts, logs and their pointers, backups, fields hidden by XOR and encrypted areas |
 | **Says how sure it is** | Each field is certain, likely or a guess, and the facts of the data sheets are kept apart |
-| **Identifies checksums** | It recognizes the known ones, and solves unknown 8 and 16-bit ones from examples |
+| **Identifies checksums** | It recognizes the known ones, also those of a small block that count its address, and solves unknown 8 and 16-bit ones from examples |
 | **Compares dumps** | Up to 4 side by side, and any number over time in a project |
 | **Tests your ideas** | Write what you remember, and it shows the bytes that could hold it |
 | **Explains every byte** | In hex, as colored fields and as code, all in sync |

@@ -163,6 +163,52 @@ describe('ST memories', () => {
             expect(analyze(sri4k(entries(3, type))).fields.some(({ role }) => role === 'date')).toBe(false);
         }
     });
+
+    const hexOf = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const xor = (a, b) => hexOf(parseHex(a).bytes.map((byte, i) => byte ^ parseHex(b).bytes[i]));
+    const fieldAt = (dump, start) => analyze(dump).fields.find((field) => field.start === start);
+    it('read a small number hidden by XOR with the UID', () => {
+        // The UID ends with 02 03 04 05
+        const dump = sri4k({ 40: xor('02030405', '00000007'), 41: '5A6B7C8D' });
+        expect(fieldAt(dump, 160)).toMatchObject({ role: 'masked', opened: '0x00000007', refs: [{ kind: 'uid', xor: true }] });
+        expect(codeText(decompile(dump, analyze(dump)))).toMatch(/0x00000007 \^/);
+        expect(fieldAt(dump, 164)?.role).not.toBe('masked');
+    });
+    it('read a block hidden by XOR with another block only when it then passes the check of the others', () => {
+        const rule = (data, block) => data[0] + data[1] + data[2] - block;
+        const blocks = checked(40, DATA, rule, 3);
+        const open = [0, 0, 9];
+        const hidden = xor('9C3A77E1', hexOf([...open, rule(open, 50) & 0xff]));
+        expect(fieldAt(sri4k({ ...blocks, 49: '9C3A77E1', 50: hidden }), 200)).toMatchObject({ role: 'masked', refs: [{ kind: 'xorWith', start: 196 }] });
+        expect(fieldAt(sri4k({ ...blocks, 49: '9C3A77E1', 50: xor('9C3A77E1', '00000901') }), 200)?.role).not.toBe('masked');
+    });
+    it('find the pointer of a log, plain or masked', () => {
+        const log = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [60 + i, ((((10 + i) << 11) | (5 << 7) | 24) * 65536 + 100 * i + 25).toString(16).padStart(8, '0')]));
+        // The newest entry is the last, block 64
+        const plain = fieldAt(sri4k({ ...log, 65: '00000004' }), 263);
+        expect(plain).toMatchObject({ role: 'pointer', refs: [{ kind: 'pointsTo', start: 256, end: 260 }] });
+        const masked = fieldAt(sri4k({ ...log, 65: xor('02030405', '00000005') }), 260);
+        expect(masked).toMatchObject({ role: 'pointer', opened: '0x00000005' });
+        expect(masked.refs.map(({ kind }) => kind)).toEqual(['uid', 'pointsTo']);
+        expect(fieldAt(sri4k({ ...log, 65: '00000009' }), 263)?.role).not.toBe('pointer');
+    });
+    it('read three BCD bytes as day, month and year when the century follows them', () => {
+        const dateOf = (blocks) => { const dump = sri4k(blocks); const field = analyze(dump).fields.find(({ role }) => role === 'date'); return [field.type, valueOf(dump, field)]; };
+        expect(dateOf({ 40: '17052320' })).toEqual(['dmy6', '2023-05-17']);
+        expect(dateOf({ 40: '17052300' })).toEqual(['ymd6', '2017-05-23']);
+    });
+    it('find a date counted again in days from an epoch, where it repeats', () => {
+        const days = String((Date.UTC(2023, 4, 17) - Date.UTC(2000, 0, 1)) / 86400000).padStart(4, '0');
+        const dump = sri4k({ 40: '17052023', 44: `5A01${days}`, 47: `6B02${days}` });
+        const counts = analyze(dump).fields.filter(({ role }) => role === 'days');
+        expect(counts.map(({ start, type, refs }) => [start, type, refs[0].epoch])).toEqual([[178, 'bcd', 2000], [190, 'bcd', 2000]]);
+        expect(codeText(decompile(dump, analyze(dump)))).toContain('days_since(2000,');
+        expect(analyze(sri4k({ 40: '17052023', 44: `5A01${days}` })).fields.some(({ role }) => role === 'days')).toBe(false);
+    });
+    it('find copies of a block at any distance, but not of small numbers', () => {
+        expect(fieldAt(sri4k({ 40: '12AB34CD', 77: '12AB34CD' }), 308).refs).toEqual([{ kind: 'copyOf', start: 160, end: 164 }]);
+        expect(analyze(sri4k({ 40: '00000005', 77: '00000005' })).fields.some(({ refs }) => refs.some(({ kind }) => kind === 'copyOf'))).toBe(false);
+    });
 });
 
 describe('hypotheses about small numbers', () => {

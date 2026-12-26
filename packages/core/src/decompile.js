@@ -153,6 +153,15 @@ function value(field, { dump, nameAt, uidName }) {
     if (covers) {
         return [call(covers.algorithm), plain('('), ...(covers.withUid ? [uidName(), plain(', ')] : []), plain('&'), nameAt(covers.start), plain(', '), number(String(covers.end - covers.start)), ...(covers.offset ? [plain(covers.offset < 0 ? ', -' : ', '), number(`0x${Math.abs(covers.offset).toString(16).toUpperCase()}`)] : []), plain(')'), ...(covers.valid ? [] : [comment(' /* does not match */')])];
     }
+    const newest = field.refs.find(({ kind }) => kind === 'pointsTo');
+    const note = newest ? [comment(' /* newest entry: '), nameAt(newest.start), comment(' */')] : [];
+    const mask = field.refs.find(({ kind, xor }) => kind === 'xorWith' || (kind === 'uid' && xor));
+    if (mask) {
+        const other = mask.kind === 'uid' ? (mask.reversed ? [call('reverse'), plain('('), uidName(), plain(')')] : [uidName()]) : [nameAt(mask.start)];
+        return [number(field.opened), plain(' ^ '), ...other, ...note];
+    }
+    const days = field.refs.find(({ kind }) => kind === 'daysOf');
+    if (days) return [call('days_since'), plain('('), number(String(days.epoch)), plain(', '), nameAt(days.start), plain(')')];
     const copy = field.refs.find(({ kind }) => kind === 'copyOf');
     if (copy) return [nameAt(copy.start)];
     const uid = field.refs.find(({ kind }) => kind === 'uid');
@@ -162,7 +171,7 @@ function value(field, { dump, nameAt, uidName }) {
     if (!read) return [comment('/* not read */')];
     if (group === 'text') return [string(`"${read.text}"`)];
     if (group === 'raw' && !field.bits) return [number(field.end - field.start > 1 ? `{ ${read.text} }` : `0x${read.text}`)];
-    return [number(read.text)];
+    return [number(read.text), ...note];
 }
 
 function note(field) {
