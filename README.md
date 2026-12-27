@@ -11,6 +11,7 @@ View, analyze, compare and convert MIFARE, NTAG and ST SRI/SRIX card dumps, on y
 ![Windows, Linux, macOS, Android](https://img.shields.io/badge/runs_on-Windows_·_Linux_·_macOS_·_Android-2f8fff)
 ![Built with Tauri 2](https://img.shields.io/badge/built_with-Tauri_2-24c8db)
 ![Languages: English, Italian, German](https://img.shields.io/badge/languages-EN_·_IT_·_DE-9b6bff)
+[![Latest release](https://img.shields.io/github/v/release/itasimo/MifareLab?label=download&color=ff8a3d)](https://github.com/itasimo/MifareLab/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-2fb457)](LICENSE)
 
 [Get started](#get-started) · [Features](#features) · [Cards and files](#cards-and-files) · [Desktop reader](#reading-cards-on-desktop) · [Android](#android) · [Command line](#command-line) · [Development](#development)
@@ -47,7 +48,23 @@ What it does today:
 
 ## Get started
 
-There are no ready-made downloads yet. When the first version is out, it will be on the [Releases](https://github.com/itasimo/MifareLab/releases) page. Until then, you can build it.
+Download the app from the [latest release](https://github.com/itasimo/MifareLab/releases/latest):
+
+| System | File |
+| --- | --- |
+| **Windows** 10 and 11 | `MifareLab_…_x64-setup.exe`, or the `.msi` |
+| **macOS** on Apple silicon | `MifareLab_…_aarch64.dmg` |
+| **Linux** | `MifareLab_…_amd64.AppImage`, the `.deb` or the `.rpm` |
+| **Android** 7.0 or later | `MifareLab_…_android-test.apk` |
+
+The files are not signed yet, so the system may warn you the first time:
+
+- **Windows**: in *Windows protected your PC*, choose *More info → Run anyway*
+- **macOS**: if it says the app cannot be opened, go to *System Settings → Privacy & Security* and choose *Open Anyway*
+- **Linux**: make the AppImage executable with `chmod +x`, or install the package
+- **Android**: allow installing apps from your browser or file manager when asked. This is a test build: a future signed version will have to replace it, not update it
+
+### Build it yourself
 
 To try the interface in your browser you only need [Node.js](https://nodejs.org) 22.12 or later:
 
@@ -210,7 +227,7 @@ Connect a **PN532** board through a USB serial adapter (CH340, CP210x, FTDI or P
 
 ## Android
 
-The Android app has the same pages as the desktop one, arranged for a phone. It needs Android 7.0 or later.
+The Android app has the same pages as the desktop one, arranged for a phone. It needs Android 7.0 or later: get the APK from the [latest release](https://github.com/itasimo/MifareLab/releases/latest).
 
 - **Reading**: open *Read card* and hold the card to the back of the phone. The reading is added to the project, and can be compared at once with the dump that is open
 - **MIFARE Classic** needs a phone whose NFC chip is made by NXP; the app says so when it is not. Sectors open with the well-known public keys, or with keys you add yourself, by hand or from a `.dic` or `.keys` file. They are kept on the phone only. Sectors that no key opens stay marked as not read
