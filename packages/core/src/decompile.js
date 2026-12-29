@@ -9,7 +9,7 @@ import { rulesOf } from './rules';
  * Identifiers are the same in every language of the app.
  * @returns {{indent: number, fields: string[], tokens: {text: string, kind: string, field?: string}[]}[]} Lines. `kind` is
  *   keyword, type, name, number, string, comment, call, plain, or in the rules attribute, keyA, keyB, never and
- *   warning; `field` is the ID of the field a token stands for
+ *   warning; `field` is the ID of the field a token stands for, and `call`, on a function, what `explainCall` needs
  */
 export function decompile(dump, { fields, records }) {
     const lines = [];
@@ -19,7 +19,7 @@ export function decompile(dump, { fields, records }) {
         const field = byStart.get(start) ?? fields.find((candidate) => candidate.start <= start && candidate.end > start);
         return field ? { text: field.name, kind: 'name', field: field.id } : { text: `0x${start.toString(16)}`, kind: 'number' };
     };
-    const context = { dump, nameAt, uidName: () => nameAt(0) };
+    const context = { dump, nameAt, fieldAt: (start) => byStart.get(start), uidName: () => nameAt(0) };
     const size = unitSize(dump);
     const recordOf = new Map(records.flatMap((record) => record.units.map((unit) => [unit, record])));
 
@@ -148,10 +148,12 @@ function declaration(field, nameToken) {
 }
 
 /** What a field holds: its value, or how it follows from others. */
-function value(field, { dump, nameAt, uidName }) {
+function value(field, { dump, nameAt, fieldAt, uidName }) {
+    const gives = { start: field.start, end: field.end, type: field.type };
     const covers = field.refs.find(({ kind }) => kind === 'covers');
     if (covers) {
-        return [call(covers.algorithm), plain('('), ...(covers.withUid ? [uidName(), plain(', ')] : []), plain('&'), nameAt(covers.start), plain(', '), number(String(covers.end - covers.start)), ...(covers.offset ? [plain(covers.offset < 0 ? ', -' : ', '), number(`0x${Math.abs(covers.offset).toString(16).toUpperCase()}`)] : []), plain(')'), ...(covers.valid ? [] : [comment(' /* does not match */')])];
+        const fn = { id: covers.algorithm, field: gives, start: covers.start, end: covers.end, offset: covers.offset ?? 0, withUid: Boolean(covers.withUid) };
+        return [{ ...call(covers.algorithm), call: fn }, plain('('), ...(covers.withUid ? [uidName(), plain(', ')] : []), plain('&'), nameAt(covers.start), plain(', '), number(String(covers.end - covers.start)), ...(covers.offset ? [plain(covers.offset < 0 ? ', -' : ', '), number(`0x${Math.abs(covers.offset).toString(16).toUpperCase()}`)] : []), plain(')'), ...(covers.valid ? [] : [comment(' /* does not match */')])];
     }
     const newest = field.refs.find(({ kind }) => kind === 'pointsTo');
     const note = newest ? [comment(' /* newest entry: '), nameAt(newest.start), comment(' */')] : [];
@@ -161,11 +163,14 @@ function value(field, { dump, nameAt, uidName }) {
         return [number(field.opened), plain(' ^ '), ...other, ...note];
     }
     const days = field.refs.find(({ kind }) => kind === 'daysOf');
-    if (days) return [call('days_since'), plain('('), number(String(days.epoch)), plain(', '), nameAt(days.start), plain(')')];
+    if (days) {
+        const date = fieldAt(days.start) ?? { start: days.start, end: days.end, type: 'hex' };
+        return [{ ...call('days_since'), call: { id: 'days_since', field: gives, epoch: days.epoch, date: { start: date.start, end: date.end, type: date.type } } }, plain('('), number(String(days.epoch)), plain(', '), nameAt(days.start), plain(')')];
+    }
     const copy = field.refs.find(({ kind }) => kind === 'copyOf');
     if (copy) return [nameAt(copy.start)];
     const uid = field.refs.find(({ kind }) => kind === 'uid');
-    if (uid && field.role === 'uidCopy') return uid.reversed ? [call('reverse'), plain('('), uidName(), plain(')')] : [uidName()];
+    if (uid && field.role === 'uidCopy') return uid.reversed ? [{ ...call('reverse'), call: { id: 'reverse', field: gives } }, plain('('), uidName(), plain(')')] : [uidName()];
     const read = readField(dump, field);
     const { group } = TYPES[field.type];
     if (!read) return [comment('/* not read */')];

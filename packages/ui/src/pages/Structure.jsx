@@ -5,6 +5,7 @@ import { Panel } from '../components/Resizer';
 import CardMap from '../components/structure/CardMap';
 import ChecksumTool from '../components/structure/ChecksumTool';
 import FieldEditor from '../components/structure/FieldEditor';
+import FunctionCard from '../components/structure/FunctionCard';
 import HypothesisTool from '../components/structure/HypothesisTool';
 import SearchTool from '../components/structure/SearchTool';
 import TemplateMenu from '../components/structure/TemplateMenu';
@@ -49,6 +50,36 @@ export default function Structure({ dump, at }) {
     const [side, setSide] = useStage('side', 'bytes'); // The one shown on a phone
     const listing = useRef(null);
     const code = useRef(null);
+    // The function under the pointer in the code, or the one touched, with what it does
+    const [fn, setFn] = useState(null);
+    const fnTimer = useRef(0);
+    const openFn = (element, pinned = false) => {
+        const [line, at] = element.dataset.call.split(':').map(Number);
+        const call = lines[line]?.tokens[at]?.call;
+        if (!call) return;
+        const { top, bottom, left, right } = element.getBoundingClientRect();
+        clearTimeout(fnTimer.current);
+        setFn({ key: element.dataset.call, call, anchor: { top, bottom, left, right }, pinned });
+    };
+    const keepFn = () => clearTimeout(fnTimer.current);
+    // Opened by a touch or used once, it stays until it is closed
+    const pinFn = () => setFn((old) => old && { ...old, pinned: true });
+    const leaveFn = () => {
+        clearTimeout(fnTimer.current);
+        fnTimer.current = setTimeout(() => setFn((old) => (old?.pinned ? old : null)), 300);
+    };
+    useEffect(() => {
+        if (!fn?.pinned) return undefined;
+        const outside = (event) => { if (!event.target.closest?.('[role=dialog], [data-call]')) setFn(null); };
+        window.addEventListener('pointerdown', outside);
+        return () => window.removeEventListener('pointerdown', outside);
+    }, [fn?.pinned]);
+    const hoverFn = (event) => {
+        const element = event.pointerType === 'mouse' && event.target.closest?.('[data-call]');
+        if (!element || element.dataset.call === fn?.key) return;
+        clearTimeout(fnTimer.current);
+        fnTimer.current = setTimeout(() => openFn(element), 250);
+    };
     const settle = useLinkedScroll(listing, code, useCallback(() => {
         const rows = listing.current.querySelectorAll('.row');
         return Array.from(code.current.querySelectorAll('[data-fields]'), (line) => [rows[Math.floor(byId.get(line.dataset.fields.split(' ')[0])?.start / unitSize(dump))], line]).filter(([row]) => row);
@@ -174,8 +205,9 @@ export default function Structure({ dump, at }) {
                         <Listing dump={dump} fields={fields} selection={selection} linked={linked} locked={locked} />
                     </div>
                 </Panel>
-                <div ref={code} data-tour="code" className={`code min-h-0 min-w-0 flex-1 overflow-auto border-l border-line py-2 max-phone:border-0 ${phone && side !== 'code' ? 'hidden!' : ''}`} role="group" aria-label={t('structure.code')} onClick={(event) => { const id = event.target.dataset?.field ?? event.target.closest('[data-fields]')?.dataset.fields.split(' ')[0]; if (id) showField(id, 'code'); }} onDoubleClick={() => { setTab('field'); requestAnimationFrame(() => document.querySelector('[data-input="value"]')?.select()); }}>
+                <div ref={code} data-tour="code" className={`code min-h-0 min-w-0 flex-1 overflow-auto border-l border-line py-2 max-phone:border-0 ${phone && side !== 'code' ? 'hidden!' : ''}`} role="group" aria-label={t('structure.code')} onPointerOver={hoverFn} onPointerOut={(event) => event.pointerType === 'mouse' && event.target.closest?.('[data-call]') && leaveFn()} onScroll={() => fn && setFn(null)} onClick={(event) => { const called = event.target.closest?.('[data-call]'); if (called) { if (fn?.key === called.dataset.call && fn.pinned) setFn(null); else if (fn?.key === called.dataset.call) pinFn(); else openFn(called, true); return; } const id = event.target.dataset?.field ?? event.target.closest('[data-fields]')?.dataset.fields.split(' ')[0]; if (id) showField(id, 'code'); }} onDoubleClick={() => { setTab('field'); requestAnimationFrame(() => document.querySelector('[data-input="value"]')?.select()); }}>
                     <Code lines={lines} current={current?.id} linked={linked} locked={locked} fields={byId} />
+                    {fn && <FunctionCard key={fn.key} dump={dump} call={fn.call} anchor={fn.anchor} onClose={() => setFn(null)} onEnter={keepFn} onLeave={leaveFn} onPin={pinFn} />}
                 </div>
             </div>
             <Panel id="structure-tools" edge="top" min={80} reserve={120} data-tour="tools" inner="flex-col" className={`max-h-[45%] low:max-h-[35%] shrink-0 ${phone && tab === 'field' && !selection ? '' : 'h-60'} border-t border-line ${phone && guide.length ? 'hidden!' : ''}`}>
@@ -266,18 +298,18 @@ const Row = memo(function Row({ dump, unit, parts, from, to, linked, locked }) {
 
 function Code({ lines, current, linked, locked, fields }) {
     return lines.map(({ indent, tokens, fields: ids }, i) => (
-        <CodeLine key={i} number={i + 1} indent={indent} tokens={tokens} ids={ids} current={ids.includes(current) || tokens.some(({ field }) => field === current && field) ? current : null} linked={ids.filter((id) => linked.has(id)).join(' ')} dimmed={ids.length > 0 && ids.every((id) => locked.has(id))} fields={fields} />
+        <CodeLine key={i} line={i} number={i + 1} indent={indent} tokens={tokens} ids={ids} current={ids.includes(current) || tokens.some(({ field }) => field === current && field) ? current : null} linked={ids.filter((id) => linked.has(id)).join(' ')} dimmed={ids.length > 0 && ids.every((id) => locked.has(id))} fields={fields} />
     ));
 }
 
-const CodeLine = memo(function CodeLine({ number, indent, tokens, ids, current, linked, dimmed, fields }) {
+const CodeLine = memo(function CodeLine({ line, number, indent, tokens, ids, current, linked, dimmed, fields }) {
     const links = linked.split(' ');
     return (
         <div className={`flex whitespace-pre ${current && ids.includes(current) ? 'code-current' : ''} ${dimmed ? 'dimmed' : ''}`} data-fields={ids.length ? ids.join(' ') : undefined}>
             <span className="mr-3 w-9 shrink-0 text-right text-muted opacity-60 select-none">{number}</span>
-            <span>{'    '.repeat(indent)}{tokens.map(({ text, kind, field }, i) => {
+            <span>{'    '.repeat(indent)}{tokens.map(({ text, kind, field, call }, i) => {
                 const guess = field && kind === 'name' && fields.get(field)?.trust === 'guess';
-                return <span key={i} data-token={kind} data-field={field} className={field && field === current ? 'token-current' : field && links.includes(field) ? 'token-linked' : guess ? 'token-guess' : undefined}>{text}</span>;
+                return <span key={i} data-token={kind} data-field={field} data-call={call ? `${line}:${i}` : undefined} className={field && field === current ? 'token-current' : field && links.includes(field) ? 'token-linked' : guess ? 'token-guess' : undefined}>{text}</span>;
             })}</span>
         </div>
     );

@@ -26,6 +26,7 @@ const PATHS = {
     minimize: 'M6 12h12',
     moon: 'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z',
     next: 'M9 5l7 7l-7 7',
+    pause: 'M8 5v14M16 5v14',
     pencil: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
     play: 'M7 4l12 8l-12 8z',
     bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z',

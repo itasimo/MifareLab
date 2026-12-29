@@ -1634,5 +1634,44 @@
     "none": "None",
     "apply": "Define ({count})",
     "done": "Fields defined: {count}"
+  },
+  "fn": {
+    "title": {
+      "xor": "XOR check",
+      "sum": "Checksum",
+      "nibbles": "Sum of nibbles",
+      "crc": "CRC",
+      "reverse": "UID backwards",
+      "days": "Days since a date"
+    },
+    "what": {
+      "xor": "XORs all the bytes, starting from a number: if a single bit of the data changes, the result changes too.",
+      "sum": "Adds up all the bytes, starting from a number, and keeps only the low 8 bits.",
+      "nibbles": "Adds up both halves (nibbles) of every byte, starting from a number, and keeps the low 8 bits. Small cards put it in the byte left over in a block.",
+      "crc": "A CRC: each byte goes into a register that is shifted one bit at a time and mixed with a fixed polynomial. It also catches bytes that swapped places, which a sum does not see.",
+      "reverse": "Copies the UID with its bytes in reverse order: some systems store it this way.",
+      "days": "Counts the days from January 1 of a year to a date."
+    },
+    "variant": {
+      "inv": "At the end it flips every bit (^ 0xFF).",
+      "neg": "At the end it changes the sign, so data plus check add up to zero."
+    },
+    "arg": {
+      "uid": "the UID of the card, put before the data",
+      "data": "the bytes the check covers",
+      "length": "how many bytes",
+      "address": "the number it starts from, usually the address of the block: then a block copied to another place no longer passes",
+      "year": "the year it counts from",
+      "day": "the date of the field"
+    },
+    "result": "Result",
+    "stored": "on the card",
+    "toSteps": "Watch it compute",
+    "toCode": "Back to the code",
+    "close": "Close",
+    "play": "Play",
+    "pause": "Pause",
+    "step": "Step",
+    "days": "{count} days"
   }
 }

@@ -1634,5 +1634,44 @@
     "none": "Keine",
     "apply": "Definieren ({count})",
     "done": "Felder definiert: {count}"
+  },
+  "fn": {
+    "title": {
+      "xor": "XOR-Prüfung",
+      "sum": "Prüfsumme",
+      "nibbles": "Summe der Nibbles",
+      "crc": "CRC",
+      "reverse": "UID rückwärts",
+      "days": "Tage seit einem Datum"
+    },
+    "what": {
+      "xor": "Verknüpft alle Bytes mit XOR, ausgehend von einer Zahl: Ändert sich ein einziges Bit der Daten, ändert sich auch das Ergebnis.",
+      "sum": "Addiert alle Bytes, ausgehend von einer Zahl, und behält nur die unteren 8 Bit.",
+      "nibbles": "Addiert beide Hälften (Nibbles) jedes Bytes, ausgehend von einer Zahl, und behält die unteren 8 Bit. Kleine Karten legen sie in das übrige Byte eines Blocks.",
+      "crc": "Ein CRC: Jedes Byte kommt in ein Register, das Bit für Bit verschoben und mit einem festen Polynom gemischt wird. Er erkennt auch vertauschte Bytes, die eine Summe nicht sieht.",
+      "reverse": "Kopiert die UID mit den Bytes in umgekehrter Reihenfolge: Manche Systeme speichern sie so.",
+      "days": "Zählt die Tage vom 1. Januar eines Jahres bis zu einem Datum."
+    },
+    "variant": {
+      "inv": "Am Ende kehrt sie alle Bits um (^ 0xFF).",
+      "neg": "Am Ende kehrt sie das Vorzeichen um, sodass Daten und Prüfung zusammen null ergeben."
+    },
+    "arg": {
+      "uid": "die UID der Karte, vor die Daten gesetzt",
+      "data": "die Bytes, die die Prüfung abdeckt",
+      "length": "wie viele Bytes",
+      "address": "die Zahl, von der sie ausgeht, meist die Adresse des Blocks: Ein an eine andere Stelle kopierter Block passt dann nicht mehr",
+      "year": "das Jahr, ab dem gezählt wird",
+      "day": "das Datum des Felds"
+    },
+    "result": "Ergebnis",
+    "stored": "auf der Karte",
+    "toSteps": "Rechnung ansehen",
+    "toCode": "Zurück zum Code",
+    "close": "Schließen",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "step": "Schritt",
+    "days": "{count} Tage"
   }
 }

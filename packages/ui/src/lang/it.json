@@ -1634,5 +1634,44 @@
     "none": "Nessuno",
     "apply": "Definisci ({count})",
     "done": "Campi definiti: {count}"
+  },
+  "fn": {
+    "title": {
+      "xor": "Controllo XOR",
+      "sum": "Somma di controllo",
+      "nibbles": "Somma dei nibble",
+      "crc": "CRC",
+      "reverse": "UID al contrario",
+      "days": "Giorni da una data"
+    },
+    "what": {
+      "xor": "Fa lo XOR di tutti i byte, partendo da un numero iniziale: se cambia un solo bit dei dati, cambia anche il risultato.",
+      "sum": "Somma tutti i byte, partendo da un numero iniziale, e tiene solo gli 8 bit bassi.",
+      "nibbles": "Somma le due metà (nibble) di ogni byte, partendo da un numero iniziale, e tiene gli 8 bit bassi. Le carte piccole lo mettono nel byte che avanza in un blocco.",
+      "crc": "Un CRC: ogni byte entra in un registro che viene spostato bit per bit e mescolato con un polinomio fisso. Coglie anche byte scambiati di posto, che una somma non vede.",
+      "reverse": "Copia l'UID con i byte in ordine inverso: alcuni sistemi lo salvano così.",
+      "days": "Conta i giorni dal 1° gennaio di un anno fino a una data."
+    },
+    "variant": {
+      "inv": "Alla fine inverte tutti i bit (^ 0xFF).",
+      "neg": "Alla fine cambia segno, così dati più controllo fanno zero."
+    },
+    "arg": {
+      "uid": "l'UID della carta, messo prima dei dati",
+      "data": "i byte coperti dal controllo",
+      "length": "quanti byte",
+      "address": "il numero da cui parte, di solito l'indirizzo del blocco: così un blocco copiato in un altro posto non passa più",
+      "year": "l'anno da cui conta",
+      "day": "la data del campo"
+    },
+    "result": "Risultato",
+    "stored": "nella carta",
+    "toSteps": "Guarda il calcolo",
+    "toCode": "Torna al codice",
+    "close": "Chiudi",
+    "play": "Avvia",
+    "pause": "Pausa",
+    "step": "Passo",
+    "days": "{count} giorni"
   }
 }

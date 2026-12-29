@@ -530,3 +530,12 @@ body {
 .resizer:focus-visible { outline: none; }
 body.resizing, body.resizing * { cursor: col-resize !important; user-select: none; }
 body.resizing-row, body.resizing-row * { cursor: row-resize !important; user-select: none; }
+
+/* Steps of a function of the code view */
+.code [data-call] { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+.fn-byte { background: var(--raised); transition: background-color 0.2s, color 0.2s, transform 0.2s; }
+.fn-byte.fn-done { color: var(--muted); }
+.fn-byte.fn-now { background: var(--accent); color: var(--base); transform: translateY(-2px); }
+.fn-value { animation: fn-pop 0.25s ease-out; }
+@keyframes fn-pop { from { opacity: 0.3; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .fn-byte, .fn-value { transition: none; animation: none; } }
