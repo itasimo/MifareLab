@@ -8,19 +8,23 @@
 
 View, analyze, compare and convert MIFARE, NTAG and ST SRI/SRIX card dumps, on your computer or phone.
 
+Opens the files of **Proxmark3**, **Flipper Zero** (`.nfc`), **MIFARE Classic Tool** and plain binary or hex dumps.
+
+### [▶ Try it in your browser](https://itasimo.github.io/MifareLab/)
+
+<sub>No install: open one of the examples, or a file of yours. It stays on your device.</sub>
+
 ![Windows, Linux, macOS, Android](https://img.shields.io/badge/runs_on-Windows_·_Linux_·_macOS_·_Android-2f8fff)
 ![Built with Tauri 2](https://img.shields.io/badge/built_with-Tauri_2-24c8db)
 ![Languages: English, Italian, German](https://img.shields.io/badge/languages-EN_·_IT_·_DE-9b6bff)
 [![Latest release](https://img.shields.io/github/v/release/itasimo/MifareLab?label=download&color=ff8a3d)](https://github.com/itasimo/MifareLab/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-2fb457)](LICENSE)
 
-[Get started](#get-started) · [Features](#features) · [Cards and files](#cards-and-files) · [Desktop reader](#reading-cards-on-desktop) · [Android](#android) · [Command line](#command-line) · [Development](#development)
+[Try it](https://itasimo.github.io/MifareLab/) · [Features](#features) · [Get started](#get-started) · [Cards and files](#cards-and-files) · [Desktop reader](#reading-cards-on-desktop) · [Android](#android) · [Command line](#command-line) · [Development](#development)
 
 [![MifareLab turns the bytes of a card into code, shows the MIFARE and NTAG cards it knows, then reads a card with a phone](docs/trailer.webp)](docs/trailer.mp4)
 
 *Click the preview for the full trailer, with sound (80 seconds).*
-
-<sub>Made with Claude</sub>
 
 </div>
 
@@ -45,39 +49,6 @@ What it does today:
 | **Explains every byte** | In hex, as colored fields and as code, all in sync |
 | **Can be extended** | JavaScript plugins, templates to share, and one file for each kind of card |
 | **Makes reports** | HTML, PDF, CSV and JSON, also from the [command line](#command-line) |
-
-## Get started
-
-Download the app from the [latest release](https://github.com/itasimo/MifareLab/releases/latest):
-
-| System | File |
-| --- | --- |
-| **Windows** 10 and 11 | `MifareLab_…_x64-setup.exe`, or the `.msi` |
-| **macOS** on Apple silicon | `MifareLab_…_aarch64.dmg` |
-| **Linux** | `MifareLab_…_amd64.AppImage`, the `.deb` or the `.rpm` |
-| **Android** 7.0 or later | `MifareLab_…_android-test.apk` |
-
-The files are not signed yet, so the system may warn you the first time:
-
-- **Windows**: in *Windows protected your PC*, choose *More info → Run anyway*
-- **macOS**: if it says the app cannot be opened, go to *System Settings → Privacy & Security* and choose *Open Anyway*
-- **Linux**: make the AppImage executable with `chmod +x`, or install the package
-- **Android**: allow installing apps from your browser or file manager when asked. This is a test build: a future signed version will have to replace it, not update it
-
-### Build it yourself
-
-To try the interface in your browser you only need [Node.js](https://nodejs.org) 22.12 or later:
-
-```sh
-git clone https://github.com/itasimo/MifareLab.git
-cd MifareLab
-npm install
-npm run dev        # then open http://localhost:3000
-```
-
-To build the real app, install the [Tauri prerequisites](https://tauri.app/start/prerequisites/) and run `npm run desktop:build`. For the phone, see [Development](#development).
-
-No card at hand? Open **Learn → Examples**: 17 examples with invented data cover every file format.
 
 ## Features
 
@@ -127,6 +98,41 @@ Open a file and **Structure** lays it out like a decompiler: values and their ba
 | **Scripts** | Small JavaScript programs that add fields, checks and formats. They run isolated, without network or files |
 | **Followed folder** | On desktop, new dumps saved by another program are compared with the last one of the same card |
 | **Your way** | Four menu layouts, light and dark themes, colors, text size, and a tour that explains it all. Drag the edge of a panel to make it bigger, such as the bytes against the code in Structure; a double click brings it back |
+
+## Get started
+
+To try it without installing anything, open the [web version](https://itasimo.github.io/MifareLab/). Reading cards and following a folder need the app.
+
+Download the app from the [latest release](https://github.com/itasimo/MifareLab/releases/latest):
+
+| System | File |
+| --- | --- |
+| **Windows** 10 and 11 | `MifareLab_…_x64-setup.exe`, or the `.msi` |
+| **macOS** on Apple silicon | `MifareLab_…_aarch64.dmg` |
+| **Linux** | `MifareLab_…_amd64.AppImage`, the `.deb` or the `.rpm` |
+| **Android** 7.0 or later | `MifareLab_…_android-test.apk` |
+
+The files are not signed yet, so the system may warn you the first time:
+
+- **Windows**: in *Windows protected your PC*, choose *More info → Run anyway*
+- **macOS**: if it says the app cannot be opened, go to *System Settings → Privacy & Security* and choose *Open Anyway*
+- **Linux**: make the AppImage executable with `chmod +x`, or install the package
+- **Android**: allow installing apps from your browser or file manager when asked. This is a test build: a future signed version will have to replace it, not update it
+
+### Build it yourself
+
+To try the interface in your browser you only need [Node.js](https://nodejs.org) 22.12 or later:
+
+```sh
+git clone https://github.com/itasimo/MifareLab.git
+cd MifareLab
+npm install
+npm run dev        # then open http://localhost:3000
+```
+
+To build the real app, install the [Tauri prerequisites](https://tauri.app/start/prerequisites/) and run `npm run desktop:build`. For the phone, see [Development](#development).
+
+No card at hand? Open **Learn → Examples**: 17 examples with invented data cover every file format.
 
 ## Cards and files
 
@@ -324,6 +330,10 @@ Contributions are welcome. For major features, open an issue first to discuss th
 When reporting a bug, include the steps to reproduce it, what you expected, and your operating system and MifareLab version. Dumps can contain personal data and keys, so remove them before sharing a file.
 
 By contributing, you agree to license your code under the GNU General Public License v3.0.
+
+## Credits
+
+MifareLab was made with Claude. The memory maps and rules are checked against the NXP and ST data sheets, and the tests run them on the examples printed there and on hundreds of public dumps.
 
 ## License
 
