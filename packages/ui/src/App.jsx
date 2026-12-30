@@ -8,7 +8,9 @@ import TitleBar from './components/TitleBar';
 import Tour from './components/Tour';
 import TutorialPanel from './components/TutorialPanel';
 import Welcome from './components/Welcome';
+import { DEMOS, demoFiles } from './demo';
 import { isLearning } from './guide';
+import { LANGUAGES } from './lang';
 import Access from './pages/Access';
 import Analyze from './pages/Analyze';
 import Audit from './pages/Audit';
@@ -31,12 +33,38 @@ import { useBack } from './state/useBack';
 import { useLow, usePhone } from './state/usePhone';
 
 const DUMP_PAGES = { view: View, analyze: Analyze, content: Content, diff: Diff, structure: Structure, audit: Audit, simulate: Simulate };
+/**
+ * A link that ends in `?demo` opens an example at once, for those who come from a post and want to see the app before
+ * setting it up. `?demo=<id>` picks the example, and `&page=<page>` the page of the file where it opens. Read once, then taken off the address.
+ */
+function takeDemoLink() {
+    const query = new URLSearchParams(window.location.search);
+    if (!query.has('demo')) return null;
+    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    const chosen = DEMOS.find(({ id }) => id === query.get('demo'));
+    const demo = chosen ?? DEMOS.find(({ id }) => id === 'transit');
+    const page = query.get('page');
+    return { demo, page: Object.hasOwn(DUMP_PAGES, page) ? page : chosen ? demo.page : 'structure' };
+}
+let demoLink = takeDemoLink();
+
 const OTHER_PAGES = { access: Access, create: Create, scripts: Scripts, demos: Demos, guide: Guide, project: Project, reader: Reader, settings: Settings, tutorial: Tutorial };
 
 /** Window layout and page switching. */
 export default function App() {
-    const { dumps, loadFiles, pickFiles, guide, tutorial, closeTutorial, closeGuide, settings, goal, exportDump, undoEdit, redoEdit, tour, startTour, endTour } = useApp();
-    const [{ page: ownPage, at }, setPlace] = useState({ page: settings.startPage });
+    const { dumps, loadFiles, pickFiles, guide, tutorial, closeTutorial, closeGuide, settings, updateSettings, goal, exportDump, undoEdit, redoEdit, tour, startTour, endTour } = useApp();
+    const [{ page: ownPage, at }, setPlace] = useState({ page: demoLink?.page ?? settings.startPage });
+    useEffect(() => {
+        if (!demoLink) return;
+        const { demo } = demoLink;
+        demoLink = null;
+        // The first choices are skipped: the language of the browser, the rest as they come. No lesson covers the example.
+        if (!settings.welcomed) {
+            const lang = navigator.language?.slice(0, 2);
+            updateSettings({ welcomed: true, ...(Object.hasOwn(LANGUAGES, lang) && { lang }) });
+        }
+        loadFiles(demoFiles(demo), false, false, []);
+    }, [settings.welcomed, updateSettings, loadFiles]);
     const [phone, low] = [usePhone(), useLow()];
     /** `at` is a byte the next page should show. */
     const setPage = (next, byte) => setPlace({ page: next, at: byte });

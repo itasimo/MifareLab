@@ -10,9 +10,9 @@ View, analyze, compare and convert MIFARE, NTAG and ST SRI/SRIX card dumps, on y
 
 Opens the files of **Proxmark3**, **Flipper Zero** (`.nfc`), **MIFARE Classic Tool** and plain binary or hex dumps.
 
-### [▶ Try it in your browser](https://itasimo.github.io/MifareLab/)
+### [▶ Try it in your browser](https://itasimo.github.io/MifareLab/?demo)
 
-<sub>No install: open one of the examples, or a file of yours. It stays on your device.</sub>
+<sub>No install: it opens an example card right away, and you can open a file of yours. It stays on your device.</sub>
 
 ![Windows, Linux, macOS, Android](https://img.shields.io/badge/runs_on-Windows_·_Linux_·_macOS_·_Android-2f8fff)
 ![Built with Tauri 2](https://img.shields.io/badge/built_with-Tauri_2-24c8db)
@@ -20,7 +20,7 @@ Opens the files of **Proxmark3**, **Flipper Zero** (`.nfc`), **MIFARE Classic To
 [![Latest release](https://img.shields.io/github/v/release/itasimo/MifareLab?label=download&color=ff8a3d)](https://github.com/itasimo/MifareLab/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-2fb457)](LICENSE)
 
-[Try it](https://itasimo.github.io/MifareLab/) · [Features](#features) · [Get started](#get-started) · [Cards and files](#cards-and-files) · [Desktop reader](#reading-cards-on-desktop) · [Android](#android) · [Command line](#command-line) · [Development](#development)
+[Try it](https://itasimo.github.io/MifareLab/?demo) · [Features](#features) · [Get started](#get-started) · [Cards and files](#cards-and-files) · [Desktop reader](#reading-cards-on-desktop) · [Android](#android) · [Command line](#command-line) · [Development](#development)
 
 [![MifareLab turns the bytes of a card into code, shows the MIFARE and NTAG cards it knows, then reads a card with a phone](docs/trailer.webp)](docs/trailer.mp4)
 
